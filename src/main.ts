@@ -359,6 +359,8 @@ if (isMac)
 void document.fonts.load(`${settings().fontSize}px "JetBrains Mono Variable"`).then(() => monaco.editor.remeasureFonts());
 // The code and interface fonts you picked (fonts.ts), once they're loaded.
 void applyFonts(settings(), editor);
+// A theme with its own fonts brings them while the font setting is Default.
+window.addEventListener("tide-theme-fonts", () => void applyFonts(settings(), editor));
 void readFontFileName().then(() => refreshSettingsPage());
 
 const docs = new Map<string, Doc>();
@@ -2754,7 +2756,7 @@ function askSetup(found: Found): Promise<SetupAnswer | null> {
           // A page already passed can be gone back to; ahead, only through Next.
           h("button", { type: "button", disabled: i > page, onclick: () => go(i), ariaCurrent: i === page ? "step" : undefined },
             h("span", { className: "setup-progress-num" }, i < page ? "✓" : String(i + 1)), name))));
-      back.hidden = page === 0;
+      back.disabled = page === 0; // always there, so the buttons don't move; greyed on the first page
       next.hidden = page === pages.length - 1;
       save.hidden = page !== pages.length - 1;
       // What's chosen so far, on the pages after it.

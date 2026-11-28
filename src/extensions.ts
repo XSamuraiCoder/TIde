@@ -65,10 +65,16 @@ export interface ExtensionManifest {
     completions?: Completion[];
     hovers?: Hover[];
     languages?: LanguageContribution[];
-    /** Themes for Settings → Theme: an id, a name, a base ("dark" or "light"), colors and syntax (theme.ts). */
-    themes?: Theme[];
+    /**
+     * Themes for Settings → Theme: an id, a name, a base ("dark" or "light"), colors, syntax colors,
+     * fonts, font styles, the editor's own colors, and a stylesheet (theme.ts).
+     */
+    themes?: ThemeContribution[];
   };
 }
+
+/** A theme in extension.json: as theme.ts's, but its css is a .css file in the extension's folder. */
+export type ThemeContribution = Omit<Theme, "css" | "source"> & { css?: string };
 
 export interface Extension {
   /** The folder's name, or "tide." and a name for a built-in one. */
@@ -352,14 +358,50 @@ function contribute(ext: Extension, undo: (() => void)[]) {
   if (words)
     ext.added.push(`hover help for ${words} word${words > 1 ? "s" : ""}`);
   // Themes, for Settings → Theme. One that isn't right is left out, and the Extensions view says why.
+  // One with a stylesheet is added once its .css file is read.
   for (const theme of c.themes ?? []) {
-    try {
-      undo.push(registerTheme(theme, ext.manifest.name));
-      ext.added.push(`the ${theme.name} theme`);
-    } catch (err) {
-      ext.added.push(`no theme: ${err instanceof Error ? err.message : err}`);
-    }
+    let remove: (() => void) | null = null;
+    let stopped = false;
+    undo.push(() => {
+      stopped = true;
+      remove?.();
+    });
+    const add = (css?: string) => {
+      try {
+        remove = registerTheme({ ...theme, css }, ext.manifest.name);
+        ext.added.push(`the ${theme.name} theme`);
+      } catch (err) {
+        ext.added.push(`no theme: ${err instanceof Error ? err.message : err}`);
+      }
+    };
+    if (theme.css === undefined) add();
+    else if (typeof theme.css !== "string" || !/\.css$/i.test(theme.css))
+      ext.added.push(`no theme: the theme ${theme.id}'s css is the name of a .css file in the extension's folder`);
+    else
+      readOwnFile(ext, theme.css).then(
+        (css) => {
+          if (stopped) return;
+          add(css);
+          changed();
+        },
+        () => {
+          if (stopped) return;
+          ext.added.push(`no theme: ${theme.id}'s ${theme.css} can't be read`);
+          changed();
+        },
+      );
   }
+}
+
+/** A file in the extension's own folder, by a path relative to it. */
+function readOwnFile(ext: Extension, path: string): Promise<string> {
+  const rel = path.replace(/^\.\//, "");
+  if (ext.sources) {
+    const text = ext.sources[rel];
+    return text === undefined ? Promise.reject(new Error(`${rel} is missing`)) : Promise.resolve(text);
+  }
+  if (!ext.dir) return Promise.reject(new Error("the extension has no folder"));
+  return host.readFile(join(ext.dir, rel));
 }
 
 // ── The API main.js gets ──
@@ -1028,6 +1070,37 @@ export const EXTENSION_SCHEMA = {
                 properties: Object.fromEntries(
                   SYNTAX_KEYS.map((k) => [k, { $ref: "#/definitions/color" }]),
                 ),
+              },
+              fontStyle: {
+                type: "object",
+                description: "Whether the editor shows keywords in bold and comments in italics, as TIde's own themes do.",
+                additionalProperties: false,
+                properties: {
+                  keyword: { enum: ["bold", "normal"], description: "Keywords: bold (TIde's) or normal." },
+                  comment: { enum: ["italic", "normal"], description: "Comments: italic (TIde's) or normal." },
+                },
+              },
+              fonts: {
+                type: "object",
+                description:
+                  "Fonts the theme uses while Settings → Font is Default, as CSS font-family lists, such as \"Tahoma, sans-serif\". Use fonts the computer has, or ones your stylesheet loads.",
+                additionalProperties: false,
+                properties: {
+                  ui: { type: "string", description: "The window's font: menus, the side bar, dialogs." },
+                  code: { type: "string", description: "The code font: the editor, the terminal and Output." },
+                },
+              },
+              editor: {
+                type: "object",
+                description:
+                  "The editor's own colors, by Monaco's names, such as editor.selectionBackground or editorCursor.foreground, as #rgb, #rrggbb or #rrggbbaa. They win over the colors TIde works out from the theme's.",
+                additionalProperties: { type: "string", pattern: "^#([0-9a-fA-F]{3,4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$" },
+              },
+              css: {
+                type: "string",
+                pattern: "\\.css$",
+                description:
+                  "A .css file in the extension's folder, added after TIde's own styles while the theme is in use, to restyle any part of the window. Up to 512 KB.",
               },
             },
           },

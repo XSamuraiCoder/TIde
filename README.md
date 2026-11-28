@@ -123,7 +123,7 @@ Images (PNG, JPEG, GIF, BMP, WebP, AVIF, ICO and SVG) open as pictures in the ed
 
 TI files (`.8xp`, `.8xv`, `.8xg`, `.8ek`, `.b84` and the rest) open as a summary: the comment, each variable's name, type, size, archive flag and version, and whether the checksum is valid. Programs show their TI-BASIC, with **Open as program** to copy one into your programs; Flash apps and OS files show their header, and bundles list their contents. **Send to calculator** sends the file.
 
-**Settings** (the gear at the bottom of the activity bar, or `Ctrl+,`) covers the theme (TIde Dark and Light; Dark Modern, Light Modern and Monokai, modeled on VS Code's; High Contrast Dark and Light; Graphite and LCD; any an extension adds; or the system's), the font (the default Inter and JetBrains Mono pair; JetBrains Mono, Fira Code, Source Code Pro, Roboto Mono, IBM Plex Mono, Inter, IBM Plex Sans or Source Sans 3 throughout, all bundled; the system's; or a .ttf, .otf, .woff or .woff2 file; and ligatures), the editor (font size, tab size, word wrap, minimap, whitespace), TI-BASIC (calculator, gutter, screen-width ruler), the encoding for other text, `clibs.8xg`, the TI-Nspire (Ndless SDK folder, Luna command), files (auto save), the project (when to set up a folder, and its `tide.json`), source control and update checks.
+**Settings** (the gear at the bottom of the activity bar, or `Ctrl+,`) covers the theme (TIde Dark and Light; Dark Modern, Light Modern and Monokai, modeled on VS Code's; High Contrast Dark and Light; Graphite and LCD; Retro, a classic Windows look like the original tiDE's; any an extension adds; or the system's), the font (Default, the theme's: the Inter and JetBrains Mono pair, or Retro's Tahoma and Courier New; JetBrains Mono, Fira Code, Source Code Pro, Roboto Mono, IBM Plex Mono, Inter, IBM Plex Sans or Source Sans 3 throughout, all bundled; the system's; or a .ttf, .otf, .woff or .woff2 file; and ligatures), the editor (font size, tab size, word wrap, minimap, whitespace), TI-BASIC (calculator, gutter, screen-width ruler), the encoding for other text, `clibs.8xg`, the TI-Nspire (Ndless SDK folder, Luna command), files (auto save), the project (when to set up a folder, and its `tide.json`), source control and update checks.
 
 ## Output, Terminal and Console
 
@@ -165,10 +165,14 @@ An extension is a folder in TIde's extensions folder (**More ▾ → Open extens
     "completions": [{ "language": "c", "label": "my_func", "detail": "void my_func(int)", "documentation": "Markdown." }],
     "hovers":      [{ "language": "tibasic", "word": "Disp", "contents": "Markdown." }],
     "languages":   [{ "id": "axe", "name": "Axe", "extensions": [".axe"], "monarch": { "tokenizer": { "root": [] } } }],
-    "themes":      [{ "id": "sunset", "name": "Sunset", "base": "dark", "colors": { "paper": "#2a1833" }, "syntax": { "keyword": "#ff9e64" } }]
+    "themes":      [{ "id": "sunset", "name": "Sunset", "base": "dark", "colors": { "paper": "#2a1833" }, "syntax": { "keyword": "#ff9e64" },
+                     "fontStyle": { "keyword": "normal" }, "fonts": { "code": "\"Courier New\", monospace" },
+                     "editor": { "editorCursor.foreground": "#ff9e64" }, "css": "sunset.css" }]
   }
 }
 ```
+
+A theme's `colors` and `syntax` recolor the window and the code; `fontStyle` turns bold keywords and italic comments off; `fonts` sets the window's and the code's fonts while **Settings → Font** is Default; `editor` sets any of the editor's own colors by Monaco's names; and `css`, a stylesheet in the extension's folder, restyles any part of the window while the theme is in use, as the built-in Retro theme does.
 
 `main.js` exports `activate(tide)` (and optionally `deactivate()`). `tide` has `commands.register(id, label, run, { shortcut, when })` (commands go in the Run menu and the editor's right-click menu; `when` shows one only in projects for some calculators or languages), `languages.completions`, `hover`, `signatureHelp` and `markers` for IntelliSense in any language, `languages.builtIn("tibasic" | "c" | "ez80" | "python" | "tipython")` to turn on TIde's own IntelliSense for one (as CE Languages does), `on("open" | "save" | "run" | "project" | "settings", fn)`, `editor` (the open file's text and selection), `calculator` (`show`, `family`, `macro`, `send`), `files`, `run` (a command line, with its output in Output), `message`, `settings`, `project` (in a workspace, the active folder), and `monaco` for anything else. Everything it registers is undone when the extension is turned off.
 

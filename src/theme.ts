@@ -7,9 +7,13 @@
 //   <html data-palette> is the theme's id.
 // - The theme setting is a theme's id, or "system": TIde Dark or TIde Light, as the system is.
 // - Extensions add themes with "contributes": { "themes": [...] } (extensions.ts).
+// - Beyond colors, a theme can set the window's and the editor's fonts (used while the font setting
+//   is Default), bold and italic in the editor, any of the editor's own colors by Monaco's names,
+//   and a stylesheet that restyles any part of the window while the theme is in use.
 // - The theme in use is kept for index.html, which paints it before anything else loads.
 import * as monaco from "monaco-editor/editor/editor.api.js";
 import { onSettingsChange, settings } from "./settings";
+import retroCss from "./themes/retro.css?raw";
 
 export type ThemeBase = "dark" | "light";
 
@@ -44,6 +48,20 @@ export interface ThemeSyntax {
 }
 export const SYNTAX_KEYS: (keyof ThemeSyntax)[] = ["text", "comment", "string", "number", "operator", "keyword", "io", "function", "type", "variable", "delimiter"];
 
+/** Fonts a theme uses while the font setting is Default: CSS font-family lists. */
+export interface ThemeFonts {
+  /** The window's: menus, the side bar, dialogs. */
+  ui?: string;
+  /** Code's: the editor, the terminal, the Output panel. */
+  code?: string;
+}
+
+/** How the editor draws keywords and comments. TIde's own: bold keywords, italic comments. */
+export interface ThemeFontStyle {
+  keyword?: "bold" | "normal";
+  comment?: "italic" | "normal";
+}
+
 export interface Theme {
   /** Its id: the theme setting's value. */
   id: string;
@@ -53,11 +71,28 @@ export interface Theme {
   colors?: Record<string, string>;
   /** Syntax colors it changes; the rest are its base's. */
   syntax?: ThemeSyntax;
+  /** Bold keywords and italic comments, or not. */
+  fontStyle?: ThemeFontStyle;
+  /** Fonts, while the font setting is Default. */
+  fonts?: ThemeFonts;
+  /**
+   * The editor's own colors by Monaco's names ("editor.selectionBackground", "editorCursor.foreground"…),
+   * as #rgb, #rrggbb or #rrggbbaa. They win over what TIde works out from the tokens.
+   */
+  editor?: Record<string, string>;
+  /** A stylesheet, added to the page while the theme is in use, after TIde's own. */
+  css?: string;
   /** The extension it came from, if it isn't TIde's own. */
   source?: string;
 }
 
 const COLOR = /^#(?:[0-9a-f]{3}|[0-9a-f]{6})$/i;
+/** Monaco's colors also take an alpha. */
+const EDITOR_COLOR = /^#(?:[0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})$/i;
+/** A font-family list: names, quotes and commas, nothing that could end the declaration. */
+const FONT_LIST = /^[^;{}<>\\]{1,400}$/;
+/** The largest stylesheet a theme may bring. */
+const MAX_CSS = 512 * 1024;
 
 /** TIde's own syntax colors, as language.ts's tide and tide-light themes have them (type and variable follow function and text). */
 const BASE_SYNTAX: Record<ThemeBase, Omit<Required<ThemeSyntax>, "type" | "variable">> = {
@@ -163,6 +198,54 @@ const BUILT_IN: Theme[] = [
     },
     syntax: { text: "#1c2617", comment: "#5b6a51", string: "#2b4a1d", number: "#4f3d12", operator: "#2a3a22", keyword: "#0f1f0a", io: "#3b2f4f", function: "#1f4020", delimiter: "#4d5b43" },
   },
+  {
+    // TIde as a classic Windows program, the kind the original tiDE (2010-11, on CodePlex; the retro
+    // branch) was: grey 3D bevels everywhere, sunken white fields, navy title bars and selections, and
+    // Tahoma and Courier New (themes/retro.css restyles every part of the window). The code has
+    // tiDE's own colors, from its .xshd files: blue keywords, green comments, red strings and the rest
+    // black, none of them bold or italic. The terminal has the Windows console's colors.
+    id: "retro", name: "Retro", base: "light",
+    colors: {
+      navy: "#c0c0c0", panel: "#c0c0c0", paper: "#ffffff", body: "#c0c0c0", lcd: "#ffffff", ink: "#000000", muted: "#404040",
+      rule: "#808080", key: "#000080", "key-wash": "#a6caf0", warn: "#806000", danger: "#c00000", ok: "#008000", scroll: "#c0c0c0",
+      "wave-top": "#000080", "wave-mid": "#000080", "wave-bot": "#000080", "wave-end": "#1084d0",
+      "ansi-0": "#000000", "ansi-1": "#800000", "ansi-2": "#008000", "ansi-3": "#808000", "ansi-4": "#000080", "ansi-5": "#800080", "ansi-6": "#008080",
+      "ansi-8": "#808080", "ansi-9": "#c00000", "ansi-10": "#007000", "ansi-11": "#806000", "ansi-12": "#0000ff", "ansi-13": "#a000a0", "ansi-14": "#007070",
+    },
+    syntax: {
+      text: "#000000", comment: "#008000", string: "#ff0000", number: "#000000", operator: "#000000", keyword: "#0000ff",
+      io: "#0000ff", function: "#0000ff", type: "#000000", variable: "#000000", delimiter: "#000000",
+    },
+    fontStyle: { keyword: "normal", comment: "normal" },
+    fonts: {
+      ui: `Tahoma, "MS Sans Serif", "Microsoft Sans Serif", Geneva, Verdana, sans-serif`,
+      code: `"Courier New", Courier, "Lucida Console", "Liberation Mono", monospace`,
+    },
+    editor: {
+      "editor.selectionBackground": "#a6caf0",
+      "editor.inactiveSelectionBackground": "#d4d0c8",
+      "editor.lineHighlightBackground": "#00000000",
+      "editor.lineHighlightBorder": "#00000000",
+      "editorCursor.foreground": "#000000",
+      "editorLineNumber.foreground": "#808080",
+      "editorLineNumber.activeForeground": "#000000",
+      "editorGutter.background": "#ffffff",
+      "editorIndentGuide.background1": "#e0e0e0",
+      "editorWidget.background": "#c0c0c0",
+      "editorWidget.border": "#000000",
+      "editorSuggestWidget.background": "#ffffff",
+      "editorSuggestWidget.border": "#000000",
+      "editorSuggestWidget.selectedBackground": "#000080",
+      "editorSuggestWidget.selectedForeground": "#ffffff",
+      "editorSuggestWidget.highlightForeground": "#0000ff",
+      "editorHoverWidget.background": "#ffffe1",
+      "editorHoverWidget.border": "#000000",
+      "scrollbarSlider.background": "#c0c0c0",
+      "scrollbarSlider.hoverBackground": "#c0c0c0",
+      "scrollbarSlider.activeBackground": "#a0a0a0",
+    },
+    css: retroCss,
+  },
 ];
 
 const themes = new Map<string, Theme>(BUILT_IN.map((t) => [t.id, t]));
@@ -190,7 +273,22 @@ export function registerTheme(raw: unknown, source: string): () => void {
   const syntax = Object.fromEntries(
     Object.entries(t.syntax ?? {}).filter(([k, v]) => SYNTAX_KEYS.includes(k as keyof ThemeSyntax) && typeof v === "string" && COLOR.test(v)),
   ) as ThemeSyntax;
-  const theme: Theme = { id: t.id, name: t.name.trim(), base: t.base, colors, syntax, source };
+  const fonts: ThemeFonts = {};
+  for (const k of ["ui", "code"] as const) {
+    const v = t.fonts?.[k];
+    if (v === undefined) continue;
+    if (typeof v !== "string" || !FONT_LIST.test(v)) throw new Error(`the theme ${t.id}'s fonts.${k} isn't a font-family list`);
+    fonts[k] = v;
+  }
+  const fontStyle: ThemeFontStyle = {};
+  if (t.fontStyle?.keyword === "bold" || t.fontStyle?.keyword === "normal") fontStyle.keyword = t.fontStyle.keyword;
+  if (t.fontStyle?.comment === "italic" || t.fontStyle?.comment === "normal") fontStyle.comment = t.fontStyle.comment;
+  const editor = Object.fromEntries(
+    Object.entries(t.editor ?? {}).filter(([k, v]) => /^[a-zA-Z][\w.-]*$/.test(k) && typeof v === "string" && EDITOR_COLOR.test(v)),
+  );
+  if (t.css !== undefined && (typeof t.css !== "string" || t.css.length > MAX_CSS))
+    throw new Error(`the theme ${t.id}'s css must be a stylesheet of up to 512 KB`);
+  const theme: Theme = { id: t.id, name: t.name.trim(), base: t.base, colors, syntax, fontStyle, fonts, editor, css: t.css, source };
   themes.set(theme.id, theme);
   if (currentId() === theme.id) applyTheme();
   return () => {
@@ -237,6 +335,8 @@ function editorTheme(t: Theme): string {
   const base = { ...BASE_SYNTAX[t.base], ...t.syntax };
   const s = { ...base, type: t.syntax?.type ?? base.function, variable: t.syntax?.variable ?? base.text };
   const c = (v: string) => v.replace("#", "");
+  const bold = t.fontStyle?.keyword === "normal" ? "" : "bold";
+  const italic = t.fontStyle?.comment === "normal" ? "" : "italic";
   const [paper, ink, muted, key, rule, panel, warn, danger, scroll, wash] =
     ["paper", "ink", "muted", "key", "rule", "panel", "warn", "danger", "scroll", "key-wash"].map(token);
   const name = `tide-theme-${t.id}`;
@@ -245,16 +345,16 @@ function editorTheme(t: Theme): string {
     inherit: false,
     rules: [
       { token: "", foreground: c(s.text) },
-      { token: "comment", foreground: c(s.comment), fontStyle: "italic" },
+      { token: "comment", foreground: c(s.comment), fontStyle: italic },
       { token: "string", foreground: c(s.string) },
       { token: "number", foreground: c(s.number) },
       { token: "operator", foreground: c(s.operator) },
-      { token: "keyword.control", foreground: c(s.keyword), fontStyle: "bold" },
+      { token: "keyword.control", foreground: c(s.keyword), fontStyle: bold },
       { token: "keyword.io", foreground: c(s.io) },
       { token: "support.function", foreground: c(s.function) },
       { token: "variable", foreground: c(s.variable) },
       { token: "delimiter", foreground: c(s.delimiter) },
-      { token: "keyword", foreground: c(s.keyword), fontStyle: "bold" },
+      { token: "keyword", foreground: c(s.keyword), fontStyle: bold },
       { token: "keyword.directive", foreground: c(s.io), fontStyle: "" },
       { token: "type", foreground: c(s.type) },
       { token: "predefined", foreground: c(s.function) },
@@ -284,6 +384,7 @@ function editorTheme(t: Theme): string {
       "editorWarning.foreground": warn,
       "scrollbarSlider.background": `${scroll}80`,
       "scrollbarSlider.hoverBackground": scroll,
+      ...t.editor,
     },
   });
   return name;
@@ -292,7 +393,19 @@ function editorTheme(t: Theme): string {
 /** What index.html paints before anything loads: the theme's base and the tokens it sets. */
 const PAINT_PREF = "tide-pref-theme-paint"; // not "tide:", which the browser store treats as a program
 
+/** The theme's stylesheet, after style.css (index.html paints it first, with the same id). */
+function themeSheet(): HTMLStyleElement {
+  let el = document.getElementById("theme-css") as HTMLStyleElement | null;
+  if (!el) {
+    el = document.createElement("style");
+    el.id = "theme-css";
+  }
+  document.head.append(el); // last, so it wins over the styles loaded after the first paint
+  return el;
+}
+
 let set: string[] = [];
+let shown = "";
 export function applyTheme() {
   const t = currentTheme();
   const root = document.documentElement;
@@ -301,8 +414,15 @@ export function applyTheme() {
   for (const [name, value] of Object.entries(t.colors ?? {})) root.style.setProperty(`--${name}`, value);
   root.dataset.theme = t.base;
   root.dataset.palette = t.id;
+  themeSheet().textContent = t.css ?? "";
   monaco.editor.setTheme(editorTheme(t));
-  try { localStorage.setItem(PAINT_PREF, JSON.stringify({ base: t.base, colors: t.colors ?? {} })); } catch { /* storage unavailable */ }
+  try { localStorage.setItem(PAINT_PREF, JSON.stringify({ base: t.base, colors: t.colors ?? {}, css: t.css ?? "" })); } catch { /* storage unavailable */ }
+  // Fonts follow the theme while the font setting is Default (main.ts applies them).
+  const fonts = JSON.stringify(t.fonts ?? {});
+  if (fonts !== shown) {
+    shown = fonts;
+    window.dispatchEvent(new Event("tide-theme-fonts"));
+  }
 }
 
 /** The editor theme to start the editor with. */

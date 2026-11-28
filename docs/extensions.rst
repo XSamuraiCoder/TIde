@@ -87,7 +87,8 @@ The ``contributes`` object supports five kinds of static contributions:
 * **Languages** register an ``id`` and can include ``name``, ``extensions``, ``filenames``,
   ``comments``, ``brackets``, and a ``monarch`` tokenizer. Tokenizer rules use
   `Monaco Monarch syntax <https://microsoft.github.io/monaco-editor/monarch.html>`_.
-* **Themes** have ``id``, ``name``, and ``base`` fields, plus optional ``colors`` and ``syntax``.
+* **Themes** have ``id``, ``name``, and ``base`` fields, plus optional ``colors``, ``syntax``,
+  ``fontStyle``, ``fonts``, ``editor``, and ``css``.
   See :ref:`themes`.
 
 The ``language`` value is the editor's (Monaco's) language ID for the file. TIde's are:
@@ -164,7 +165,8 @@ For working examples, inspect the built-in extensions (*CE Languages*, *Plus Lan
 Add a theme
 -----------
 
-A theme recolors TIde: the window, the editor's syntax, and the terminal. It appears in
+A theme recolors TIde: the window, the editor's syntax, and the terminal. It can also set the fonts,
+the editor's own colors, and a stylesheet that restyles any part of the window. It appears in
 **Settings → Theme** with your extension's name after it, and a project's ``tide.json`` can choose it
 with ``"editor": { "theme": "<id>" }``.
 
@@ -202,7 +204,7 @@ with ``"editor": { "theme": "<id>" }``.
 ``id``
    What the theme setting stores: letters, digits, ``.``, ``-`` and ``_``. It can't be one TIde's
    themes already use (``dark``, ``light``, ``dark-modern``, ``light-modern``, ``monokai``,
-   ``high-contrast-dark``, ``high-contrast-light``, ``graphite``, ``lcd``) or another
+   ``high-contrast-dark``, ``high-contrast-light``, ``graphite``, ``lcd``, ``retro``) or another
    extension's.
 
 ``name``
@@ -259,8 +261,52 @@ with ``"editor": { "theme": "<id>" }``.
    it isn't set), ``variable`` (variables and other names; the ``text`` color if it isn't set), and
    ``delimiter``. Any role you leave out is your ``base`` theme's.
 
+``fontStyle``
+   Whether the editor shows keywords in bold and comments in italics, as TIde's own themes do:
+   ``"keyword": "bold"`` or ``"normal"``, and ``"comment": "italic"`` or ``"normal"``.
+
+``fonts``
+   Fonts the theme uses while **Settings → Font** is **Default**, as CSS ``font-family`` lists:
+   ``ui`` for the window (menus, the side bar, dialogs) and ``code`` for the editor, the terminal,
+   and Output. List fallbacks, since not every computer has every font, and end with
+   ``sans-serif`` or ``monospace``. A font Settings picks wins over the theme's.
+
+   .. code-block:: json
+
+      "fonts": { "ui": "Tahoma, Verdana, sans-serif", "code": "\"Courier New\", monospace" }
+
+``editor``
+   Any of the editor's own colors, by `Monaco's names
+   <https://code.visualstudio.com/api/references/theme-color#editor-colors>`_, as ``#rgb``,
+   ``#rrggbb``, or ``#rrggbbaa``. TIde works out the editor's colors from ``colors`` and ``syntax``;
+   these win over that, for what they set.
+
+   .. code-block:: json
+
+      "editor": {
+        "editor.selectionBackground": "#a6caf0",
+        "editor.lineHighlightBackground": "#00000000",
+        "editorCursor.foreground": "#000000"
+      }
+
+``css``
+   A ``.css`` file in your extension's folder, up to 512 KB. TIde adds it after its own styles while
+   the theme is in use, and takes it away when another theme is chosen, so it can restyle any part
+   of the window: borders, shapes, spacing, fonts, scroll bars. Use TIde's tokens
+   (``var(--paper)``, ``var(--key)``…) for colors, so the stylesheet and ``colors`` agree, and
+   ``var(--ui)`` and ``var(--mono)`` for the fonts. TIde's own Retro theme is built this way:
+   ``src/themes/retro.css`` in TIde's source shows what a stylesheet can change.
+
+   .. code-block:: json
+
+      "css": "sunset.css"
+
+   TIde's class names aren't a fixed API: a later version can change them, so check your
+   stylesheet with each new TIde.
+
 A color that isn't ``#rrggbb`` or ``#rgb``, or a token TIde doesn't have, is left out. A theme TIde
-can't add at all (no ``id``, say) is left out too, and the Extensions view says why. Check that text
+can't add at all (no ``id``, a ``fonts`` entry that isn't a font list, or a ``css`` file it can't
+read, say) is left out too, and the Extensions view says why. Check that text
 reads on your ``paper``: aim for a contrast of 4.5:1 for text and code, and 3:1 for ``muted`` and
 comments.
 

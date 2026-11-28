@@ -1,10 +1,11 @@
-// TIde's font, for the window, the editor and the terminal alike. Default keeps TIde's pair, Inter
-// for the window and JetBrains Mono for code; System uses the computer's own pair. Any other font
+// TIde's font, for the window, the editor and the terminal alike. Default is the theme's: TIde's
+// pair, Inter for the window and JetBrains Mono for code, unless the theme sets its own; System uses the computer's own pair. Any other font
 // is used everywhere. The bundled ones load only when picked, so they work offline and in the
 // browser without slowing TIde's start; "Font file" is a .ttf, .otf, .woff or .woff2 you chose,
 // which TIde keeps a copy of.
 
 import * as monaco from "monaco-editor";
+import { currentTheme } from "./theme";
 
 export interface Font {
   id: string;
@@ -22,7 +23,7 @@ const UI_FALLBACK = `system-ui, -apple-system, "Segoe UI", sans-serif`;
 const both = (family: string) => ({ ui: `${family}, ${UI_FALLBACK}`, code: `${family}, ${MONO_FALLBACK}` });
 
 export const FONTS: Font[] = [
-  { id: "default", name: "Default (Inter and JetBrains Mono)", ui: `"Inter Variable", ${UI_FALLBACK}`, code: `"JetBrains Mono Variable", ${MONO_FALLBACK}` },
+  { id: "default", name: "Default (the theme's)", ui: `"Inter Variable", ${UI_FALLBACK}`, code: `"JetBrains Mono Variable", ${MONO_FALLBACK}` },
   { id: "jetbrains-mono", name: "JetBrains Mono", ...both(`"JetBrains Mono Variable"`) },
   { id: "fira-code", name: "Fira Code", ...both(`"Fira Code Variable"`), load: () => import("@fontsource-variable/fira-code") },
   { id: "source-code-pro", name: "Source Code Pro", ...both(`"Source Code Pro Variable"`), load: () => import("@fontsource-variable/source-code-pro") },
@@ -134,7 +135,9 @@ let applied = "";
  * first. The editor and the terminal re-measure once the font is in.
  */
 export async function applyFonts(s: { font: string }, editor: monaco.editor.IStandaloneCodeEditor) {
-  const font = fontFor(s.font);
+  let font = fontFor(s.font);
+  const own = s.font === "default" ? currentTheme().fonts : undefined;
+  if (own?.ui || own?.code) font = { ...font, ui: own.ui ?? font.ui, code: own.code ?? font.code };
   const key = `${font.ui}|${font.code}|${fileVersion}`;
   if (key === applied) return;
   applied = key;

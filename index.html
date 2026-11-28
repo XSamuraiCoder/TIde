@@ -15,6 +15,13 @@
                     document.documentElement.dataset.theme = paint.base;
                     for (const [name, value] of Object.entries(paint.colors || {}))
                         if (/^#[0-9a-f]{3,6}$/i.test(value)) document.documentElement.style.setProperty("--" + name, value);
+                    // The theme's own stylesheet, if it has one (theme.ts moves it after TIde's styles).
+                    if (typeof paint.css === "string" && paint.css) {
+                        const sheet = document.createElement("style");
+                        sheet.id = "theme-css";
+                        sheet.textContent = paint.css;
+                        document.head.append(sheet);
+                    }
                     throw "painted";
                 }
                 const theme =

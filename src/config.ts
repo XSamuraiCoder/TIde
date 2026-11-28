@@ -229,9 +229,9 @@ export const CONFIG_SCHEMA = {
         },
         theme: {
           type: "string",
-          examples: ["dark", "light", "dark-modern", "light-modern", "monokai", "high-contrast-dark", "high-contrast-light", "graphite", "lcd", "system"],
+          examples: ["dark", "light", "dark-modern", "light-modern", "monokai", "high-contrast-dark", "high-contrast-light", "graphite", "lcd", "retro", "system"],
           description:
-            'A theme\'s id: "dark" (TIde Dark), "light" (TIde Light), "dark-modern", "light-modern", "monokai", "high-contrast-dark", "high-contrast-light", "graphite", "lcd", an extension\'s theme, or "system".',
+            'A theme\'s id: "dark" (TIde Dark), "light" (TIde Light), "dark-modern", "light-modern", "monokai", "high-contrast-dark", "high-contrast-light", "graphite", "lcd", "retro" (the original tiDE look), an extension\'s theme, or "system".',
         },
       },
     },

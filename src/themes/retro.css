@@ -1,0 +1,662 @@
+/*
+ * Retro: TIde as a classic Windows program, the kind the original tiDE (2010) was. Grey 3D bevels
+ * on every button, sunken white fields, square corners, navy title bars and selections, a dotted
+ * focus rectangle and blocky scroll bars. It's the Retro theme's stylesheet (theme.ts), added after
+ * style.css only while Retro is in use, so it can restyle anything; its colors are the theme's
+ * tokens, and its fonts the theme's own.
+ */
+
+:root {
+    /* The four edges of a classic Windows bevel. */
+    --retro-light: #ffffff;
+    --retro-face: #c0c0c0;
+    --retro-shade: #808080;
+    --retro-dark: #000000;
+    --retro-hilite: #dfdfdf;
+    --retro-title: linear-gradient(90deg, #000080, #1084d0);
+    --retro-title-off: linear-gradient(90deg, #808080, #b5b5b5);
+    --retro-raised: inset -1px -1px var(--retro-dark), inset 1px 1px var(--retro-light),
+        inset -2px -2px var(--retro-shade), inset 2px 2px var(--retro-hilite);
+    --retro-pressed: inset -1px -1px var(--retro-light), inset 1px 1px var(--retro-dark),
+        inset -2px -2px var(--retro-hilite), inset 2px 2px var(--retro-shade);
+    --retro-sunken: inset -1px -1px var(--retro-light), inset 1px 1px var(--retro-shade),
+        inset -2px -2px var(--retro-hilite), inset 2px 2px var(--retro-dark);
+    --retro-thin-in: inset -1px -1px var(--retro-light), inset 1px 1px var(--retro-shade);
+    --retro-thin-out: inset -1px -1px var(--retro-shade), inset 1px 1px var(--retro-light);
+    --retro-window: inset -1px -1px var(--retro-dark), inset 1px 1px var(--retro-hilite),
+        inset -2px -2px var(--retro-shade), inset 2px 2px var(--retro-light);
+}
+
+/* ── Everywhere ── */
+*,
+*::before,
+*::after {
+    border-radius: 0 !important;
+    transition: none !important;
+    animation-duration: 0s !important;
+}
+body {
+    font-size: 12px;
+    -webkit-font-smoothing: none;
+    background: var(--retro-face);
+}
+:focus-visible {
+    outline: 1px dotted var(--retro-dark) !important;
+    outline-offset: -4px !important;
+}
+::selection {
+    background: #000080;
+    color: #ffffff;
+}
+
+/* ── Buttons: raised, and pressed in while held or on ── */
+button:not(.activity button, .menubar-item, .tab .close, .context-menu button, .status button, .select-option, .panel-head [role="tab"], #tree *, #list *, .chooser-item, .key, .calc-keypad *, .ns-touchpad *, .twisty, .icon-button, #list .del, #doc-list .insert),
+.settings-button,
+.image-btn,
+.panel-icon {
+    font: 12px var(--ui) !important;
+    color: var(--retro-dark) !important;
+    background: var(--retro-face) !important;
+    border: 0 !important;
+    box-shadow: var(--retro-raised) !important;
+    padding: 4px 12px !important;
+    min-height: 23px;
+    filter: none !important;
+    text-shadow: none !important;
+}
+button:not(.activity button, .menubar-item, .tab .close, .context-menu button, .status button, .select-option, .panel-head [role="tab"], #tree *, #list *, .chooser-item, .key, .calc-keypad *, .ns-touchpad *, .twisty, .icon-button, #list .del, #doc-list .insert):active:not(:disabled),
+button[aria-pressed="true"]:not(.activity button, .key, .calc-keypad *),
+.settings-button:active,
+.image-btn:active:not(:disabled),
+.panel-icon:active {
+    box-shadow: var(--retro-pressed) !important;
+    padding: 5px 11px 3px 13px !important;
+}
+button:disabled {
+    color: var(--retro-shade) !important;
+    text-shadow: 1px 1px var(--retro-light) !important;
+    opacity: 1 !important;
+}
+/* Small icon buttons (new file, new folder, open folder, delete, insert): flat toolbar buttons that
+   rise under the pointer and sink while pressed, with the icon in the middle. */
+.icon-button,
+#list .del,
+#doc-list .insert {
+    display: grid;
+    place-items: center;
+    width: 22px;
+    height: 22px;
+    padding: 0;
+    color: var(--retro-dark);
+    background: none;
+    border: 0;
+    box-shadow: none;
+}
+.icon-button:hover,
+#list .del:hover,
+#doc-list .insert:hover {
+    color: var(--retro-dark);
+    background: none;
+    box-shadow: var(--retro-thin-out);
+}
+.icon-button:active,
+#list .del:active,
+#doc-list .insert:active {
+    box-shadow: var(--retro-thin-in);
+}
+.icon-button svg {
+    width: 16px;
+    height: 16px;
+    stroke-width: 1.5;
+}
+#list li[aria-selected="true"] .del:hover {
+    box-shadow: inset -1px -1px var(--retro-dark), inset 1px 1px var(--retro-light);
+}
+/* The default button of a dialog gets the extra black frame. */
+button.primary,
+.update-dialog .primary,
+.toast .primary {
+    box-shadow: inset 0 0 0 1px var(--retro-dark), inset -2px -2px var(--retro-dark), inset 2px 2px var(--retro-light),
+        inset -3px -3px var(--retro-shade), inset 3px 3px var(--retro-hilite) !important;
+}
+
+/* ── Text boxes, lists and dropdowns: sunken white fields ── */
+input[type="text"],
+input[type="search"],
+input[type="number"],
+input[type="password"],
+input:not([type]),
+textarea,
+select,
+#find,
+#doc-find,
+.chooser-list {
+    font-family: var(--ui);
+    font-size: 12px;
+    color: var(--retro-dark) !important;
+    background: var(--retro-light) !important;
+    border: 0 !important;
+    box-shadow: var(--retro-sunken) !important;
+    padding: 3px 5px !important;
+}
+#find {
+    font-family: var(--mono);
+}
+select {
+    padding-right: 22px !important;
+    background:
+        linear-gradient(var(--retro-dark), var(--retro-dark)) no-repeat right 9px top 50% / 7px 1px,
+        linear-gradient(var(--retro-dark), var(--retro-dark)) no-repeat right 10px top calc(50% + 1px) / 5px 1px,
+        linear-gradient(var(--retro-dark), var(--retro-dark)) no-repeat right 11px top calc(50% + 2px) / 3px 1px,
+        linear-gradient(var(--retro-dark), var(--retro-dark)) no-repeat right 12px top calc(50% + 3px) / 1px 1px,
+        linear-gradient(var(--retro-face), var(--retro-face)) no-repeat right 2px top 2px / 16px calc(100% - 4px),
+        var(--retro-light) !important;
+    appearance: none;
+}
+input::placeholder,
+textarea::placeholder {
+    color: var(--retro-shade);
+}
+
+/* Switches become check boxes. */
+.switch-toggle {
+    width: 13px !important;
+    height: 13px !important;
+}
+.switch-toggle span {
+    background: var(--retro-light) !important;
+    box-shadow: var(--retro-sunken) !important;
+}
+.switch-toggle span::after {
+    content: "" !important;
+    top: 3px !important;
+    left: 2px !important;
+    width: 7px !important;
+    height: 4px !important;
+    background: none !important;
+    border: solid transparent;
+    border-width: 0 0 2px 2px;
+    transform: rotate(-45deg) !important;
+}
+.switch-toggle input:checked + span {
+    background: var(--retro-light) !important;
+}
+.switch-toggle input:checked + span::after {
+    border-color: var(--retro-dark);
+    transform: rotate(-45deg) !important;
+}
+input[type="checkbox"],
+input[type="radio"] {
+    accent-color: #000080;
+}
+
+/* ── The menu bar ── */
+.menubar {
+    background: var(--retro-face);
+    border-bottom: 0;
+    box-shadow: inset 0 -1px var(--retro-shade), inset 0 -2px var(--retro-light);
+}
+.menubar-item {
+    color: var(--retro-dark);
+    font-size: 12px;
+    padding: 2px 8px;
+}
+.menubar-item:hover,
+.menubar-item:focus-visible {
+    background: none;
+    color: var(--retro-dark);
+    box-shadow: var(--retro-thin-out);
+}
+.menubar-item[aria-expanded="true"] {
+    background: none;
+    color: var(--retro-dark);
+    box-shadow: var(--retro-thin-in);
+}
+.install-app {
+    color: var(--retro-dark);
+    background: var(--retro-face);
+    font-weight: 400;
+}
+
+/* ── Menus and dropdown lists: a raised window, navy for the item under the pointer ── */
+.context-menu,
+.select-popup {
+    padding: 3px !important;
+    background: var(--retro-face) !important;
+    border: 0 !important;
+    box-shadow: var(--retro-window), 2px 2px 0 rgba(0, 0, 0, 0.35) !important;
+}
+.context-menu button,
+.select-option {
+    font: 12px var(--ui) !important;
+    color: var(--retro-dark);
+    padding: 3px 20px 3px 22px;
+}
+.context-menu button kbd {
+    font: 12px var(--ui);
+    color: inherit;
+}
+.context-menu button:focus,
+.context-menu button:hover,
+.select-option.active {
+    background: #000080 !important;
+    color: var(--retro-light) !important;
+}
+.context-menu button:disabled {
+    background: none !important;
+    color: var(--retro-shade) !important;
+    text-shadow: 1px 1px var(--retro-light);
+    opacity: 1;
+}
+.context-menu button i.check,
+.select-option .check {
+    color: inherit;
+}
+.select-option[aria-selected="true"] {
+    color: inherit;
+    font-weight: 700;
+}
+.context-menu .sep {
+    height: 2px;
+    margin: 3px 2px;
+    background: none;
+    box-shadow: inset 0 1px var(--retro-shade), inset 0 -1px var(--retro-light);
+}
+
+/* ── The activity bar: a toolbar of flat buttons that rise on hover and sink when on ── */
+.activity {
+    background: var(--retro-face);
+    box-shadow: inset -1px 0 var(--retro-shade);
+    padding: 2px;
+    gap: 1px;
+}
+.activity button {
+    color: var(--retro-dark) !important;
+    border-left: 0 !important;
+    height: 38px;
+}
+.activity button:hover {
+    box-shadow: var(--retro-thin-out);
+}
+.activity button[aria-pressed="true"] {
+    box-shadow: var(--retro-thin-in);
+    background:
+        repeating-conic-gradient(var(--retro-face) 0 25%, var(--retro-light) 0 50%) 0 0 / 2px 2px;
+}
+.activity svg {
+    stroke-width: 1.8;
+}
+.activity .badge {
+    color: var(--retro-light) !important;
+    background: #000080 !important;
+}
+
+/* ── The side bar: a window pane with a title bar ── */
+.side {
+    background: var(--retro-face);
+    border-right: 0;
+    box-shadow: inset 1px 0 var(--retro-light);
+}
+.side-title {
+    margin: 3px 3px 0;
+    padding: 3px 6px;
+    font: 700 12px var(--ui);
+    letter-spacing: 0;
+    text-transform: none;
+    color: var(--retro-light);
+    background: var(--retro-title);
+}
+.side-title-row .side-title {
+    flex: 1;
+}
+.section {
+    font: 700 12px var(--ui);
+    letter-spacing: 0;
+    text-transform: none;
+    color: var(--retro-dark);
+}
+.files,
+#ext-list,
+#doc-list,
+.scm-files {
+    margin: 2px 4px 4px;
+    background: var(--retro-light);
+    box-shadow: var(--retro-sunken);
+    padding: 2px;
+}
+#list li,
+#tree li {
+    font-family: var(--ui);
+    font-size: 12px;
+    height: 18px;
+}
+#list li:hover,
+#tree li:hover {
+    background: none;
+}
+#list li[aria-selected="true"],
+#tree li[aria-selected="true"],
+.chooser-item[aria-selected="true"] {
+    background: #000080 !important;
+    color: var(--retro-light) !important;
+    box-shadow: none !important;
+}
+#tree li[aria-selected="true"] *,
+#list li[aria-selected="true"] * {
+    color: inherit !important;
+}
+.chooser-item:hover {
+    background: none;
+}
+.ext {
+    box-shadow: inset 0 -1px var(--retro-face);
+}
+.ext:hover {
+    background: none;
+}
+
+/* ── Tabs: a classic tab strip, the open one raised and joined to the page ── */
+.tabs {
+    height: 26px;
+    padding: 3px 2px 0;
+    background: var(--retro-face);
+    box-shadow: inset 0 -1px var(--retro-light);
+    align-items: flex-end;
+}
+.tab {
+    height: 21px;
+    margin-right: 1px;
+    font: 12px var(--ui);
+    color: var(--retro-dark);
+    border: 0;
+    background: var(--retro-face);
+    box-shadow: inset 1px 1px var(--retro-light), inset -1px 0 var(--retro-dark), inset -2px 0 var(--retro-shade);
+}
+.tab[aria-selected="true"] {
+    height: 23px;
+    margin-bottom: -1px;
+    position: relative;
+    z-index: 1;
+    background: var(--retro-face);
+    font-weight: 700;
+    color: var(--retro-dark);
+}
+.tab .close {
+    width: 16px;
+    height: 14px;
+    font-size: 12px;
+    line-height: 1;
+    visibility: visible;
+    color: var(--retro-dark);
+    background: var(--retro-face);
+    box-shadow: var(--retro-raised);
+}
+.tab .close:hover {
+    background: var(--retro-face);
+}
+.tab .close:active {
+    box-shadow: var(--retro-pressed);
+}
+.tab .dirty {
+    background: var(--retro-dark);
+}
+.workspace {
+    background: var(--retro-face);
+}
+.stage {
+    margin: 0 2px 2px;
+    box-shadow: var(--retro-sunken);
+    padding: 2px;
+    background: var(--retro-light);
+}
+.stage > #editor {
+    inset: 2px;
+}
+
+/* ── The panel under the editor: Output, Terminal, Console ── */
+.panel {
+    background: var(--retro-face);
+    border-top: 0;
+    box-shadow: inset 0 1px var(--retro-light);
+}
+.panel-head [role="tab"] {
+    font: 12px var(--ui);
+    letter-spacing: 0;
+    text-transform: none;
+    color: var(--retro-dark);
+    border-bottom: 0;
+    padding: 3px 10px;
+    margin-top: 4px;
+    box-shadow: inset 1px 1px var(--retro-light), inset -1px 0 var(--retro-dark), inset -2px 0 var(--retro-shade);
+}
+.panel-head [role="tab"][aria-selected="true"] {
+    font-weight: 700;
+    padding-top: 5px;
+    margin-top: 2px;
+}
+.panel-body,
+.panel-pane {
+    background: var(--retro-light);
+}
+.panel-body {
+    margin: 0 2px 2px;
+    box-shadow: var(--retro-sunken);
+    padding: 2px;
+}
+
+/* ── The status bar: sunken panes on grey, as Windows had ── */
+.status,
+.status[data-kind] {
+    background: var(--retro-face) !important;
+    color: var(--retro-dark) !important;
+    padding: 2px 2px 0;
+    gap: 2px;
+    box-shadow: inset 0 1px var(--retro-light);
+    overflow: hidden; /* its sunken panes take more room: in a narrow window the last are cut off, not the window widened */
+}
+.status > * {
+    box-shadow: var(--retro-thin-in);
+    height: 18px;
+    display: flex;
+    align-items: center;
+}
+.status #status-msg {
+    display: block;
+    line-height: 18px;
+}
+.status button {
+    height: 18px;
+}
+.status button:hover {
+    background: none;
+    text-decoration: underline;
+}
+.status #status-project {
+    background: none;
+    font-weight: 700;
+}
+.status select {
+    color: var(--retro-dark);
+}
+
+/* ── Dialogs and notices: windows with a title bar ── */
+dialog,
+.toast {
+    color: var(--retro-dark) !important;
+    background: var(--retro-face) !important;
+    border: 0 !important;
+    box-shadow: var(--retro-window), 4px 4px 0 rgba(0, 0, 0, 0.35) !important;
+    padding: 3px !important;
+}
+dialog::backdrop {
+    background: rgba(0, 0, 0, 0.25) !important;
+    backdrop-filter: none !important;
+}
+dialog h2,
+dialog .images-head,
+dialog .setup-head {
+    margin: 0 0 8px;
+    padding: 3px 6px;
+    font: 700 12px var(--ui);
+    color: var(--retro-light);
+    background: var(--retro-title);
+}
+dialog h2 *,
+dialog .images-head h2,
+dialog .setup-head h2 {
+    font: 700 12px var(--ui) !important;
+    color: inherit !important;
+    background: none;
+    margin: 0;
+    padding: 0;
+}
+/* A dialog's line under its name stays in the title bar, a shade quieter. */
+dialog .images-head p,
+dialog .setup-head p {
+    font: 11px var(--ui) !important;
+    color: #dfdfdf !important;
+    margin: 1px 0 0;
+}
+/* The title bar's close box: small, square and raised, at its right end. */
+dialog .images-close {
+    width: 18px !important;
+    height: 16px !important;
+    min-height: 0 !important;
+    padding: 0 !important;
+    font: 700 13px/1 var(--ui) !important;
+}
+dialog > :not(h2):not(.images-head):not(.setup-head) {
+    margin-left: 6px;
+    margin-right: 6px;
+}
+.toast {
+    padding: 8px 10px !important;
+}
+.images-tabs [role="tab"],
+.images-tab {
+    box-shadow: inset 1px 1px var(--retro-light), inset -1px 0 var(--retro-dark), inset -2px 0 var(--retro-shade) !important;
+}
+.image-card,
+.setup-choice,
+.setup-step,
+.connection {
+    background: var(--retro-face) !important;
+    border: 0 !important;
+    box-shadow: var(--retro-raised) !important;
+}
+
+/* ── Settings ── */
+.settings-page {
+    background: var(--retro-face);
+}
+.settings-page h1 {
+    flex: 1;
+    padding: 3px 6px;
+    font: 700 14px var(--ui);
+    color: var(--retro-light);
+    background: var(--retro-title);
+}
+.settings-page h2 {
+    font: 700 12px var(--ui);
+    text-transform: none;
+    letter-spacing: 0;
+    color: var(--retro-dark);
+    border-bottom: 0;
+    box-shadow: inset 0 -1px var(--retro-light), inset 0 -2px var(--retro-shade);
+}
+.setting {
+    border: 0 !important;
+}
+
+/* ── The calculator's bar ── */
+.calc-bar {
+    background: var(--retro-face);
+    border: 0;
+    box-shadow: inset 0 -1px var(--retro-shade);
+}
+
+/* ── Docs, code blocks and the empty editor ── */
+.docs-body pre,
+.md pre,
+.md code {
+    background: var(--retro-light);
+    box-shadow: var(--retro-thin-in);
+    border: 0;
+}
+.empty {
+    background: var(--retro-light);
+}
+kbd {
+    font-family: var(--ui);
+}
+
+/* ── Scroll bars: grey arrows' troughs and raised thumbs ── */
+::-webkit-scrollbar {
+    width: 16px;
+    height: 16px;
+}
+::-webkit-scrollbar-track {
+    background: repeating-conic-gradient(var(--retro-face) 0 25%, var(--retro-light) 0 50%) 0 0 / 2px 2px;
+}
+::-webkit-scrollbar-thumb {
+    background: var(--retro-face) !important;
+    border: 0 !important;
+    box-shadow: var(--retro-raised);
+}
+::-webkit-scrollbar-corner {
+    background: var(--retro-face);
+}
+::-webkit-scrollbar-button:single-button {
+    display: block;
+    width: 16px;
+    height: 16px;
+    background-color: var(--retro-face);
+    box-shadow: var(--retro-raised);
+}
+::-webkit-scrollbar-button:single-button:vertical:decrement {
+    background: var(--retro-face) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16'%3E%3Cpath d='M8 6l-3 3h6z'/%3E%3C/svg%3E");
+}
+::-webkit-scrollbar-button:single-button:vertical:increment {
+    background: var(--retro-face) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16'%3E%3Cpath d='M5 7l3 3 3-3z'/%3E%3C/svg%3E");
+}
+::-webkit-scrollbar-button:single-button:horizontal:decrement {
+    background: var(--retro-face) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16'%3E%3Cpath d='M6 8l3-3v6z'/%3E%3C/svg%3E");
+}
+::-webkit-scrollbar-button:single-button:horizontal:increment {
+    background: var(--retro-face) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16'%3E%3Cpath d='M10 8L7 5v6z'/%3E%3C/svg%3E");
+}
+::-webkit-scrollbar-button:single-button:active {
+    box-shadow: var(--retro-pressed);
+}
+
+/* ── The editor's own widgets: find, suggestions, hovers ── */
+.monaco-editor .find-widget,
+.monaco-editor .suggest-widget,
+.monaco-editor .monaco-hover,
+.monaco-editor .parameter-hints-widget {
+    background: var(--retro-face) !important;
+    color: var(--retro-dark) !important;
+    border: 0 !important;
+    box-shadow: var(--retro-window), 2px 2px 0 rgba(0, 0, 0, 0.35) !important;
+}
+.monaco-editor .monaco-hover {
+    background: #ffffe1 !important;
+    box-shadow: inset 0 0 0 1px var(--retro-dark) !important;
+}
+.monaco-editor .suggest-widget .monaco-list .monaco-list-row.focused {
+    background: #000080 !important;
+    color: var(--retro-light) !important;
+}
+.monaco-editor .suggest-widget .monaco-list .monaco-list-row.focused * {
+    color: inherit !important;
+}
+.monaco-editor .find-widget .monaco-inputbox {
+    background: var(--retro-light) !important;
+    border: 0 !important;
+    box-shadow: var(--retro-sunken) !important;
+}
+/* Tooltips: the classic pale yellow. */
+.monaco-hover,
+[role="tooltip"] {
+    font-family: var(--ui);
+}
