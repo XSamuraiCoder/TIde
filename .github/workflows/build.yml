@@ -2,7 +2,12 @@ name: build
 
 on:
   push:
+    branches: [retro]
   pull_request:
+    branches: [retro]
+
+permissions:
+  contents: write
 
 jobs:
   build:
@@ -18,3 +23,23 @@ jobs:
         with:
           name: tiDE-release
           path: src/tiDE/bin/Release/net48/
+      - name: Package release
+        if: github.event_name == 'push'
+        run: Compress-Archive -Path src/tiDE/bin/Release/net48/* -DestinationPath tiDE-release.zip -Force
+        shell: pwsh
+      - name: Update latest-retro tag
+        if: github.event_name == 'push'
+        run: |
+          git tag -f latest-retro "$env:GITHUB_SHA"
+          git push origin refs/tags/latest-retro --force
+      - name: Publish latest-retro release
+        if: github.event_name == 'push'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: latest-retro
+          target_commitish: ${{ github.sha }}
+          name: Latest Retro Build
+          prerelease: true
+          files: tiDE-release.zip
+          overwrite_files: true
+          fail_on_unmatched_files: true
