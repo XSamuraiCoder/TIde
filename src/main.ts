@@ -80,6 +80,7 @@ import {
   commandApplies,
   emit,
   extensionCommands,
+  extensionOpener,
   extensionsFolder,
   loadExtensions,
   reloadExtensions,
@@ -87,6 +88,8 @@ import {
   type CommandContext,
   type ExtensionHost,
   type ExtensionManifest,
+  type ExtensionSideView,
+  type SideViewHandle,
 } from "./extensions";
 import { createExtensionsView } from "./extensions-view";
 import { createPanel } from "./panel";
@@ -158,6 +161,8 @@ interface View {
   label: string;
   hint?: string;
   el: HTMLElement;
+  /** Called when the tab closes (an extension's tab tells its extension). */
+  onClose?: () => void;
 }
 
 const $ = <T extends HTMLElement>(id: string) =>
@@ -513,6 +518,20 @@ const buildLabel = () =>
 
 // ── Actions ────────────────────────────────────────────────────────────────
 
+/** Extensions' "change" event: once typing pauses, for the file it's in. */
+let changeTimer = 0;
+function changedSoon(doc: Doc) {
+  window.clearTimeout(changeTimer);
+  changeTimer = window.setTimeout(() => {
+    if (docs.get(doc.id) !== doc) return;
+    emit("change", {
+      name: doc.label,
+      path: doc.id.startsWith("file:") ? doc.id.slice(5) : null,
+      language: doc.language,
+    });
+  }, 300);
+}
+
 function addDoc(
   init: Pick<Doc, "id" | "label" | "hint" | "language" | "write"> & {
     source: string;
@@ -536,6 +555,7 @@ function addDoc(
   model.onDidChangeContent(() => {
     refresh();
     autoSaveSoon(doc);
+    changedSoon(doc);
   });
   // Each file keeps the indentation it has: tabs or spaces, in its own steps (indent.ts).
   applyIndentation(model, doc.label, doc.language, settings().tabSize);
@@ -609,6 +629,16 @@ const extOf = (name: string) =>
 async function openFile(entry: Entry) {
   const id = fileId(entry.path);
   if (docs.has(id) || views.has(id)) return activate(id);
+  // A kind of file an extension opens itself (tide.files.opener).
+  const opener = extensionOpener(entry.name);
+  if (opener) {
+    try {
+      await opener({ name: entry.name, path: entry.path });
+    } catch (err) {
+      setMessage(`Can't open ${entry.name}: ${err instanceof Error ? err.message : err}`);
+    }
+    return;
+  }
   let bytes: Uint8Array;
   try {
     bytes = await fs.readBinary(entry.path);
@@ -2398,9 +2428,21 @@ function closeTab(id: string) {
     return;
   const index = tabOrder.indexOf(id);
   tabOrder = tabOrder.filter((n) => n !== id);
+  const view = views.get(id);
   doc?.model.dispose();
   docs.delete(id);
   views.delete(id);
+  if (doc)
+    emit("close", {
+      name: doc.label,
+      path: doc.id.startsWith("file:") ? doc.id.slice(5) : null,
+      language: doc.language,
+    });
+  try {
+    view?.onClose?.();
+  } catch (err) {
+    console.error(err);
+  }
   if (active === id) {
     active = tabOrder[Math.min(index, tabOrder.length - 1)] ?? null;
     if (active) activate(active);
@@ -3694,7 +3736,10 @@ function docListKeys(e: KeyboardEvent) {
 }
 
 const PANES = ["files", "scm", "docs", "ext"] as const;
-type Pane = (typeof PANES)[number];
+/** A side bar view: TIde's own, or an extension's ("ext:" and its id). */
+type Pane = (typeof PANES)[number] | `ext:${string}`;
+/** Extensions' side bar views: their activity bar buttons and panes. */
+const extPanes = new Map<string, { button: HTMLButtonElement; pane: HTMLElement }>();
 let pane: Pane = "files";
 const app = document.querySelector<HTMLElement>(".app")!;
 /** Shows a side bar view. As in VS Code, picking the view that is already showing hides the side bar. */
@@ -3705,6 +3750,10 @@ function showPane(which: Pane, toggle = false) {
   for (const k of PANES) {
     $(`act-${k}`).setAttribute("aria-pressed", String(k === which && !hide));
     $(`pane-${k}`).hidden = k !== which;
+  }
+  for (const [k, p] of extPanes) {
+    p.button.setAttribute("aria-pressed", String(k === which && !hide));
+    p.pane.hidden = k !== which;
   }
   if (which === "scm" && !hide) void scm.refresh();
 }
@@ -5456,7 +5505,31 @@ const extensionHost: ExtensionHost = {
         ]);
     },
   },
+  monacoEditor: () => editor,
+  ui: {
+    openTab: (tab) => openView(tab),
+    closeTab: (id) => {
+      if (views.has(id)) closeTab(id);
+    },
+    retitleTab: (id, label, hint) => {
+      const view = views.get(id);
+      if (!view) return;
+      view.label = label;
+      if (hint !== undefined) view.hint = hint;
+      refresh();
+    },
+    addSideView: (view) => addExtensionPane(view),
+    addStatus: (el) => {
+      $("status-msg").after(el);
+      return () => el.remove();
+    },
+  },
+  output: (label) => {
+    const run = panel.outputRun(label, "", () => {});
+    return { write: (text, err) => run.write(text, err), show: () => panel.show("output") };
+  },
   calculator: {
+    screen: () => calc.screen(),
     show: () => calc.show(),
     macro: (name, arg) => calc.macro(name, arg ?? ""),
     family: () => calc.family(),
@@ -5470,6 +5543,52 @@ const extensionHost: ExtensionHost = {
       ),
   },
 };
+/**
+ * An extension's side bar view: a button on the activity bar, above Settings, and a pane with a
+ * title over the extension's own element.
+ */
+function addExtensionPane(view: ExtensionSideView): SideViewHandle {
+  const key = `ext:${view.id}` as const;
+  extPanes.get(key)?.pane.remove();
+  extPanes.get(key)?.button.remove();
+  const button = h("button", { type: "button", title: view.title, ariaLabel: view.title, className: "ext-activity" });
+  const icon = view.icon.trim();
+  if (icon.startsWith("<svg")) {
+    // Only the drawing: no scripts or event handlers ride along with an icon.
+    // Read as HTML, so an <svg> without xmlns is still a drawing.
+    const svg = new DOMParser().parseFromString(icon, "text/html").body.querySelector("svg");
+    if (svg) {
+      svg.querySelectorAll("script, foreignObject").forEach((n) => n.remove());
+      for (const n of [svg, ...svg.querySelectorAll("*")])
+        for (const a of [...n.attributes]) if (/^on/i.test(a.name) || /javascript:/i.test(a.value)) n.removeAttribute(a.name);
+      svg.setAttribute("aria-hidden", "true");
+      button.append(document.importNode(svg, true));
+    }
+  } else button.append(h("span", { className: "ext-activity-text" }, icon.slice(0, 2) || view.title.slice(0, 1)));
+  const badge = h("span", { className: "badge", hidden: true });
+  button.append(badge);
+  button.addEventListener("click", () => showPane(key, true));
+  $("act-settings").before(button);
+  const paneEl = h("div", { className: "pane", hidden: true },
+    h("div", { className: "side-title" }, h("span", {}, view.title)), view.el);
+  $("pane-ext").after(paneEl);
+  extPanes.set(key, { button, pane: paneEl });
+  return {
+    show: () => showPane(key),
+    setBadge: (text) => {
+      badge.textContent = text ?? "";
+      badge.hidden = !text;
+    },
+    dispose: () => {
+      if (extPanes.get(key)?.pane !== paneEl) return;
+      extPanes.delete(key);
+      button.remove();
+      paneEl.remove();
+      if (pane === key) showPane("files"); // its view was showing: back to the Explorer
+    },
+  };
+}
+
 // The extensions that come with TIde: the folders in extensions/, built into the app as text.
 const BUNDLED: BundledExtension[] = (() => {
   const files = import.meta.glob("/extensions/*/*", {

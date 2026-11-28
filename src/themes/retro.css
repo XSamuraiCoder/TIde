@@ -529,6 +529,11 @@ dialog > :not(h2):not(.images-head):not(.setup-head) {
     margin-left: 6px;
     margin-right: 6px;
 }
+/* Full-width fields keep inside the window's edges, with those margins. */
+dialog > input,
+dialog > .chooser-list {
+    width: calc(100% - 12px) !important;
+}
 .toast {
     padding: 8px 10px !important;
 }

@@ -1,8 +1,10 @@
 // TIde extensions. An extension is a folder in TIde's extensions folder with an extension.json:
 // its name and what it adds. A manifest alone can add snippets, completions and hover help to any
-// language, and new languages with their own highlighting. With "main", a JavaScript module also runs,
-// and its activate(tide) gets the API below: commands, events, the editor, the calculator, and Monaco
-// itself for any IntelliSense a manifest can't describe. TIde's own extensions come built in.
+// language, new languages with their own highlighting, and themes. With "main", a JavaScript module
+// also runs, and its activate(tide) gets the API below: commands with real shortcuts, events, the
+// editor, files, the calculator, its own tabs, side bar views, status bar items and windows (tide.ui),
+// storage that's kept between runs, Output channels, and Monaco itself for any IntelliSense a manifest
+// can't describe. TIde's own extensions come built in.
 //
 // Writing one gets IntelliSense too: extension.json is checked against EXTENSION_SCHEMA, and main.js
 // is typed by EXTENSION_TYPES.
@@ -13,6 +15,8 @@ import { parseJsonc } from "./config";
 import { packTideex, unpackTideex, type PackedFile } from "./tideex";
 import { builtInLanguage } from "./language-support";
 import { registerTheme, SYNTAX_KEYS, THEME_TOKENS, type Theme } from "./theme";
+import { confirmBox, input, notify, pick, type PickItem } from "./ext-ui";
+import { isMac } from "./keys";
 
 const BUILT_IN_NAMES: Record<string, string> = {
   tibasic: "TI-BASIC",
@@ -128,7 +132,35 @@ const stringList = (v: unknown, name: string) => {
     throw new Error(`commands.register's when.${name} is a list of names, such as ["nspire"]`);
   return v.map((s) => s.toLowerCase());
 };
-export type ExtensionEvent = "open" | "save" | "run" | "project" | "settings";
+export type ExtensionEvent = "open" | "save" | "run" | "project" | "settings" | "change" | "close";
+
+/** A file an extension opens instead of TIde (tide.files.opener). */
+export interface OpenedFile {
+  name: string;
+  path: string;
+}
+/** What TIde draws for an extension: a tab, a side bar view, a status bar item. */
+export interface ExtensionTab {
+  id: string;
+  label: string;
+  hint?: string;
+  el: HTMLElement;
+  /** Called when the tab is closed, by you or by the extension. */
+  onClose?: () => void;
+}
+export interface ExtensionSideView {
+  id: string;
+  title: string;
+  /** An <svg> (drawn with strokes in currentColor, 24 by 24), or a letter or two. */
+  icon: string;
+  el: HTMLElement;
+}
+export interface SideViewHandle {
+  show(): void;
+  /** A count or short text on the activity bar button; null takes it away. */
+  setBadge(text: string | null): void;
+  dispose(): void;
+}
 
 /** What TIde gives the extension system. */
 export interface ExtensionHost {
@@ -163,7 +195,23 @@ export interface ExtensionHost {
     family(): Promise<"ce" | "plus" | "nspire" | "other" | null>;
     /** Sends files (such as a built .tns) to the calculator. */
     send(files: { name: string; bytes: Uint8Array }[]): Promise<void>;
+    /** The screen as it is now, as RGBA pixels: null with no calculator running or its screen off. */
+    screen(): { width: number; height: number; pixels: Uint8ClampedArray } | null;
   };
+  /** The code editor itself. */
+  monacoEditor(): monaco.editor.IStandaloneCodeEditor;
+  /** Tabs, side bar views and status bar items extensions add. */
+  ui: {
+    openTab(tab: ExtensionTab): void;
+    closeTab(id: string): void;
+    /** Shows a new label (and hover text) on an open tab. */
+    retitleTab(id: string, label: string, hint?: string): void;
+    addSideView(view: ExtensionSideView): SideViewHandle;
+    /** Puts an item in the status bar; returns what takes it out again. */
+    addStatus(el: HTMLElement): () => void;
+  };
+  /** A section of the Output panel for an extension, started on its first line. */
+  output(label: string): { write(text: string, err: boolean): void; show(): void };
 }
 
 const OFF = "tide-pref-extensions-off";
@@ -185,6 +233,8 @@ interface Loaded {
   undo: (() => void)[];
 }
 const loaded = new Map<string, Loaded>();
+/** Extensions' open tabs' elements, by tab id, so opening one again brings back the same tab. */
+const tabEls = new Map<string, HTMLElement>();
 const commands = new Map<string, ExtensionCommand>();
 const handlers = new Map<ExtensionEvent, Set<(detail: unknown) => void>>();
 const listeners = new Set<() => void>();
@@ -393,6 +443,131 @@ function contribute(ext: Extension, undo: (() => void)[]) {
   }
 }
 
+// ── Shortcuts: a command's "shortcut" is a real key, unless TIde already uses it ──
+
+/** A key combination as one string, such as "ctrl+shift+k": Ctrl is Cmd on macOS, as everywhere in TIde. */
+function comboOf(e: KeyboardEvent): string {
+  const mods = [
+    (isMac ? e.metaKey : e.ctrlKey) && "ctrl",
+    isMac && e.ctrlKey && "macctrl",
+    e.altKey && "alt",
+    e.shiftKey && "shift",
+  ].filter(Boolean);
+  // With Shift or Alt, e.key is the character they make; e.code keeps the key itself.
+  const base = e.code.startsWith("Key")
+    ? e.code.slice(3).toLowerCase()
+    : e.code.startsWith("Digit")
+      ? e.code.slice(5)
+      : e.key.toLowerCase();
+  return [...mods, base].join("+");
+}
+/** A command's shortcut, written as in the menus ("Ctrl+Alt+L", "F6"), in comboOf's form; null if it isn't one. */
+export function parseShortcut(text: string): string | null {
+  const parts = text.split("+").map((p) => p.trim().toLowerCase());
+  const key = parts.pop();
+  if (!key) return null;
+  const mods = new Set<string>();
+  for (const p of parts) {
+    if (p === "ctrl" || p === "cmd" || p === "mod" || p === "meta") mods.add("ctrl");
+    else if (p === "alt" || p === "option") mods.add("alt");
+    else if (p === "shift") mods.add("shift");
+    else return null;
+  }
+  const named: Record<string, string> = {
+    space: " ", esc: "escape", del: "delete", up: "arrowup", down: "arrowdown", left: "arrowleft", right: "arrowright",
+  };
+  const k = named[key] ?? key;
+  // A shortcut needs Ctrl or Alt, or to be a function key, so typing never runs a command.
+  if (!mods.has("ctrl") && !mods.has("alt") && !/^f\d{1,2}$/.test(k)) return null;
+  return [...["ctrl", "alt", "shift"].filter((m) => mods.has(m)), k].join("+");
+}
+/** TIde's own shortcuts, which an extension's can't take. */
+const RESERVED = new Set([
+  "ctrl+s", "ctrl+e", "ctrl+shift+e", "ctrl+w", "ctrl+n", "ctrl+shift+n", "ctrl+shift+o", "ctrl+j", "ctrl+shift+j",
+  "ctrl+b", "ctrl+,", "ctrl+shift+g", "ctrl+shift+x", "ctrl+shift+u", "ctrl+`", "ctrl+z", "ctrl+y", "ctrl+shift+z",
+  "ctrl+x", "ctrl+c", "ctrl+v", "ctrl+a", "ctrl+f", "ctrl+h", "ctrl+g", "ctrl+/", "ctrl+ ", "ctrl+.", "f1", "f5", "f12",
+  "ctrl+enter", "shift+f12", "alt+f12",
+]);
+/** Whether a command's shortcut is one TIde keeps for itself. */
+export const shortcutTaken = (text: string) => {
+  const combo = parseShortcut(text);
+  return combo !== null && RESERVED.has(combo);
+};
+let keysBound = false;
+function bindShortcuts() {
+  if (keysBound) return;
+  keysBound = true;
+  // In the capture phase, so the editor doesn't take the key first; TIde's own keys are never matched.
+  window.addEventListener(
+    "keydown",
+    (e) => {
+      if (e.repeat || e.key === "Control" || e.key === "Shift" || e.key === "Alt" || e.key === "Meta") return;
+      if (document.querySelector("dialog[open]")) return;
+      const combo = comboOf(e);
+      if (RESERVED.has(combo)) return;
+      const at = host.project();
+      for (const c of commands.values()) {
+        if (!c.shortcut || parseShortcut(c.shortcut) !== combo) continue;
+        if (!commandApplies(c, at && { calculator: at.calculator, language: at.language })) continue;
+        e.preventDefault();
+        e.stopPropagation();
+        void Promise.resolve()
+          .then(() => c.run())
+          .catch((err) => host.message(`${c.label} failed: ${err instanceof Error ? err.message : err}`));
+        return;
+      }
+    },
+    true,
+  );
+}
+
+// ── Opening files: an extension can open some kinds of file itself ──
+const openers = new Map<string, { extension: string; open: (file: OpenedFile) => unknown }>();
+/** The extension's way of opening a file with this name, if one opens files ending like it. */
+export function extensionOpener(name: string): ((file: OpenedFile) => unknown) | undefined {
+  const dot = name.lastIndexOf(".");
+  return dot < 0 ? undefined : openers.get(name.slice(dot).toLowerCase())?.open;
+}
+
+/** An extension's storage: JSON values kept in the browser's storage, under its id. */
+function storageFor(id: string) {
+  const key = `tide-pref-ext-store:${id}`;
+  const read = (): Record<string, unknown> => {
+    try {
+      return JSON.parse(localStorage.getItem(key) ?? "{}") ?? {};
+    } catch {
+      return {};
+    }
+  };
+  const write = (all: Record<string, unknown>) => {
+    try {
+      localStorage.setItem(key, JSON.stringify(all));
+    } catch (err) {
+      throw new Error(`storage is full or unavailable: ${err}`);
+    }
+  };
+  return {
+    /** The value kept under `name`, or `fallback`. */
+    get<T>(name: string, fallback?: T): T | undefined {
+      const all = read();
+      return name in all ? (all[name] as T) : fallback;
+    },
+    /** Keeps a value (anything JSON can hold); undefined deletes it. */
+    set(name: string, value: unknown) {
+      const all = read();
+      if (value === undefined) delete all[name];
+      else all[name] = JSON.parse(JSON.stringify(value));
+      write(all);
+    },
+    delete(name: string) {
+      const all = read();
+      delete all[name];
+      write(all);
+    },
+    keys: () => Object.keys(read()),
+  };
+}
+
 /** A file in the extension's own folder, by a path relative to it. */
 function readOwnFile(ext: Extension, path: string): Promise<string> {
   const rel = path.replace(/^\.\//, "");
@@ -432,6 +607,10 @@ async function runMain(ext: Extension, undo: (() => void)[]) {
     return d;
   };
   const usesBuiltIn: string[] = [];
+  /** A path from the open folder (absolute paths pass through), or from the extension's own folder with no folder open. */
+  const fromProject = (path: string) => (isAbsolute(path) ? path : join(host.project()?.root ?? dir, path));
+  const tabIds = new Set<string>();
+  const tabId = (id: string) => `ext:${ext.id}:${id}`;
   const tide = {
     get version() {
       return host.version;
@@ -475,6 +654,20 @@ async function runMain(ext: Extension, undo: (() => void)[]) {
           },
         });
       },
+      /**
+       * Runs a command: one of this extension's by its own id, any extension's by its full id
+       * ("tide.nspire.pack"), or an editor action ("editor.action.formatDocument").
+       */
+      async execute(id: string) {
+        const c = commands.get(id) ?? commands.get(`${ext.id}.${id}`);
+        if (c) return c.run();
+        const action = host.monacoEditor().getAction(id);
+        if (action) return action.run();
+        throw new Error(`there's no command ${id}`);
+      },
+      /** Every extension command: its full id, label, shortcut and extension. */
+      list: () =>
+        [...commands.values()].map((c) => ({ id: c.id, label: c.label, shortcut: c.shortcut, extension: c.extension })),
     },
     languages: {
       completions: (
@@ -519,8 +712,107 @@ async function runMain(ext: Extension, undo: (() => void)[]) {
     message: (text: string) => host.message(String(text)),
     settings: () => host.settings(),
     project: () => host.project(),
-    editor: host.editor,
+    editor: {
+      ...host.editor,
+      /** The code editor itself (Monaco's), for decorations, cursors, actions and the rest. */
+      instance: () => host.monacoEditor(),
+    },
     calculator: host.calculator,
+    /** Values kept between runs, for this extension alone: anything JSON can hold. */
+    storage: storageFor(ext.id),
+    output: {
+      /** A section of the Output panel with the extension's name, for a log. It starts on its first line. */
+      channel(name?: string) {
+        let run: ReturnType<ExtensionHost["output"]> | null = null;
+        const out = () => (run ??= host.output(name ? `${ext.manifest.name}: ${name}` : ext.manifest.name));
+        return {
+          append: (text: string) => out().write(String(text), false),
+          appendLine: (text: string) => out().write(`${text}\n`, false),
+          error: (text: string) => out().write(`${text}\n`, true),
+          show: () => out().show(),
+        };
+      },
+    },
+    ui: {
+      pick: (items: (string | PickItem)[], opts?: { title?: string; placeholder?: string }) => pick(items, opts),
+      input: (opts: Parameters<typeof input>[0] = {}) => input(opts),
+      confirm: (text: string, opts?: Parameters<typeof confirmBox>[1]) => confirmBox(String(text), opts),
+      notify: (text: string, opts?: { actions?: string[]; timeout?: number }) => notify(String(text), opts),
+      /**
+       * Opens a tab of the extension's own, or brings it back if it's open. `render` fills its
+       * element when the tab opens; the tab keeps it while it's open.
+       */
+      tab(opts: { id: string; title: string; hint?: string; render?: (el: HTMLElement) => unknown; onClose?: () => void }) {
+        const id = tabId(String(opts.id));
+        const fresh = !tabIds.has(id);
+        const el = fresh ? document.createElement("div") : (tabEls.get(id) as HTMLElement);
+        if (fresh) {
+          el.className = "ext-view";
+          tabIds.add(id);
+          tabEls.set(id, el);
+        }
+        const onClose = () => {
+          tabIds.delete(id);
+          tabEls.delete(id);
+          try {
+            opts.onClose?.();
+          } catch (err) {
+            console.error(err);
+          }
+        };
+        const handle = {
+          el,
+          show: () => host.ui.openTab({ id, label: String(opts.title), hint: opts.hint, el, onClose }),
+          close: () => host.ui.closeTab(id),
+          setTitle: (title: string, hint?: string) => host.ui.retitleTab(id, String(title), hint),
+          get open() {
+            return tabIds.has(id);
+          },
+        };
+        handle.show();
+        if (fresh)
+          void Promise.resolve()
+            .then(() => opts.render?.(el))
+            .catch((err) =>
+              el.replaceChildren(
+                Object.assign(document.createElement("p"), { className: "hint", textContent: `Couldn't show this: ${err}` }),
+              ),
+            );
+        return handle;
+      },
+      /** Adds a view to the side bar, with a button on the activity bar. */
+      sideView(opts: { id: string; title: string; icon: string; render?: (el: HTMLElement) => unknown }) {
+        const el = document.createElement("div");
+        el.className = "ext-pane-body";
+        const view = host.ui.addSideView({ id: `${ext.id}.${opts.id}`, title: String(opts.title), icon: String(opts.icon ?? ""), el });
+        undo.push(() => view.dispose());
+        void Promise.resolve()
+          .then(() => opts.render?.(el))
+          .catch((err) => console.error(err));
+        ext.added.push(`the ${opts.title} view`);
+        return {
+          el,
+          show: () => view.show(),
+          setBadge: (text: string | number | null) => view.setBadge(text === null || text === "" ? null : String(text)),
+          dispose: () => view.dispose(),
+        };
+      },
+      /** Adds an item to the status bar: text, with a button's click if `onClick` is given. */
+      status(opts: { text: string; title?: string; onClick?: () => unknown }) {
+        const el = document.createElement(opts.onClick ? "button" : "span");
+        el.className = "ext-status";
+        if (el instanceof HTMLButtonElement) el.type = "button";
+        const set = (o: { text?: string; title?: string }) => {
+          if (o.text !== undefined) el.textContent = String(o.text);
+          if (o.title !== undefined) el.title = String(o.title);
+        };
+        set(opts);
+        if (opts.onClick) el.addEventListener("click", () => void Promise.resolve().then(opts.onClick));
+        const remove = host.ui.addStatus(el);
+        undo.push(remove);
+        return { el, set, dispose: remove };
+      },
+    },
     files: {
       read: (path: string) =>
         ext.sources
@@ -538,8 +830,41 @@ async function runMain(ext: Extension, undo: (() => void)[]) {
           isAbsolute(path) ? path : join(host.project()?.root ?? dir, path),
           text,
         ),
+      writeBinary: (path: string, bytes: Uint8Array | ArrayBuffer | number[]) =>
+        host.writeBinary(fromProject(path), bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes)),
+      /** What's in a folder (from the open folder): each entry's name, full path and whether it's a folder. */
+      list: (path = "") => host.readDir(path ? fromProject(path) : (host.project()?.root ?? dir)),
+      /** Whether a file or folder is there. */
+      async exists(path: string) {
+        const full = fromProject(path).replace(/[\\/]+$/, "");
+        const at = Math.max(full.lastIndexOf("/"), full.lastIndexOf("\\"));
+        if (at < 0) return false;
+        const name = full.slice(at + 1);
+        try {
+          return (await host.readDir(full.slice(0, at) || "/")).some((e) => e.name === name);
+        } catch {
+          return false;
+        }
+      },
+      /** The full path of a file in the open folder (or in the extension's, with no folder open). */
+      resolve: (path: string) => fromProject(path),
+      /**
+       * Opens files ending in these (".spr", ".tmap") in the extension instead of as text: `open` gets
+       * the file's name and path whenever one is opened, from the Explorer or anywhere else in TIde.
+       */
+      opener(endings: string[], open: (file: OpenedFile) => unknown) {
+        if (typeof open !== "function") throw new Error("files.opener needs a function to open files with");
+        const mine = endings.map((e) => (e.startsWith(".") ? e : `.${e}`).toLowerCase());
+        const taken = mine.filter((e) => openers.has(e));
+        if (taken.length) throw new Error(`${taken.join(", ")} files already open in ${openers.get(taken[0])!.extension}`);
+        for (const e of mine) openers.set(e, { extension: ext.manifest.name, open });
+        ext.added.push(`opening ${mine.join(", ")} files`);
+        return track({ dispose: () => mine.forEach((e) => openers.get(e)?.open === open && openers.delete(e)) });
+      },
     },
   };
+  // Its tabs close with it.
+  undo.push(() => [...tabIds].forEach((id) => host.ui.closeTab(id)));
   if (module.deactivate) undo.push(() => void module.deactivate!());
   await module.activate(tide);
   if (usesBuiltIn.length)
@@ -731,6 +1056,7 @@ export async function loadExtensions(
 ) {
   host = h;
   bundled = withTide;
+  bindShortcuts();
   await reloadExtensions();
 }
 
@@ -1144,7 +1470,43 @@ export const EXTENSION_SCHEMA = {
 export const EXTENSION_TYPES = `
 /** A thing to undo when the extension stops. */
 interface Disposable { dispose(): void }
-type TideEvent = "open" | "save" | "run" | "project" | "settings";
+/** What "open", "save", "change" and "close" get: the file or program. */
+interface TideFile { name: string; path: string | null; language: string }
+type TideEvent = "open" | "save" | "change" | "close" | "run" | "project" | "settings";
+/** An item in tide.ui.pick's list. */
+interface PickItem { label: string; detail?: string; value?: any }
+/** A tab of the extension's own (tide.ui.tab). */
+interface TideTab {
+  /** What the tab shows: fill it with anything. */
+  readonly el: HTMLElement;
+  /** Whether it's open. */
+  readonly open: boolean;
+  /** Brings it to the front (opening it again if it was closed). */
+  show(): void;
+  close(): void;
+  setTitle(title: string, hint?: string): void;
+}
+/** A view of the extension's own in the side bar (tide.ui.sideView). */
+interface TideSideView extends Disposable {
+  readonly el: HTMLElement;
+  show(): void;
+  /** A count or a short word on its activity bar button; null takes it away. */
+  setBadge(text: string | number | null): void;
+}
+/** An item in the status bar (tide.ui.status). */
+interface TideStatusItem extends Disposable {
+  readonly el: HTMLElement;
+  set(item: { text?: string; title?: string }): void;
+}
+/** A section of the Output panel (tide.output.channel). */
+interface TideChannel {
+  append(text: string): void;
+  appendLine(text: string): void;
+  /** A line in the error color. */
+  error(text: string): void;
+  /** Opens the Output panel. */
+  show(): void;
+}
 /** The API a TIde extension's activate(tide) gets. */
 interface Tide {
   /** TIde's version, such as "2.2.0", or "dev" in a browser or a development build. */
@@ -1160,7 +1522,9 @@ interface Tide {
      * Adds a command to the Run menu and the editor's right-click menu. With when, it shows only
      * in the projects it's for: { project: true } while a folder is open, { calculator: ["nspire"] }
      * in a project for those calculators, { language: ["c", "cpp"] } in one in those languages
-     * (tide.json's names). shortcut is the hint the menus show; it doesn't bind a key.
+     * (tide.json's names). shortcut, such as "Ctrl+Alt+L" or "F6", runs it from the keyboard
+     * (Cmd on macOS) and shows in the menus; it needs Ctrl or Alt, or a function key, and
+     * shortcuts TIde uses itself (Ctrl+S, F5…) stay TIde's.
      */
     register(
       id: string,
@@ -1171,6 +1535,13 @@ interface Tide {
         when?: { project?: boolean; calculator?: ("ce" | "plus" | "nspire")[]; language?: string[] };
       },
     ): Disposable;
+    /**
+     * Runs a command: one of yours by its id, any extension's by its full id ("<extension id>.<id>"),
+     * or an editor action, such as "editor.action.formatDocument" or "editor.action.commentLine".
+     */
+    execute(id: string): Promise<unknown>;
+    /** Every extension command: its full id, label, shortcut and extension. */
+    list(): { id: string; label: string; shortcut?: string; extension: string }[];
   };
   /** IntelliSense for any editor language: "tibasic", "c", "cpp", "ez80", "z80", "python" (py2ez80), "tipython", "lua", or one an extension adds. */
   readonly languages: {
@@ -1184,7 +1555,10 @@ interface Tide {
     /** Shows problems in a file (squiggles and the status bar). */
     markers(model: any, markers: { startLineNumber: number; startColumn: number; endLineNumber: number; endColumn: number; message: string; severity: number }[]): void;
   };
-  /** Runs fn when a file or program opens or is saved, a program runs, the active folder changes or closes, or settings change. */
+  /**
+   * Runs fn when a file or program opens, changes (once typing pauses), is saved or is closed (each
+   * gets a TideFile), a program runs, the active folder changes or closes, or settings change.
+   */
   on(event: TideEvent, fn: (detail: any) => void): Disposable;
   /** Runs a command line in the open folder (or 'dir'), like tide.json's build. Output goes to the Output tab. */
   run(line: string, dir?: string): Promise<{ ok: boolean; output: string }>;
@@ -1196,13 +1570,15 @@ interface Tide {
   project(): { root: string; name: string; calculator: string; language?: string } | null;
   readonly editor: {
     /** The open file or program: its name, path (null for programs) and language. */
-    file(): { name: string; path: string | null; language: string } | null;
+    file(): TideFile | null;
     text(): string;
     setText(text: string): void;
     /** The selected text. */
     selection(): string;
     /** Replaces the selection, or inserts at the cursor. */
     insert(text: string): void;
+    /** The code editor itself (Monaco's IStandaloneCodeEditor), for decorations, cursors, actions and the rest. */
+    instance(): any;
   };
   readonly calculator: {
     show(): Promise<void>;
@@ -1212,6 +1588,8 @@ interface Tide {
     family(): Promise<string | null>;
     /** Sends files (such as a built .tns) to the calculator. */
     send(files: { name: string; bytes: Uint8Array }[]): Promise<void>;
+    /** The emulated calculator's screen as it is now, as RGBA pixels (for an ImageData): null with none running or its screen off. */
+    screen(): { width: number; height: number; pixels: Uint8ClampedArray } | null;
   };
   readonly files: {
     /** Reads a file as text. Relative paths are from this extension's folder. */
@@ -1220,8 +1598,53 @@ interface Tide {
     readBinary(path: string): Promise<Uint8Array>;
     /** Writes a text file. Relative paths are from the open folder; absolute paths work too. */
     write(path: string, text: string): Promise<void>;
+    /** Writes a file's bytes. Relative paths are from the open folder. */
+    writeBinary(path: string, bytes: Uint8Array | ArrayBuffer | number[]): Promise<void>;
+    /** What's in a folder (the open folder, if no path): each entry's name, full path and whether it's a folder. */
+    list(path?: string): Promise<{ name: string; path: string; isDir: boolean }[]>;
+    /** Whether a file or folder is there. */
+    exists(path: string): Promise<boolean>;
+    /** The full path for a path in the open folder. */
+    resolve(path: string): string;
     /** Opens a file in a tab. Relative paths are from the open folder. */
     open(path: string): Promise<void>;
+    /**
+     * Opens files ending in these (".spr", ".tmap") in your extension instead of as text: open gets
+     * the file's name and full path whenever one is opened, from the Explorer or anywhere in TIde.
+     */
+    opener(endings: string[], open: (file: { name: string; path: string }) => unknown): Disposable;
+  };
+  /** Values kept between runs, for your extension alone: anything JSON can hold. */
+  readonly storage: {
+    get<T = any>(key: string, fallback?: T): T;
+    /** Keeps a value; undefined deletes it. */
+    set(key: string, value: any): void;
+    delete(key: string): void;
+    keys(): string[];
+  };
+  readonly output: {
+    /** A section of the Output panel named after your extension (and name), for a log. */
+    channel(name?: string): TideChannel;
+  };
+  /** Your extension's own tabs, side bar views and status bar items, and windows that ask things. */
+  readonly ui: {
+    /**
+     * Opens a tab of your own, or brings it back if it's open: render fills tab.el (any HTML) when it
+     * opens. Use it for editors and tools: a sprite editor, a memory viewer, a preview.
+     */
+    tab(options: { id: string; title: string; hint?: string; render?: (el: HTMLElement) => unknown; onClose?: () => void }): TideTab;
+    /** Adds a view to the side bar, with a button on the activity bar: icon is an <svg> (24 by 24, strokes in currentColor) or a letter. */
+    sideView(options: { id: string; title: string; icon: string; render?: (el: HTMLElement) => unknown }): TideSideView;
+    /** Adds an item to the status bar; with onClick, it's a button. */
+    status(options: { text: string; title?: string; onClick?: () => unknown }): TideStatusItem;
+    /** A list to choose from, with a filter box. Resolves with the item's value (or the string), or undefined if closed. */
+    pick<T = any>(items: (string | PickItem)[], options?: { title?: string; placeholder?: string }): Promise<T | undefined>;
+    /** Asks for a line of text. validate returns why a value won't do, or nothing. Resolves undefined if closed. */
+    input(options?: { title?: string; prompt?: string; value?: string; placeholder?: string; validate?: (value: string) => string | void }): Promise<string | undefined>;
+    /** Asks OK or Cancel. danger makes OK red, for something that can't be undone. */
+    confirm(text: string, options?: { title?: string; ok?: string; cancel?: string; danger?: boolean }): Promise<boolean>;
+    /** A notice at the bottom right, with buttons. Resolves with the button pressed, or undefined. Without buttons it goes after 6 seconds. */
+    notify(text: string, options?: { actions?: string[]; timeout?: number }): Promise<string | undefined>;
   };
 }
 `;
@@ -1250,11 +1673,32 @@ const MAIN_TEMPLATE = `// @ts-check
 
 /** @param {Tide} tide */
 export function activate(tide) {
+  // A command, in the Run menu and on Ctrl+Alt+L (Cmd+Alt+L on a Mac).
   tide.commands.register("count", "Count lines", () => {
     tide.message(\`\${tide.editor.text().split("\\n").length} lines\`);
+  }, { shortcut: "Ctrl+Alt+L" });
+
+  // A status bar item with a count that's kept between runs, in tide.storage.
+  let saves = tide.storage.get("saves", 0);
+  const item = tide.ui.status({ text: \`Saves: \${saves}\`, title: "Files saved while this extension is on" });
+  tide.on("save", () => {
+    tide.storage.set("saves", ++saves);
+    item.set({ text: \`Saves: \${saves}\` });
   });
 
-  tide.on("save", file => tide.message(\`Saved \${file.name}\`));
+  // A tab of its own, for a tool: anything goes in its element.
+  tide.commands.register("hello", "Open the Hello tab", () => {
+    tide.ui.tab({
+      id: "hello",
+      title: "Hello",
+      render: el => {
+        const heading = document.createElement("h1");
+        heading.textContent = "Hello from your extension";
+        heading.style.padding = "16px";
+        el.append(heading);
+      },
+    });
+  });
 }
 
 export function deactivate() {}

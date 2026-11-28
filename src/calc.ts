@@ -680,6 +680,8 @@ export interface Calc {
   connectReal(): Promise<void>;
   /** Ends the real calculator's connection. */
   disconnectReal(): Promise<void>;
+  /** The emulated calculator's screen as it is now: null with none running, or its screen off. */
+  screen(): { width: number; height: number; pixels: Uint8ClampedArray } | null;
 }
 
 const sleep = (ms: number) => new Promise((r) => window.setTimeout(r, ms));
@@ -2522,6 +2524,11 @@ export function createCalc(opts: {
     hide() {
       ui.panel.hidden = true;
       opts.layout();
+    },
+    screen() {
+      if (!engine || isReal(engine.kind)) return null;
+      const image = new ImageData(engine.width, engine.height);
+      return engine.frame(image) ? { width: image.width, height: image.height, pixels: image.data } : null;
     },
     async family() {
       // Starts the calculator without showing it, so the tab you're on stays active.

@@ -2291,6 +2291,60 @@ body {
     flex: 1;
 }
 
+/* Extensions' windows (ext-ui.ts): pick, input and confirm in the update dialog's frame, and notices */
+.ext-dialog {
+    width: min(460px, 90vw);
+}
+.ext-dialog p {
+    margin-bottom: 10px;
+}
+.ext-pick-filter,
+.ext-input {
+    display: block;
+    width: 100%;
+    margin-bottom: 8px;
+    padding: 5px 8px;
+    font: 13px var(--ui);
+    color: var(--ink);
+    background: var(--panel);
+    border: 1px solid var(--rule);
+    border-radius: 3px;
+}
+.ext-problem {
+    min-height: 1.4em;
+    color: var(--danger);
+}
+.update-dialog .primary.danger {
+    color: var(--navy);
+    background: var(--danger);
+    border-color: var(--danger);
+}
+.ext-toast {
+    position: fixed;
+    right: 14px;
+    z-index: 150;
+}
+.ext-toast p {
+    white-space: pre-wrap;
+}
+/* An extension's own side bar view and tab: its content fills them and scrolls */
+.ext-pane-body {
+    flex: 1;
+    min-height: 0;
+    overflow: auto;
+}
+.ext-view {
+    height: 100%;
+    overflow: auto;
+}
+.ext-activity-text {
+    font: 700 15px var(--ui);
+}
+.status .ext-status {
+    display: flex;
+    align-items: center;
+}
+
 /* The Serial tab (serial-view.ts) */
 .serial-view {
     max-width: 760px;
