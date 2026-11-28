@@ -1,0 +1,39 @@
+{
+  "WorkItem": {
+    "AffectedComponent": {
+      "Name": "",
+      "DisplayName": ""
+    },
+    "ClosedComment": "Closing items that do not relate after the redesign of the interface",
+    "ClosedDate": "2011-12-20T16:01:18.98-08:00",
+    "CommentCount": 0,
+    "Custom": null,
+    "Description": "In the code window, the caret should move when text is cut and when text is pasted.",
+    "LastUpdatedDate": "2013-05-14T14:28:54.967-07:00",
+    "PlannedForRelease": "",
+    "ReleaseVisibleToPublic": false,
+    "Priority": {
+      "Name": "Low",
+      "Severity": 50,
+      "Id": 1
+    },
+    "ProjectName": "tidenv",
+    "ReportedDate": "2011-07-13T14:52:23.45-07:00",
+    "Status": {
+      "Name": "Closed",
+      "Id": 4
+    },
+    "ReasonClosed": {
+      "Name": "Unassigned"
+    },
+    "Summary": "Move Caret When Cutting/Pasting Text",
+    "Type": {
+      "Name": "Issue",
+      "Id": 3
+    },
+    "VoteCount": 1,
+    "Id": 1119
+  },
+  "FileAttachments": [],
+  "Comments": []
+}

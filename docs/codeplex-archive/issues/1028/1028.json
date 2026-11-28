@@ -1,0 +1,60 @@
+{
+  "WorkItem": {
+    "AffectedComponent": {
+      "Name": "",
+      "DisplayName": ""
+    },
+    "ClosedComment": "This issue has been resolved",
+    "ClosedDate": "2011-06-14T07:56:23.78-07:00",
+    "CommentCount": 0,
+    "Custom": null,
+    "Description": "Error Message is \"Could not find a part of the path '<path/to/tisln>\\Highlighting' \"\nhighlighting does not exist in your project folder and is apprently not happy about that\n \nbuild 9880\n \n \nEDIT running it threw #develop gives me this error\n \n \nCan't load file FileSyntaxModeProvider.cs under C:\\Users\\Drew\\Downloads\\SharpDevelop_3.2.0.5777_Source\\src\\Libraries\\ICSharpCode.TextEditor\\Project\\Src\\Document\\HighlightingStrategy\\SyntaxModes.\n \nCheck the file permission and the existence of that file.\n \n \nnot sure i understand why you need to be doing that....but yeah",
+    "LastUpdatedDate": "2013-05-14T14:28:58.697-07:00",
+    "PlannedForRelease": "",
+    "ReleaseVisibleToPublic": false,
+    "Priority": {
+      "Name": "Low",
+      "Severity": 50,
+      "Id": 1
+    },
+    "ProjectName": "tidenv",
+    "ReportedDate": "2011-06-13T14:34:17.85-07:00",
+    "Status": {
+      "Name": "Closed",
+      "Id": 4
+    },
+    "ReasonClosed": {
+      "Name": "Unassigned"
+    },
+    "Summary": "Opening any TISLN crashes the IDE",
+    "Type": {
+      "Name": "Issue",
+      "Id": 3
+    },
+    "VoteCount": 1,
+    "Id": 1028
+  },
+  "FileAttachments": [],
+  "Comments": [
+    {
+      "Message": "We can resolve this by changing line 43 of CodeWindow.cs to \"string dir = RuntimeData.tiDEDirectory + \"\\\\Highlighting\";",
+      "PostedDate": "2011-06-13T18:55:25.39-07:00",
+      "Id": -2147483648
+    },
+    {
+      "Message": "",
+      "PostedDate": "2011-06-14T07:56:23.78-07:00",
+      "Id": -2147483648
+    },
+    {
+      "Message": "",
+      "PostedDate": "2013-02-13T09:58:46.63-08:00",
+      "Id": -2147483648
+    },
+    {
+      "Message": "",
+      "PostedDate": "2013-05-14T14:28:58.697-07:00",
+      "Id": -2147483648
+    }
+  ]
+}

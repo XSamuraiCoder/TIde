@@ -1,0 +1,4 @@
+﻿<?xml version="1.0" encoding="utf-8" ?>
+<FileTemplate Name="Include File" Category="z80" Language="z80" Extension=".inc" Description="A blank include file">
+  <Content><![CDATA[]]></Content>
+</FileTemplate>

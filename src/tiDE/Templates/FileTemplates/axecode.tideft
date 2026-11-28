@@ -1,0 +1,4 @@
+﻿<?xml version="1.0" encoding="utf-8" ?>
+<FileTemplate Name="Code File" Category="Axe" Language="axe" Extension=".axe" Description="A blank code file">
+  <Content><![CDATA[]]></Content>
+</FileTemplate>

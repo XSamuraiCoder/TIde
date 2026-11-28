@@ -1,0 +1,19 @@
+﻿<?xml version="1.0" encoding="utf-8" ?>
+<ProjectTemplate Name="Axe Parser" Packer="83PlusBasic" Language="axe" Icon="axe.png" ProjectWizard="tiDE.Packers.Program83PlusWizard"
+                 Type="8xp" Category="TI-83/84+ (SE)" Description ="A program compiled using Axe Parser">
+  <SupportedModels>
+    <SupportedModel>TI83P</SupportedModel>
+    <SupportedModel>TI83PSE</SupportedModel>
+    <SupportedModel>TI84P</SupportedModel>
+    <SupportedModel>TI84PSE</SupportedModel>
+    <SelectedModel>TI83P</SelectedModel>
+  </SupportedModels>
+  <Dependencies></Dependencies>
+  <Files>
+    <File Name="{Name}.axe" Open="true" Focus="true">
+      <Content>
+        <![CDATA[.OUTPUT]]>
+      </Content>
+    </File>
+  </Files>
+</ProjectTemplate>

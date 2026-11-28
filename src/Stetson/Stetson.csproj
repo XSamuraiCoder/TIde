@@ -1,0 +1,111 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <RootNamespace>Stetson</RootNamespace>
+    <AssemblyName>Stetson</AssemblyName>
+    <AllowUnsafeBlocks>False</AllowUnsafeBlocks>
+    <UseWindowsForms>true</UseWindowsForms>
+    <EnableDefaultItems>false</EnableDefaultItems>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Reference Include="System.Data.DataSetExtensions" />
+    <Reference Include="System.Windows.Forms" />
+    <ProjectReference Include="..\Brazil\Brazil.csproj" />
+    <ProjectReference Include="..\WinFormsUI\WinFormsUI.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Include="Disassembly.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Disassembly.Designer.cs">
+      <DependentUpon>Disassembly.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Emulator\BreakpointEventArgs.cs" />
+    <Compile Include="Emulator\Data Transfer.cs" />
+    <Compile Include="Emulator\Hardware.cs" />
+    <Compile Include="Emulator\Hardware\IOPort.cs" />
+    <Compile Include="Emulator\Hardware\Keypad.cs" />
+    <Compile Include="Emulator\Hardware\T6A04.cs" />
+    <Compile Include="Emulator\Interrupts.cs" />
+    <Compile Include="Emulator\Memory.cs" />
+    <Compile Include="Emulator\Parallel.cs" />
+    <Compile Include="Emulator\TI83Plus.cs" />
+    <Compile Include="ExtensionAttribute.cs" />
+    <Compile Include="Files\CalculatorModel.cs" />
+    <Compile Include="Files\Float.cs" />
+    <Compile Include="Files\GroupFile.cs" />
+    <Compile Include="Files\Variables\AppVar.cs" />
+    <Compile Include="Files\Variables\ProtectedProgram.cs" />
+    <Compile Include="Files\Variables\Variable.cs" />
+    <Compile Include="InputNumber.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="InputNumber.Designer.cs">
+      <DependentUpon>InputNumber.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Keyboard.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Keyboard.Designer.cs">
+      <DependentUpon>Keyboard.cs</DependentUpon>
+    </Compile>
+    <Compile Include="MainForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="MainForm.Designer.cs" />
+    <Compile Include="MemoryView.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="MemoryView.Designer.cs" />
+    <Compile Include="Program.cs" />
+    <Compile Include="Properties\AssemblyInfo.cs" />
+    <Compile Include="Properties\Resources.Designer.cs">
+      <AutoGen>True</AutoGen>
+      <DesignTime>True</DesignTime>
+      <DependentUpon>Resources.resx</DependentUpon>
+    </Compile>
+    <Compile Include="Stetson.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Stetson.Designer.cs">
+      <DependentUpon>Stetson.cs</DependentUpon>
+    </Compile>
+    <Compile Include="TextInput.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="TextInput.Designer.cs">
+      <DependentUpon>TextInput.cs</DependentUpon>
+    </Compile>
+    <EmbeddedResource Include="Disassembly.resx">
+      <DependentUpon>Disassembly.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="InputNumber.resx">
+      <DependentUpon>InputNumber.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Keyboard.resx">
+      <DependentUpon>Keyboard.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="MainForm.resx">
+      <DependentUpon>MainForm.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="MemoryView.resx">
+      <DependentUpon>MemoryView.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Properties\Resources.resx">
+      <Generator>ResXFileCodeGenerator</Generator>
+      <LastGenOutput>Resources.Designer.cs</LastGenOutput>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Stetson.resx">
+      <DependentUpon>Stetson.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="TextInput.resx">
+      <DependentUpon>TextInput.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="keymap83plus.map" />
+    <None Include="Resources\skin83plus.jpg" />
+  </ItemGroup>
+
+</Project>

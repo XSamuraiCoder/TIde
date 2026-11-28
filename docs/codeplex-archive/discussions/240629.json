@@ -1,0 +1,58 @@
+[
+  {
+    "Id": "544519",
+    "ThreadId": "240629",
+    "Html": "\r\n<p>I don't know how to create a valid .8xp file, or an .8xv or whatever. Could somebody please explain what the file header information is all about? I already saw it has the name of the program in it, but there is something which I guess to be some checksum-like\r\n thing in the first few bytes of every .8x? file, which I don't know how I could create it. Everything I know about it is that it's needed for TIconnect, which uses it for checking whether the file is valid or not...</p>\r\n",
+    "PostedDate": "2011-01-05T13:07:40.17-08:00",
+    "UserRole": null,
+    "MarkedAsAnswerDate": null
+  },
+  {
+    "Id": "544535",
+    "ThreadId": "240629",
+    "Html": "\r\n<p>Hello,</p>\r\n<p>The&nbsp;tiDE API&nbsp;has all of this functionality done for you, at least for .8xp, .8xk, and .8xu, with the ability to read from .8xi.&nbsp; Use tiDE.API.Utility.DataConverter, which has static methods for tons of calculator file related functions.&nbsp;\r\n It isn't as well commented as it could be, but to make .8xp files, use tiDE.API.Utility.DataConverter.Save8xp(bool Protected, byte[] Data, string ProgName, string File).&nbsp; Protected determines if it will show in the EDIT menu (generally, true for TI-Basic,\r\n false for asm).&nbsp; Data is the raw data to save to the file.&nbsp; ProgName is the name that shows up in the PRGM menu (up to 8 characters, all uppercase.&nbsp; It will force it to be uppercase and truncate after 8 characters).&nbsp; Finally, File is the\r\n name of the file to save to.&nbsp; Check out the source code if you are interesting in seeing how it works.</p>\r\n",
+    "PostedDate": "2011-01-05T13:42:03.637-08:00",
+    "UserRole": null,
+    "MarkedAsAnswerDate": null
+  },
+  {
+    "Id": "544538",
+    "ThreadId": "240629",
+    "Html": "\r\n<p>thanks for the quick reply! I'll take a look!</p>\r\n<p>Did you already try my (de-)tokenizer? What do you think about it? how should I implement it? (see other thread for reaction ;) )</p>\r\n",
+    "PostedDate": "2011-01-05T13:44:11.093-08:00",
+    "UserRole": null,
+    "MarkedAsAnswerDate": null
+  },
+  {
+    "Id": "545915",
+    "ThreadId": "240629",
+    "Html": "\r\n<p>Creating .8x files is really easy, 8xk and 8xu I'm not sure, but .8xp is really easy.</p>\r\n<p>&nbsp;</p>\r\n<p>Download a Hexadecimal code viewer and examine the Hexadecimal code very well. To make Assemblex I had to make lots of research on them and did it this way :D<span style=\"white-space:pre\">\r\n</span></p>\r\n",
+    "PostedDate": "2011-01-08T05:13:10.89-08:00",
+    "UserRole": null,
+    "MarkedAsAnswerDate": null
+  },
+  {
+    "Id": "545966",
+    "ThreadId": "240629",
+    "Html": "\r\n<p>First of all, Visual Studio and Sharp Develop both come with built-in hex editors.&nbsp; Second of all, like I said earlier, the tiDE API contains implementation for all of them.</p>\r\n",
+    "PostedDate": "2011-01-08T08:15:07.783-08:00",
+    "UserRole": null,
+    "MarkedAsAnswerDate": null
+  },
+  {
+    "Id": "546017",
+    "ThreadId": "240629",
+    "Html": "\r\n<blockquote style=\"border:solid .1em #ccc; font-style:italic; margin:.25em 1em 0 1em; padding:0 .25em 0 .25em\">\r\n<strong>SirCmpwn wrote:</strong><br>\r\n<p>First of all, Visual Studio and Sharp Develop both come with built-in hex editors.&nbsp; Second of all, like I said earlier, the tiDE API contains implementation for all of them.</p>\r\n</blockquote>\r\n<p>Really? didn't know about the built-in hex editor.&nbsp;<span style=\"white-space:pre\">\r\n</span></p>\r\n",
+    "PostedDate": "2011-01-08T11:46:31.81-08:00",
+    "UserRole": null,
+    "MarkedAsAnswerDate": null
+  },
+  {
+    "Id": "546866",
+    "ThreadId": "240629",
+    "Html": "\r\n<p>I forget how to do it with SharpDevelop, but in Visual Studio, you can right click a file and hit &quot;Open With&quot; and choose the binary editor.&nbsp; It's quite useful.</p>\r\n",
+    "PostedDate": "2011-01-10T10:52:46.587-08:00",
+    "UserRole": null,
+    "MarkedAsAnswerDate": null
+  }
+]

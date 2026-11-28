@@ -1,0 +1,39 @@
+{
+  "WorkItem": {
+    "AffectedComponent": {
+      "Name": "",
+      "DisplayName": ""
+    },
+    "ClosedComment": "Resolved in changeset 9990",
+    "ClosedDate": "2011-06-16T14:42:38.82-07:00",
+    "CommentCount": 0,
+    "Custom": null,
+    "Description": "In cases where the code is something to the effect of:\n.db \"equ\"\nThe line will not be correctly assembled, and will be treated as an equate.",
+    "LastUpdatedDate": "2013-05-14T14:28:58.933-07:00",
+    "PlannedForRelease": "",
+    "ReleaseVisibleToPublic": false,
+    "Priority": {
+      "Name": "Low",
+      "Severity": 50,
+      "Id": 1
+    },
+    "ProjectName": "tidenv",
+    "ReportedDate": "2011-06-13T13:25:11.157-07:00",
+    "Status": {
+      "Name": "Closed",
+      "Id": 4
+    },
+    "ReasonClosed": {
+      "Name": "Unassigned"
+    },
+    "Summary": "Improper Assembly of EQU/=",
+    "Type": {
+      "Name": "Issue",
+      "Id": 3
+    },
+    "VoteCount": 1,
+    "Id": 1026
+  },
+  "FileAttachments": [],
+  "Comments": []
+}

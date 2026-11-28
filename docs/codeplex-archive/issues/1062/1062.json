@@ -1,0 +1,60 @@
+{
+  "WorkItem": {
+    "AffectedComponent": {
+      "Name": "",
+      "DisplayName": ""
+    },
+    "ClosedComment": "F5 is to start debugging, which will compile and launch the debugger. Ctrl&#43;Shift&#43;B is the keyboard combination to just build without the debugger.",
+    "ClosedDate": "2011-06-22T15:13:34.923-07:00",
+    "CommentCount": 0,
+    "Custom": null,
+    "Description": "it does not work . options are there in the tast bar they do nothing. and ctrl+f5 does the same as f5\n \n \nalso when you click cancel on a compile when selecting the rom it closes tide",
+    "LastUpdatedDate": "2013-05-14T14:28:55.59-07:00",
+    "PlannedForRelease": "",
+    "ReleaseVisibleToPublic": false,
+    "Priority": {
+      "Name": "Low",
+      "Severity": 50,
+      "Id": 1
+    },
+    "ProjectName": "tidenv",
+    "ReportedDate": "2011-06-22T15:04:16-07:00",
+    "Status": {
+      "Name": "Closed",
+      "Id": 4
+    },
+    "ReasonClosed": {
+      "Name": "Unassigned"
+    },
+    "Summary": "Compiling with out opening stetson",
+    "Type": {
+      "Name": "Issue",
+      "Id": 3
+    },
+    "VoteCount": 1,
+    "Id": 1062
+  },
+  "FileAttachments": [],
+  "Comments": [
+    {
+      "Message": "F5 is to start debugging, which will compile and launch the debugger.  Ctrl+Shift+B is the keyboard combination to just build without the debugger.",
+      "PostedDate": "2011-06-22T15:13:22.74-07:00",
+      "Id": -2147483648
+    },
+    {
+      "Message": "",
+      "PostedDate": "2011-06-22T15:13:34.923-07:00",
+      "Id": -2147483648
+    },
+    {
+      "Message": "",
+      "PostedDate": "2013-02-13T09:58:41.597-08:00",
+      "Id": -2147483648
+    },
+    {
+      "Message": "",
+      "PostedDate": "2013-05-14T14:28:55.59-07:00",
+      "Id": -2147483648
+    }
+  ]
+}

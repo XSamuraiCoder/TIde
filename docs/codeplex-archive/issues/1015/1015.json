@@ -1,0 +1,39 @@
+{
+  "WorkItem": {
+    "AffectedComponent": {
+      "Name": "",
+      "DisplayName": ""
+    },
+    "ClosedComment": "I think we can forego the full rewrite in favor of just reorganization",
+    "ClosedDate": "2011-06-15T12:43:27.59-07:00",
+    "CommentCount": 0,
+    "Custom": null,
+    "Description": "I think the main interface should be rewritten.  It wouldn't take too long.  It's just really spaghetti'd at the moment.",
+    "LastUpdatedDate": "2013-05-14T14:28:59.217-07:00",
+    "PlannedForRelease": "",
+    "ReleaseVisibleToPublic": false,
+    "Priority": {
+      "Name": "Low",
+      "Severity": 50,
+      "Id": 1
+    },
+    "ProjectName": "tidenv",
+    "ReportedDate": "2011-06-12T09:55:14.067-07:00",
+    "Status": {
+      "Name": "Closed",
+      "Id": 4
+    },
+    "ReasonClosed": {
+      "Name": "Unassigned"
+    },
+    "Summary": "Rewrite Main Interface",
+    "Type": {
+      "Name": "Issue",
+      "Id": 3
+    },
+    "VoteCount": 1,
+    "Id": 1015
+  },
+  "FileAttachments": [],
+  "Comments": []
+}

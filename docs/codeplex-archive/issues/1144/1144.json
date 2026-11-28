@@ -1,0 +1,39 @@
+{
+  "WorkItem": {
+    "AffectedComponent": {
+      "Name": "",
+      "DisplayName": ""
+    },
+    "ClosedComment": "Resolved in changeset 10970",
+    "ClosedDate": "2011-07-26T14:47:09.733-07:00",
+    "CommentCount": 0,
+    "Custom": null,
+    "Description": "They should be run in the directory they exist in of have a configurable option as to where to be run",
+    "LastUpdatedDate": "2013-05-14T14:28:53.46-07:00",
+    "PlannedForRelease": "",
+    "ReleaseVisibleToPublic": false,
+    "Priority": {
+      "Name": "Low",
+      "Severity": 50,
+      "Id": 1
+    },
+    "ProjectName": "tidenv",
+    "ReportedDate": "2011-07-26T11:02:26.91-07:00",
+    "Status": {
+      "Name": "Closed",
+      "Id": 4
+    },
+    "ReasonClosed": {
+      "Name": "Unassigned"
+    },
+    "Summary": "External Tools are run in tiDE's last working directory",
+    "Type": {
+      "Name": "Issue",
+      "Id": 3
+    },
+    "VoteCount": 1,
+    "Id": 1144
+  },
+  "FileAttachments": [],
+  "Comments": []
+}

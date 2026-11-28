@@ -1,0 +1,60 @@
+{
+  "WorkItem": {
+    "AffectedComponent": {
+      "Name": "",
+      "DisplayName": ""
+    },
+    "ClosedComment": "Resolved in changeset 10873",
+    "ClosedDate": "2011-07-15T11:47:53.433-07:00",
+    "CommentCount": 0,
+    "Custom": null,
+    "Description": "umm pretty self explanitory i hope code is like\n \nlable1:\nlable2:\n<code here>\n \n \nclosing lable one causes the whole thing to lock up",
+    "LastUpdatedDate": "2013-05-14T14:28:54.797-07:00",
+    "PlannedForRelease": "",
+    "ReleaseVisibleToPublic": false,
+    "Priority": {
+      "Name": "Low",
+      "Severity": 50,
+      "Id": 1
+    },
+    "ProjectName": "tidenv",
+    "ReportedDate": "2011-07-14T22:20:52.267-07:00",
+    "Status": {
+      "Name": "Closed",
+      "Id": 4
+    },
+    "ReasonClosed": {
+      "Name": "Unassigned"
+    },
+    "Summary": "Closing a lable with a lable immedietly after it locks up tiDE",
+    "Type": {
+      "Name": "Issue",
+      "Id": 3
+    },
+    "VoteCount": 1,
+    "Id": 1122
+  },
+  "FileAttachments": [],
+  "Comments": [
+    {
+      "Message": "D: Oh noes!",
+      "PostedDate": "2011-07-15T08:50:13.6-07:00",
+      "Id": -2147483648
+    },
+    {
+      "Message": "",
+      "PostedDate": "2011-07-15T11:47:53.433-07:00",
+      "Id": -2147483648
+    },
+    {
+      "Message": "",
+      "PostedDate": "2013-02-13T09:58:40.16-08:00",
+      "Id": -2147483648
+    },
+    {
+      "Message": "",
+      "PostedDate": "2013-05-14T14:28:54.797-07:00",
+      "Id": -2147483648
+    }
+  ]
+}

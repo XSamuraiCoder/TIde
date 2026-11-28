@@ -1,0 +1,39 @@
+{
+  "WorkItem": {
+    "AffectedComponent": {
+      "Name": "",
+      "DisplayName": ""
+    },
+    "ClosedComment": "This has been resolved",
+    "ClosedDate": "2011-06-12T09:53:56.883-07:00",
+    "CommentCount": 0,
+    "Custom": null,
+    "Description": "The code that keeps track of the current address in pass one and two in the z80 assembler is not working correctly, and should be rewritten.  Perhaps keep the org somewhere else, and use the length of the output list instead?",
+    "LastUpdatedDate": "2013-05-14T14:28:59.66-07:00",
+    "PlannedForRelease": "",
+    "ReleaseVisibleToPublic": false,
+    "Priority": {
+      "Name": "High",
+      "Severity": 150,
+      "Id": 3
+    },
+    "ProjectName": "tidenv",
+    "ReportedDate": "2011-02-05T16:29:47.427-08:00",
+    "Status": {
+      "Name": "Closed",
+      "Id": 4
+    },
+    "ReasonClosed": {
+      "Name": "Unassigned"
+    },
+    "Summary": "Current Address Not Working",
+    "Type": {
+      "Name": "Issue",
+      "Id": 3
+    },
+    "VoteCount": 1,
+    "Id": 659
+  },
+  "FileAttachments": [],
+  "Comments": []
+}

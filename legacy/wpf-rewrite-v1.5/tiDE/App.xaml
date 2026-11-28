@@ -1,0 +1,23 @@
+﻿<Application x:Class="tiDE.App"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ad="clr-namespace:AvalonDock;assembly=AvalonDock"
+             StartupUri="MainWindow.xaml">
+    <Application.Resources>
+        <Style TargetType="ad:DocumentContent">
+            <Setter Property="Background" Value="White"></Setter>
+        </Style>
+        <Style TargetType="ad:DockingManager">
+            <Setter Property="Background" Value="Transparent"></Setter>
+        </Style>
+        <Style TargetType="ad:ResizingPanel">
+            <Setter Property="Background" Value="Transparent"></Setter>
+        </Style>
+        <Style TargetType="ad:DockablePane">
+            <Setter Property="Background" Value="Transparent"></Setter>
+        </Style>
+        <Style TargetType="ad:DocumentPane">
+            <Setter Property="Background" Value="Transparent"></Setter>
+        </Style>
+    </Application.Resources>
+</Application>

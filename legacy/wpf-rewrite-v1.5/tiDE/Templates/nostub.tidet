@@ -1,0 +1,29 @@
+﻿<?xml version="1.0" encoding="utf-8" ?>
+<ProjectTemplate Name="Nostub" Packer="83PlusProgram" Language="z80" 
+                 Icon="nostub.png" Type="8xp" Category="TI-83/84+ (SE)" Description ="A program run from the homescreen, using Asm(">
+  <SupportedModels>
+    <SupportedModel>TI83P</SupportedModel>
+    <SupportedModel>TI83PSE</SupportedModel>
+    <SupportedModel>TI84P</SupportedModel>
+    <SupportedModel>TI84PSE</SupportedModel>
+    <SelectedModel>TI83P</SelectedModel>
+  </SupportedModels>
+  <Dependencies></Dependencies>
+  <Files>
+    <File Name="{Name}.asm" Open="true" Focus="true">
+      <Content>
+        <![CDATA[nolist
+include "ti83plus.inc"
+list
+
+org $9D93
+db $BB, $6D
+Start:
+
+	ret]]>
+      </Content>
+    </File>
+    <File Name="ti83plus.inc" External="true" Exclude="true" />
+    <File Name="ti83plus.inc.xml" External="true" Exclude="true" />
+  </Files>
+</ProjectTemplate>

@@ -1,0 +1,106 @@
+{
+  "WorkItem": {
+    "AffectedComponent": {
+      "Name": "",
+      "DisplayName": ""
+    },
+    "ClosedComment": "Closed",
+    "ClosedDate": "2011-06-24T07:47:42.743-07:00",
+    "CommentCount": 0,
+    "Custom": null,
+    "Description": "InvalidArgument=Value of '0' is not valid for 'index'\nParameter name: index",
+    "LastUpdatedDate": "2013-05-14T14:28:55.303-07:00",
+    "PlannedForRelease": "",
+    "ReleaseVisibleToPublic": false,
+    "Priority": {
+      "Name": "Low",
+      "Severity": 50,
+      "Id": 1
+    },
+    "ProjectName": "tidenv",
+    "ReportedDate": "2011-06-22T17:27:46.973-07:00",
+    "Status": {
+      "Name": "Closed",
+      "Id": 4
+    },
+    "ReasonClosed": {
+      "Name": "Unassigned"
+    },
+    "Summary": "New File For Axe Parser",
+    "Type": {
+      "Name": "Issue",
+      "Id": 3
+    },
+    "VoteCount": 1,
+    "Id": 1066
+  },
+  "FileAttachments": [
+    {
+      "FileId": 734,
+      "FileName": "axe_error.bmp",
+      "DownloadUrl": ".\\734"
+    }
+  ],
+  "Comments": [
+    {
+      "Message": "Hell... I'll just track it down and submit a patch.",
+      "PostedDate": "2011-06-22T18:17:58.573-07:00",
+      "Id": -2147483648
+    },
+    {
+      "Message": "although I have no clue where to even start looking...\r\n",
+      "PostedDate": "2011-06-22T18:18:26.357-07:00",
+      "Id": -2147483648
+    },
+    {
+      "Message": "Yeah... I'll leave it to you... Can't find it.",
+      "PostedDate": "2011-06-22T18:26:51.097-07:00",
+      "Id": -2147483648
+    },
+    {
+      "Message": "",
+      "PostedDate": "2011-06-23T07:51:32.517-07:00",
+      "Id": -2147483648
+    },
+    {
+      "Message": "Resolved in changeset 10249\r\n\r\n\n\n** Closed by sircmpwn 6/23/2011 7:51 AM",
+      "PostedDate": "2011-06-23T10:25:23.37-07:00",
+      "Id": -2147483648
+    },
+    {
+      "Message": "Still doesn't work in solution explorer",
+      "PostedDate": "2011-06-23T10:25:23.757-07:00",
+      "Id": -2147483648
+    },
+    {
+      "Message": "I promise you it does.  Are you sure you have the right changeset?  I can't think of any reason it wouldn't work on a different machine.\r\nLook at the source code, under tiDE\\Templates\\FileTemplates and copy axecode.tidet to the corresponding folder of the output directory (tiDE\\bin\\Debug\\Templates\\FileTemplates)",
+      "PostedDate": "2011-06-23T13:25:32.73-07:00",
+      "Id": -2147483648
+    },
+    {
+      "Message": "Its there, and I still get the same error.",
+      "PostedDate": "2011-06-23T14:11:50.597-07:00",
+      "Id": -2147483648
+    },
+    {
+      "Message": "Okay. It works now, I was trying on my older project. I created a new project and it works fine.",
+      "PostedDate": "2011-06-23T14:13:32.507-07:00",
+      "Id": -2147483648
+    },
+    {
+      "Message": "",
+      "PostedDate": "2011-06-24T07:47:42.743-07:00",
+      "Id": -2147483648
+    },
+    {
+      "Message": "",
+      "PostedDate": "2013-02-13T09:58:40.89-08:00",
+      "Id": -2147483648
+    },
+    {
+      "Message": "",
+      "PostedDate": "2013-05-14T14:28:55.303-07:00",
+      "Id": -2147483648
+    }
+  ]
+}

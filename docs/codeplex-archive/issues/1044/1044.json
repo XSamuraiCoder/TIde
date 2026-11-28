@@ -1,0 +1,39 @@
+{
+  "WorkItem": {
+    "AffectedComponent": {
+      "Name": "",
+      "DisplayName": ""
+    },
+    "ClosedComment": "Resolved in changeset 10880",
+    "ClosedDate": "2011-07-15T14:21:50.893-07:00",
+    "CommentCount": 0,
+    "Custom": null,
+    "Description": "The RSS feed on the Start Page needs to be implemented, showing a recent posts feed from Cemetech and Omnimaga.",
+    "LastUpdatedDate": "2013-05-14T14:28:57.057-07:00",
+    "PlannedForRelease": "",
+    "ReleaseVisibleToPublic": false,
+    "Priority": {
+      "Name": "Low",
+      "Severity": 50,
+      "Id": 1
+    },
+    "ProjectName": "tidenv",
+    "ReportedDate": "2011-06-16T08:50:50.943-07:00",
+    "Status": {
+      "Name": "Closed",
+      "Id": 4
+    },
+    "ReasonClosed": {
+      "Name": "Unassigned"
+    },
+    "Summary": "Start Page RSS Feed",
+    "Type": {
+      "Name": "Issue",
+      "Id": 3
+    },
+    "VoteCount": 2,
+    "Id": 1044
+  },
+  "FileAttachments": [],
+  "Comments": []
+}

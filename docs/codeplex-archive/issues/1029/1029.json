@@ -1,0 +1,50 @@
+{
+  "WorkItem": {
+    "AffectedComponent": {
+      "Name": "",
+      "DisplayName": ""
+    },
+    "ClosedComment": "",
+    "ClosedDate": null,
+    "CommentCount": 0,
+    "Custom": null,
+    "Description": "Something in DCS7.inc is not working correctly, and including it causes the assembler to crash.",
+    "LastUpdatedDate": "2013-02-13T09:58:46.47-08:00",
+    "PlannedForRelease": "",
+    "ReleaseVisibleToPublic": false,
+    "Priority": {
+      "Name": "Low",
+      "Severity": 50,
+      "Id": 1
+    },
+    "ProjectName": "tidenv",
+    "ReportedDate": "2011-06-13T16:09:15.757-07:00",
+    "Status": {
+      "Name": "Proposed",
+      "Id": 1
+    },
+    "ReasonClosed": {
+      "Name": "Unassigned"
+    },
+    "Summary": "DCS7.inc Not Working",
+    "Type": {
+      "Name": "Issue",
+      "Id": 3
+    },
+    "VoteCount": 1,
+    "Id": 1029
+  },
+  "FileAttachments": [],
+  "Comments": [
+    {
+      "Message": "Testing proves that the errors come from the macros.  A custom version of dcs7.inc has been temporarily supplied to remedy the problem for current users, but the bug needs to be fixed in the long run.",
+      "PostedDate": "2011-06-13T16:12:12.81-07:00",
+      "Id": -2147483648
+    },
+    {
+      "Message": "",
+      "PostedDate": "2013-02-13T09:58:46.47-08:00",
+      "Id": -2147483648
+    }
+  ]
+}

@@ -1,0 +1,39 @@
+{
+  "WorkItem": {
+    "AffectedComponent": {
+      "Name": "",
+      "DisplayName": ""
+    },
+    "ClosedComment": "This issue has been resolved",
+    "ClosedDate": "2011-06-14T07:53:46.627-07:00",
+    "CommentCount": 0,
+    "Custom": null,
+    "Description": "Error\t4\tThe type or namespace name 'Program83PlusProjectData' could not be found (are you missing a using directive or an assembly reference?)\tD:\\tidenv\\tiDE\\tiDE\\CreateProjectDialog.cs\t323\t31\ttiDE\nError\t6\tThe type or namespace name 'Program83PlusPacker' could not be found (are you missing a using directive or an assembly reference?)\tD:\\tidenv\\tiDE\\tiDE\\tiDEWindow.cs\t81\t58\ttiDE\nError\t3\tThe type or namespace name 'Packers' does not exist in the namespace 'tiDE' (are you missing an assembly reference?)\tD:\\tidenv\\tiDE\\tiDE\\CreateProjectDialog.cs\t14\t12\ttiDE\nError\t5\tThe type or namespace name 'Packers' does not exist in the namespace 'tiDE' (are you missing an assembly reference?)\tD:\\tidenv\\tiDE\\tiDE\\tiDEWindow.cs\t18\t12\ttiDE\nError\t7\tThe type or namespace name 'OS83PlusPacker' could not be found (are you missing a using directive or an assembly reference?)\tD:\\tidenv\\tiDE\\tiDE\\tiDEWindow.cs\t82\t53\ttiDE\nError\t8\tThe type or namespace name 'Application83PlusPacker' could not be found (are you missing a using directive or an assembly reference?)\tD:\\tidenv\\tiDE\\tiDE\\tiDEWindow.cs\t83\t62\ttiDE\nError\t1\t'tiDE.AssemblerErrorType' does not contain a definition for 'Undefined'\tD:\\tidenv\\tiDE\\Assembler\\Assembler.cs\t96\t55\tAssembly\nError\t2\t'tiDE.Assembler' does not contain a definition for 'Assemble' and no extension method 'Assemble' accepting a first argument of type 'tiDE.Assembler' could be found (are you missing a using directive or an assembly reference?)\tD:\\tidenv\\tiDE\\AssemblerTest\\AssemblerTest.cs\t76\t29\tAssemblerTest\n \n \nI was surprised with this.\n \nI just thought I should put it here, since people now want to starting trying it so we need to try and fix them.",
+    "LastUpdatedDate": "2013-05-14T14:28:59.37-07:00",
+    "PlannedForRelease": "",
+    "ReleaseVisibleToPublic": false,
+    "Priority": {
+      "Name": "Low",
+      "Severity": 50,
+      "Id": 1
+    },
+    "ProjectName": "tidenv",
+    "ReportedDate": "2011-02-15T04:36:56.72-08:00",
+    "Status": {
+      "Name": "Closed",
+      "Id": 4
+    },
+    "ReasonClosed": {
+      "Name": "Unassigned"
+    },
+    "Summary": "Getting 8 erros when compiling",
+    "Type": {
+      "Name": "Issue",
+      "Id": 3
+    },
+    "VoteCount": 1,
+    "Id": 681
+  },
+  "FileAttachments": [],
+  "Comments": []
+}

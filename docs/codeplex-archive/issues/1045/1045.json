@@ -1,0 +1,39 @@
+{
+  "WorkItem": {
+    "AffectedComponent": {
+      "Name": "",
+      "DisplayName": ""
+    },
+    "ClosedComment": "Resolved in changeset 10850",
+    "ClosedDate": "2011-07-13T14:35:55.983-07:00",
+    "CommentCount": 0,
+    "Custom": null,
+    "Description": "Between application runs, files open in a particular solution should be kept open.  (This is partially implemented - it just needs to update the open files when a new one opens)",
+    "LastUpdatedDate": "2013-05-14T14:28:56.923-07:00",
+    "PlannedForRelease": "",
+    "ReleaseVisibleToPublic": false,
+    "Priority": {
+      "Name": "Low",
+      "Severity": 50,
+      "Id": 1
+    },
+    "ProjectName": "tidenv",
+    "ReportedDate": "2011-06-16T12:09:54.74-07:00",
+    "Status": {
+      "Name": "Closed",
+      "Id": 4
+    },
+    "ReasonClosed": {
+      "Name": "Unassigned"
+    },
+    "Summary": "Preserve Open Files Between Sessions",
+    "Type": {
+      "Name": "Issue",
+      "Id": 3
+    },
+    "VoteCount": 1,
+    "Id": 1045
+  },
+  "FileAttachments": [],
+  "Comments": []
+}

@@ -1,0 +1,393 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <RootNamespace>tiDE</RootNamespace>
+    <AssemblyName>tiDE</AssemblyName>
+    <ApplicationIcon>tidesmall.ico</ApplicationIcon>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <UseWindowsForms>true</UseWindowsForms>
+    <EnableDefaultItems>false</EnableDefaultItems>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Reference Include="System.Data.DataSetExtensions" />
+    <Reference Include="System.Windows.Forms" />
+    <PackageReference Include="HtmlAgilityPack" Version="1.11.*" />
+    <Reference Include="ICSharpCode.TextEditor">
+      <HintPath>$(MSBuildThisFileDirectory)..\..\libs\ICSharpCode.TextEditor.dll</HintPath>
+    </Reference>
+    <ProjectReference Include="..\Assembler\Assembly.csproj" />
+    <ProjectReference Include="..\Basic\Basic.csproj" />
+    <ProjectReference Include="..\Brazil\Brazil.csproj" />
+    <ProjectReference Include="..\DCS7Design\DCS7Design.csproj" />
+    <ProjectReference Include="..\Stetson\Stetson.csproj" />
+    <ProjectReference Include="..\TI Developer API\tiDE API.csproj" />
+    <ProjectReference Include="..\WinFormsUI\WinFormsUI.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Include="AboutBox.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="AboutBox.Designer.cs">
+      <DependentUpon>AboutBox.cs</DependentUpon>
+    </Compile>
+    <Compile Include="AddIns\AddInManager.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="AddIns\AddInManager.Designer.cs">
+      <DependentUpon>AddInManager.cs</DependentUpon>
+    </Compile>
+    <Compile Include="AddIns\AddInProvider.cs" />
+    <Compile Include="AddIns\IAddIn.cs" />
+    <Compile Include="CodeCompletion\SupportClasses.cs" />
+    <Compile Include="CodeCompletion\TIBasicCodeCompletion.cs" />
+    <Compile Include="CodeCompletion\z80CodeCompletion.cs" />
+    <Compile Include="CodeFolding\AxeFolding.cs" />
+    <Compile Include="CodeFolding\CFolding.cs" />
+    <Compile Include="CodeFolding\TIBasicFolding.cs" />
+    <Compile Include="CodeFolding\z80Folding.cs" />
+    <Compile Include="CodeWindow.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="CodeWindow.Designer.cs">
+      <DependentUpon>CodeWindow.cs</DependentUpon>
+    </Compile>
+    <Compile Include="CreateCustomToolDialog.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="CreateCustomToolDialog.Designer.cs">
+      <DependentUpon>CreateCustomToolDialog.cs</DependentUpon>
+    </Compile>
+    <Compile Include="CreateFileDialog.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="CreateFileDialog.Designer.cs">
+      <DependentUpon>CreateFileDialog.cs</DependentUpon>
+    </Compile>
+    <Compile Include="CreateProjectDialog.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="CreateProjectDialog.Designer.cs">
+      <DependentUpon>CreateProjectDialog.cs</DependentUpon>
+    </Compile>
+    <Compile Include="CustomPanel.cs">
+      <SubType>Component</SubType>
+    </Compile>
+    <Compile Include="Data.cs" />
+    <Compile Include="ErrorWindow.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="ErrorWindow.Designer.cs">
+      <DependentUpon>ErrorWindow.cs</DependentUpon>
+    </Compile>
+    <Compile Include="FindAndReplace.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="FindAndReplace.Designer.cs">
+      <DependentUpon>FindAndReplace.cs</DependentUpon>
+    </Compile>
+    <Compile Include="ForumPost.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="ForumPost.Designer.cs">
+      <DependentUpon>ForumPost.cs</DependentUpon>
+    </Compile>
+    <Compile Include="KeyboardManager\KeyboardManager.cs" />
+    <Compile Include="KeyboardManager\KeyboardShortcut.cs" />
+    <Compile Include="KeyboardManager\KeyboardShortcutsDialog.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="KeyboardManager\KeyboardShortcutsDialog.Designer.cs">
+      <DependentUpon>KeyboardShortcutsDialog.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Packers\IProjectWizard.cs" />
+    <Compile Include="Packers\Program83PlusWizard.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Packers\Program83PlusWizard.Designer.cs">
+      <DependentUpon>Program83PlusWizard.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Packers\TNSPacker.cs" />
+    <Compile Include="ProjectSyntaxTips.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="ProjectSyntaxTips.Designer.cs">
+      <DependentUpon>ProjectSyntaxTips.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Settings\CustomTool.cs" />
+    <Compile Include="Settings\FileBrowseControl.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="Settings\FileBrowseControl.Designer.cs">
+      <DependentUpon>FileBrowseControl.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Settings\GlobalSettingEditor.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Settings\GlobalSettingEditor.Designer.cs">
+      <DependentUpon>GlobalSettingEditor.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Settings\GlobalSettings.cs" />
+    <Compile Include="Packers\Application83PlusPacker.cs" />
+    <Compile Include="Packers\OS83PlusPacker.cs" />
+    <Compile Include="Packers\Program83PlusPacker.cs" />
+    <Compile Include="Settings\SettingsAttributes.cs" />
+    <Compile Include="SourceInsight\AxeSourceInsight.cs" />
+    <Compile Include="SourceInsight\InsightManager.cs" />
+    <Compile Include="SourceInsight\ISourceInsightProvider.cs" />
+    <Compile Include="SourceInsight\TIBasicSourceInsight.cs" />
+    <Compile Include="SourceInsight\z80SourceInsight.cs" />
+    <Compile Include="SpriteEdit.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="SpriteEdit.designer.cs">
+      <DependentUpon>SpriteEdit.cs</DependentUpon>
+    </Compile>
+    <Compile Include="OutputWindow.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="OutputWindow.Designer.cs">
+      <DependentUpon>OutputWindow.cs</DependentUpon>
+    </Compile>
+    <Compile Include="SolutionExplorer.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="SolutionExplorer.Designer.cs">
+      <DependentUpon>SolutionExplorer.cs</DependentUpon>
+    </Compile>
+    <Compile Include="StartPage.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="StartPage.Designer.cs">
+      <DependentUpon>StartPage.cs</DependentUpon>
+    </Compile>
+    <Compile Include="tiDEWindow.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="tiDEWindow.Designer.cs">
+      <DependentUpon>tiDEWindow.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Program.cs" />
+    <Compile Include="Properties\AssemblyInfo.cs" />
+    <EmbeddedResource Include="AboutBox.resx">
+      <DependentUpon>AboutBox.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="CodeWindow.resx">
+      <DependentUpon>CodeWindow.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="CreateCustomToolDialog.resx">
+      <DependentUpon>CreateCustomToolDialog.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="CreateFileDialog.resx">
+      <DependentUpon>CreateFileDialog.cs</DependentUpon>
+      <SubType>Designer</SubType>
+    </EmbeddedResource>
+    <EmbeddedResource Include="CreateProjectDialog.resx">
+      <DependentUpon>CreateProjectDialog.cs</DependentUpon>
+      <SubType>Designer</SubType>
+    </EmbeddedResource>
+    <EmbeddedResource Include="ErrorWindow.resx">
+      <DependentUpon>ErrorWindow.cs</DependentUpon>
+      <SubType>Designer</SubType>
+    </EmbeddedResource>
+    <EmbeddedResource Include="FindAndReplace.resx">
+      <DependentUpon>FindAndReplace.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="ForumPost.resx">
+      <DependentUpon>ForumPost.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="KeyboardManager\KeyboardShortcutsDialog.resx">
+      <DependentUpon>KeyboardShortcutsDialog.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="OutputWindow.resx">
+      <DependentUpon>OutputWindow.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Packers\Program83PlusWizard.resx">
+      <DependentUpon>Program83PlusWizard.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="ProjectSyntaxTips.resx">
+      <DependentUpon>ProjectSyntaxTips.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Settings\FileBrowseControl.resx">
+      <DependentUpon>FileBrowseControl.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Settings\GlobalSettingEditor.resx">
+      <DependentUpon>GlobalSettingEditor.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="SolutionExplorer.resx">
+      <DependentUpon>SolutionExplorer.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="SpriteEdit.resx">
+      <DependentUpon>SpriteEdit.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="StartPage.fr-CA.resx">
+      <DependentUpon>StartPage.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="StartPage.resx">
+      <DependentUpon>StartPage.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="tiDEWindow.resx">
+      <DependentUpon>tiDEWindow.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Properties\Resources.resx">
+      <Generator>ResXFileCodeGenerator</Generator>
+      <LastGenOutput>Resources.Designer.cs</LastGenOutput>
+      <SubType>Designer</SubType>
+    </EmbeddedResource>
+    <Compile Include="Properties\Resources.Designer.cs">
+      <AutoGen>True</AutoGen>
+      <DependentUpon>Resources.resx</DependentUpon>
+      <DesignTime>True</DesignTime>
+    </Compile>
+    <None Include="app.config" />
+    <None Include="Highlighting\AxeHighlighting.xshd">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Include="Templates\axe.tidet">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Include="Templates\c.tidet">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Include="Templates\dcs7.tidet">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Include="Properties\Settings.settings">
+      <Generator>SettingsSingleFileGenerator</Generator>
+      <LastGenOutput>Settings.Designer.cs</LastGenOutput>
+    </None>
+    <None Include="Templates\dcs7ap.tidet">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Include="Templates\dcs7basic.tidet">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Include="Templates\dcs7se.tidet">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Include="Templates\FileTemplates\axecode.tideft">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Include="Templates\FileTemplates\ccode.tideft">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Include="Templates\FileTemplates\cheader.tideft">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Include="Templates\FileTemplates\z80code.tideft">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Include="Templates\FileTemplates\z80include.tideft">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Include="Templates\OS.tidet">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Include="Highlighting\TIBasicHighlighting.xshd">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Include="Highlighting\z80Highlighting.xshd">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <Compile Include="Properties\Settings.Designer.cs">
+      <AutoGen>True</AutoGen>
+      <DependentUpon>Settings.settings</DependentUpon>
+      <DesignTimeSharedInput>True</DesignTimeSharedInput>
+    </Compile>
+    <None Include="Resources\Build2.png" />
+    <None Include="Resources\StartDebugging.png" />
+    <None Include="Highlighting\CHighlighting.xshd">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <Content Include="cemetech.ico">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="CodeCompletion\Tokens.xml">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="CodeCompletion\z80InstructionSet.xml">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="Error.png">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="favicon.ico" />
+    <None Include="Templates\Application.tidet">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Include="Resources\gtk-media-play-ltr.ico" />
+    <None Include="Resources\gtk-paste.ico" />
+    <None Include="Resources\gtk-copy.ico" />
+    <None Include="Resources\gtk-cut.ico" />
+    <None Include="Resources\gtk-print.ico" />
+    <None Include="Resources\gtk-open.ico" />
+    <None Include="Resources\Play.ico" />
+    <None Include="Resources\Play All.ico" />
+    <None Include="Resources\print.ico" />
+    <None Include="Resources\FolderFilled.ico" />
+    <None Include="Resources\FolderEmpty.ico" />
+    <None Include="Resources\pencil.png" />
+    <None Include="Resources\brushIcon.png" />
+    <None Include="Resources\paint_can.png" />
+    <Content Include="omnimaga.ico">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="Resources\doorcs.png" />
+    <Content Include="Resources\StartDebuggingWithoutDebugger.png" />
+    <None Include="Resources\tiDELogoBig.png" />
+    <None Include="Resources\tiDEHeader.png" />
+    <None Include="Resources\tiDEHeader1.png" />
+    <None Include="Resources\tiDEHeader2.png" />
+    <None Include="Resources\tiDELogo.png" />
+    <None Include="Resources\stock_compile.ico" />
+    <None Include="Resources\stock_save.ico" />
+    <None Include="Resources\tiDEHeader3.png" />
+    <None Include="Resources\tiDELogoVertical.png" />
+    <Content Include="Templates\application.png">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="Templates\axe.png">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="Templates\dcs7.ico">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="Templates\dcs7.inc">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="Templates\default.ico">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="Templates\c.png">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="Templates\nostub.png">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <None Include="Templates\nostub.tidet">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Include="Templates\mirageos.tidet">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Include="Templates\ion.tidet">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Include="Templates\tibasic.tidet">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <Content Include="Templates\ti83plus.inc">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="Templates\ti83plus.inc.xml">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="tidesmall.ico" />
+    <Content Include="Warning.png">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,95 @@
+{
+  "WorkItem": {
+    "AffectedComponent": {
+      "Name": "",
+      "DisplayName": ""
+    },
+    "ClosedComment": "Resolved.",
+    "ClosedDate": "2011-01-28T20:00:32.51-08:00",
+    "CommentCount": 0,
+    "Custom": null,
+    "Description": "I get two errors, so I can't compile:\n \n \nError\t1\tMetadata file 'D:\\tidenv\\tiDE\\NspireBridge\\bin\\Debug\\NspireBridge.dll' could not be found\ttiDE\n \n \nError\t2\tUnable to copy file \"D:\\tidenv\\tiDE\\NspireBridge\\ndless\\bin\\MakeLoader.exe\" to \"bin\\Debug\\ndless\\bin\\MakeLoader.exe\". Could not find file 'D:\\tidenv\\tiDE\\NspireBridge\\ndless\\bin\\MakeLoader.exe'.\tNspireBridge",
+    "LastUpdatedDate": "2013-05-14T14:28:59.95-07:00",
+    "PlannedForRelease": "",
+    "ReleaseVisibleToPublic": false,
+    "Priority": {
+      "Name": "Low",
+      "Severity": 50,
+      "Id": 1
+    },
+    "ProjectName": "tidenv",
+    "ReportedDate": "2011-01-17T05:45:14.287-08:00",
+    "Status": {
+      "Name": "Closed",
+      "Id": 4
+    },
+    "ReasonClosed": {
+      "Name": "Unassigned"
+    },
+    "Summary": "NSpire Implementation",
+    "Type": {
+      "Name": "Issue",
+      "Id": 3
+    },
+    "VoteCount": 1,
+    "Id": 626
+  },
+  "FileAttachments": [],
+  "Comments": [
+    {
+      "Message": "Confirm that you have an Nspire development environment set up with Msys.  tiDE only hooks into the existing toolchain.",
+      "PostedDate": "2011-01-18T08:53:56.69-08:00",
+      "Id": -2147483648
+    },
+    {
+      "Message": "? I Need an NSpire Development environment set up?\r\nSo, all users will need NSpire? Please explain me :S",
+      "PostedDate": "2011-01-18T14:19:43.903-08:00",
+      "Id": -2147483648
+    },
+    {
+      "Message": "The stuff I added ties into existing software on the user's computer.  We will eventually install this software in our installer.",
+      "PostedDate": "2011-01-19T07:39:48.027-08:00",
+      "Id": -2147483648
+    },
+    {
+      "Message": "Ok sircmpwn, I'll do that, but I need to now what Msys is and where to get it? I googled it but was confused.",
+      "PostedDate": "2011-01-19T07:58:30.98-08:00",
+      "Id": -2147483648
+    },
+    {
+      "Message": "No, for now you don't need to worry about it.  We haven't even started on the installer.",
+      "PostedDate": "2011-01-19T13:44:39.91-08:00",
+      "Id": -2147483648
+    },
+    {
+      "Message": "SirCmpwn, I need to compile it, don't I? I need to fix these two errors to compile and keep working in the environment!",
+      "PostedDate": "2011-01-19T14:16:08.053-08:00",
+      "Id": -2147483648
+    },
+    {
+      "Message": "Wait, those are compile errors?\r\nPerhaps I incorrectly added Ndless.  Go ahead and delete the Ndless folder.",
+      "PostedDate": "2011-01-19T21:41:34.537-08:00",
+      "Id": -2147483648
+    },
+    {
+      "Message": "I deleted but still get two errors. (Try to compile it)",
+      "PostedDate": "2011-01-22T05:33:28.203-08:00",
+      "Id": -2147483648
+    },
+    {
+      "Message": "",
+      "PostedDate": "2011-01-28T20:00:32.51-08:00",
+      "Id": -2147483648
+    },
+    {
+      "Message": "",
+      "PostedDate": "2013-02-13T09:58:48.48-08:00",
+      "Id": -2147483648
+    },
+    {
+      "Message": "",
+      "PostedDate": "2013-05-14T14:28:59.95-07:00",
+      "Id": -2147483648
+    }
+  ]
+}

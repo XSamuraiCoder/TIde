@@ -1,0 +1,65 @@
+{
+  "WorkItem": {
+    "AffectedComponent": {
+      "Name": "",
+      "DisplayName": ""
+    },
+    "ClosedComment": "Resolved",
+    "ClosedDate": "2011-07-15T12:08:49.913-07:00",
+    "CommentCount": 0,
+    "Custom": null,
+    "Description": "when clicking the lowest level in a tree in the keybinding window (any level that does not expand further)\nit throws and exception error and does not allow you to set the keybinding\n \n \n************** Exception Text **************\nSystem.NullReferenceException: Object reference not set to an instance of an object.\n   at tiDE.KeyboardManager.KeyboardShortcutsDialog.treeView1_AfterSelect(Object sender, TreeViewEventArgs e) in c:\\ASm\\tiDE\\tiDE\\KeyboardManager\\KeyboardShortcutsDialog.cs:line 72\n   at System.Windows.Forms.TreeView.OnAfterSelect(TreeViewEventArgs e)\n   at System.Windows.Forms.TreeView.TvnSelected(NMTREEVIEW* nmtv)\n   at System.Windows.Forms.TreeView.WmNotify(Message& m)\n   at System.Windows.Forms.TreeView.WndProc(Message& m)\n   at System.Windows.Forms.Control.ControlNativeWindow.OnMessage(Message& m)\n   at System.Windows.Forms.Control.ControlNativeWindow.WndProc(Message& m)\n   at System.Windows.Forms.NativeWindow.Callback(IntPtr hWnd, Int32 msg, IntPtr wparam, IntPtr lparam)",
+    "LastUpdatedDate": "2013-05-14T14:28:54.46-07:00",
+    "PlannedForRelease": "",
+    "ReleaseVisibleToPublic": false,
+    "Priority": {
+      "Name": "Low",
+      "Severity": 50,
+      "Id": 1
+    },
+    "ProjectName": "tidenv",
+    "ReportedDate": "2011-07-15T11:55:34.293-07:00",
+    "Status": {
+      "Name": "Closed",
+      "Id": 4
+    },
+    "ReasonClosed": {
+      "Name": "Unassigned"
+    },
+    "Summary": "Tree Issues with custom Keybinding mapper",
+    "Type": {
+      "Name": "Issue",
+      "Id": 3
+    },
+    "VoteCount": 1,
+    "Id": 1124
+  },
+  "FileAttachments": [],
+  "Comments": [
+    {
+      "Message": "Delete [My Documents]\\tiDE\\Settings\\GlobalSettings.stg",
+      "PostedDate": "2011-07-15T12:01:43.807-07:00",
+      "Id": -2147483648
+    },
+    {
+      "Message": "Worked awesome!",
+      "PostedDate": "2011-07-15T12:06:23.05-07:00",
+      "Id": -2147483648
+    },
+    {
+      "Message": "",
+      "PostedDate": "2011-07-15T12:08:49.913-07:00",
+      "Id": -2147483648
+    },
+    {
+      "Message": "",
+      "PostedDate": "2013-02-13T09:58:39.82-08:00",
+      "Id": -2147483648
+    },
+    {
+      "Message": "",
+      "PostedDate": "2013-05-14T14:28:54.46-07:00",
+      "Id": -2147483648
+    }
+  ]
+}

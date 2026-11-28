@@ -1,0 +1,60 @@
+{
+  "WorkItem": {
+    "AffectedComponent": {
+      "Name": "",
+      "DisplayName": ""
+    },
+    "ClosedComment": "This issue has been resolved - the appropriate templates have been fixed and now compile with no issues.",
+    "ClosedDate": "2011-06-13T12:14:26-07:00",
+    "CommentCount": 0,
+    "Custom": null,
+    "Description": "Currently half the templates dont work. you should know that. the dcs one when it loads will not compile compiler crashes due to defines not being supported properly.\n \nalso with the dcs template it does not follow the normal dcs program template and leaves the user lost on half of what should be in the template\n \nhttp://dcs.cemetech.net/index.php?title=ASM_Header <-- link to proper template",
+    "LastUpdatedDate": "2013-05-14T14:28:59.07-07:00",
+    "PlannedForRelease": "",
+    "ReleaseVisibleToPublic": false,
+    "Priority": {
+      "Name": "Low",
+      "Severity": 50,
+      "Id": 1
+    },
+    "ProjectName": "tidenv",
+    "ReportedDate": "2011-06-12T15:30:44.073-07:00",
+    "Status": {
+      "Name": "Closed",
+      "Id": 4
+    },
+    "ReasonClosed": {
+      "Name": "Unassigned"
+    },
+    "Summary": "Templates / dcs7 template",
+    "Type": {
+      "Name": "Issue",
+      "Id": 3
+    },
+    "VoteCount": 1,
+    "Id": 1016
+  },
+  "FileAttachments": [],
+  "Comments": [
+    {
+      "Message": "We should also add templates for DCS7 AP enabled programs, and DCS TI-Basic programs.",
+      "PostedDate": "2011-06-12T15:35:21.3-07:00",
+      "Id": -2147483648
+    },
+    {
+      "Message": "",
+      "PostedDate": "2011-06-13T12:14:26-07:00",
+      "Id": -2147483648
+    },
+    {
+      "Message": "",
+      "PostedDate": "2013-02-13T09:58:47.433-08:00",
+      "Id": -2147483648
+    },
+    {
+      "Message": "",
+      "PostedDate": "2013-05-14T14:28:59.07-07:00",
+      "Id": -2147483648
+    }
+  ]
+}

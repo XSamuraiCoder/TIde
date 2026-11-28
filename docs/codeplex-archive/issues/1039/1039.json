@@ -1,0 +1,70 @@
+{
+  "WorkItem": {
+    "AffectedComponent": {
+      "Name": "",
+      "DisplayName": ""
+    },
+    "ClosedComment": "Resolved with changeset 9949 - confirmed",
+    "ClosedDate": "2011-06-15T15:38:07.77-07:00",
+    "CommentCount": 0,
+    "Custom": null,
+    "Description": "System.IndexOutOfRangeException: Index was outside the bounds of the array.\n   at void System.Windows.Forms.ImageList+ImageCollection.SetKeyName(Int32 index, String name)\n   at void tiDE.SolutionExplorer.InitializeComponent() in c:\\ASm\\tiDE\\tiDE\\SolutionExplorer.Designer.cs:line 142\n   at void tiDE.SolutionExplorer..ctor() in c:\\ASm\\tiDE\\tiDE\\SolutionExplorer.cs:line 27\n   at void tiDE.tiDEWindow..ctor() in c:\\ASm\\tiDE\\tiDE\\tiDEWindow.cs:line 72\n   at static void tiDE.Program.Main() in c:\\ASm\\tiDE\\tiDE\\Program.cs:line 17\n \n \nthats the exception",
+    "LastUpdatedDate": "2013-05-14T14:28:57.827-07:00",
+    "PlannedForRelease": "",
+    "ReleaseVisibleToPublic": false,
+    "Priority": {
+      "Name": "Low",
+      "Severity": 50,
+      "Id": 1
+    },
+    "ProjectName": "tidenv",
+    "ReportedDate": "2011-06-15T13:28:06.89-07:00",
+    "Status": {
+      "Name": "Closed",
+      "Id": 4
+    },
+    "ReasonClosed": {
+      "Name": "Unassigned"
+    },
+    "Summary": "Crashes on rendering of the solutions explorer",
+    "Type": {
+      "Name": "Issue",
+      "Id": 3
+    },
+    "VoteCount": 1,
+    "Id": 1039
+  },
+  "FileAttachments": [],
+  "Comments": [
+    {
+      "Message": "Resolved in changeset 9947\r\n\r\n\n\n** Closed by sircmpwn 6/15/2011 1:44 PM",
+      "PostedDate": "2011-06-15T13:56:04.473-07:00",
+      "Id": -2147483648
+    },
+    {
+      "Message": "Still not fixed",
+      "PostedDate": "2011-06-15T13:56:04.667-07:00",
+      "Id": -2147483648
+    },
+    {
+      "Message": "Can you please update the exception detail to the new version?  The line numbers have changed since the last revision.",
+      "PostedDate": "2011-06-15T13:59:08.447-07:00",
+      "Id": -2147483648
+    },
+    {
+      "Message": "",
+      "PostedDate": "2011-06-15T15:38:07.77-07:00",
+      "Id": -2147483648
+    },
+    {
+      "Message": "",
+      "PostedDate": "2013-02-13T09:58:44.773-08:00",
+      "Id": -2147483648
+    },
+    {
+      "Message": "",
+      "PostedDate": "2013-05-14T14:28:57.827-07:00",
+      "Id": -2147483648
+    }
+  ]
+}

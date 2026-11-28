@@ -1,0 +1,39 @@
+{
+  "WorkItem": {
+    "AffectedComponent": {
+      "Name": "",
+      "DisplayName": ""
+    },
+    "ClosedComment": "",
+    "ClosedDate": "2011-07-18T09:21:00.417-07:00",
+    "CommentCount": 0,
+    "Custom": null,
+    "Description": "Umm no idea how to explain this one properly other than the list of viable options is not properly trimmed based on the next typed charatcer. for example typing in ld d with become ldd if you try to add a  , after it . it also crashes when doing this",
+    "LastUpdatedDate": "2013-05-14T14:28:53.937-07:00",
+    "PlannedForRelease": "",
+    "ReleaseVisibleToPublic": false,
+    "Priority": {
+      "Name": "Low",
+      "Severity": 50,
+      "Id": 1
+    },
+    "ProjectName": "tidenv",
+    "ReportedDate": "2011-07-17T19:25:44.167-07:00",
+    "Status": {
+      "Name": "Closed",
+      "Id": 4
+    },
+    "ReasonClosed": {
+      "Name": "Unassigned"
+    },
+    "Summary": "Code Completion crashing/giving unwanted inputs",
+    "Type": {
+      "Name": "Issue",
+      "Id": 3
+    },
+    "VoteCount": 1,
+    "Id": 1127
+  },
+  "FileAttachments": [],
+  "Comments": []
+}

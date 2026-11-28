@@ -1,0 +1,39 @@
+{
+  "WorkItem": {
+    "AffectedComponent": {
+      "Name": "",
+      "DisplayName": ""
+    },
+    "ClosedComment": "Closing items that do not relate after the redesign of the interface",
+    "ClosedDate": "2011-12-20T16:03:28.147-08:00",
+    "CommentCount": 0,
+    "Custom": null,
+    "Description": "open a .8xp huge error window\n \nbug in codewindow.cs\n \nnot sure what else to say",
+    "LastUpdatedDate": "2013-05-14T14:28:52.83-07:00",
+    "PlannedForRelease": "",
+    "ReleaseVisibleToPublic": false,
+    "Priority": {
+      "Name": "Low",
+      "Severity": 50,
+      "Id": 1
+    },
+    "ProjectName": "tidenv",
+    "ReportedDate": "2011-09-13T20:29:31.863-07:00",
+    "Status": {
+      "Name": "Closed",
+      "Id": 4
+    },
+    "ReasonClosed": {
+      "Name": "Unassigned"
+    },
+    "Summary": "Opening .8xp's throws a error",
+    "Type": {
+      "Name": "Issue",
+      "Id": 3
+    },
+    "VoteCount": 1,
+    "Id": 1171
+  },
+  "FileAttachments": [],
+  "Comments": []
+}

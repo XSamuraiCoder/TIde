@@ -1,0 +1,78 @@
+﻿Compilation is binary based for speed.
+This document describes how opcodes are stored and how they should be read.  The
+example in this case is inc a:
+Mnomic = "inc_a"
+Value = "00010100"
+
+This example does not take any arguments.  A "_" signifies where a space is required,
+but where several spaces is still valid.  A "." signifies an optional space, like in
+this example:
+Mnomic = "ex_af.,.af'"
+Value = "00001000"
+
+Some opcodes have immediate-value arguments.  You can denote them with % and &,
+which are replaced when found in the value.  (% being 16-bit, and & being 8-bit)
+16-bit values are stored as two little-endian bytes.  These values are unsigned.
+Signed values are done with ^ and *, where ^ is 8-bit positive and * is 8-bit negitive.
+Mnomic = "jr_%1"
+Value = "00011000%1"
+
+Opcodes with arguments that are built into the proccessor have a special syntax as
+well.  They are again defined in binary, but you can use $*#, where * is a letter,
+and # is the number, to define what variables are acceptable here, and what their
+ binary equivalents are.
+This is called a hardware operand.
+Mnomic = "adc_a-,-$D1"
+Value = "10001$D1"
+
+Below are all of the valid hardware operand values.
+
+---Conditions (2-bit) $A
+NZ: 00
+Z:  01
+NC: 10
+C:  11
+
+---Conditions (3-bit) $B
+NZ: 000
+Z:  001
+NC: 010
+C:  011
+PO: 100
+PE: 101
+P:  110
+M:  111
+
+---8-bit Registers (3-bit) $C
+A:   111
+B:   000
+C:   001
+D:   010
+E:   011
+H:   100
+L:   101
+(HL):110
+
+---16-bit Registers (1-bit) $D
+BC: 0
+DE: 1
+
+---8-bit Registers (1-bit) $E
+I: 0
+R: 1
+
+---16-bit Registers (2-bit) $F
+BC: 00
+DE: 01
+HL: 10
+SP: 11
+
+---16-bit Registers (2-bit) $G
+BC: 00
+DE: 01
+HL: 10
+AF: 11
+
+---Index Registers (8-bit) $H
+IX: 11011101
+IY: 11111101

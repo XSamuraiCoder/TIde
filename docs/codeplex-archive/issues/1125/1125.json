@@ -1,0 +1,70 @@
+{
+  "WorkItem": {
+    "AffectedComponent": {
+      "Name": "",
+      "DisplayName": ""
+    },
+    "ClosedComment": "Closing items that do not relate after the redesign of the interface",
+    "ClosedDate": "2011-12-20T16:02:10.613-08:00",
+    "CommentCount": 0,
+    "Custom": null,
+    "Description": "When using these the lables they are jumped to should be placed at the top of the editor. not randomly inside the editor.",
+    "LastUpdatedDate": "2013-05-14T14:28:54.3-07:00",
+    "PlannedForRelease": "",
+    "ReleaseVisibleToPublic": false,
+    "Priority": {
+      "Name": "Low",
+      "Severity": 50,
+      "Id": 1
+    },
+    "ProjectName": "tidenv",
+    "ReportedDate": "2011-07-15T14:19:43.43-07:00",
+    "Status": {
+      "Name": "Closed",
+      "Id": 4
+    },
+    "ReasonClosed": {
+      "Name": "Unassigned"
+    },
+    "Summary": "Lable Jumps: in solution explorer",
+    "Type": {
+      "Name": "Issue",
+      "Id": 3
+    },
+    "VoteCount": 1,
+    "Id": 1125
+  },
+  "FileAttachments": [],
+  "Comments": [
+    {
+      "Message": "That's more difficult than you'd expect.  Would selecting and highlighting the jumped-to label be an okay alternative?",
+      "PostedDate": "2011-07-15T14:22:44.74-07:00",
+      "Id": -2147483648
+    },
+    {
+      "Message": "i think it would be better if it was moved to the top but what ever works for you it is *your* project :P",
+      "PostedDate": "2011-07-15T14:34:47.82-07:00",
+      "Id": -2147483648
+    },
+    {
+      "Message": "",
+      "PostedDate": "2011-12-20T15:59:33.083-08:00",
+      "Id": -2147483648
+    },
+    {
+      "Message": "",
+      "PostedDate": "2011-12-20T16:02:10.613-08:00",
+      "Id": -2147483648
+    },
+    {
+      "Message": "",
+      "PostedDate": "2013-02-13T09:58:39.633-08:00",
+      "Id": -2147483648
+    },
+    {
+      "Message": "",
+      "PostedDate": "2013-05-14T14:28:54.3-07:00",
+      "Id": -2147483648
+    }
+  ]
+}

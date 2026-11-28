@@ -1,0 +1,9 @@
+﻿What should a project include?
+-A list of files associated with that project
+-A list of dependencies for the emulator
+-The project type (8xk, 8xu, 8xp, etc) [string]
+?Compiler Defines
+
+What should a solution include?
+-Startup Project
+-Open files in the project

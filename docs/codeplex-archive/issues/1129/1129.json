@@ -1,0 +1,39 @@
+{
+  "WorkItem": {
+    "AffectedComponent": {
+      "Name": "",
+      "DisplayName": ""
+    },
+    "ClosedComment": "Resolved in changeset 10899",
+    "ClosedDate": "2011-07-18T10:09:14.997-07:00",
+    "CommentCount": 0,
+    "Custom": null,
+    "Description": "since the custom keybinding update built in features do not work with keyboard shortcuts but external tools do",
+    "LastUpdatedDate": "2013-05-14T14:28:53.623-07:00",
+    "PlannedForRelease": "",
+    "ReleaseVisibleToPublic": false,
+    "Priority": {
+      "Name": "Low",
+      "Severity": 50,
+      "Id": 1
+    },
+    "ProjectName": "tidenv",
+    "ReportedDate": "2011-07-17T19:45:10.687-07:00",
+    "Status": {
+      "Name": "Closed",
+      "Id": 4
+    },
+    "ReasonClosed": {
+      "Name": "Unassigned"
+    },
+    "Summary": "Default keyboard shortcuts not working",
+    "Type": {
+      "Name": "Issue",
+      "Id": 3
+    },
+    "VoteCount": 1,
+    "Id": 1129
+  },
+  "FileAttachments": [],
+  "Comments": []
+}

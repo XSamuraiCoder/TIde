@@ -1,0 +1,65 @@
+{
+  "WorkItem": {
+    "AffectedComponent": {
+      "Name": "",
+      "DisplayName": ""
+    },
+    "ClosedComment": "Resolved with changeset 9937",
+    "ClosedDate": "2011-06-15T10:00:22.637-07:00",
+    "CommentCount": 0,
+    "Custom": null,
+    "Description": "when i compile this code\n \nhttp://pastebin.com/0z6nnwxp\n \nit does not start right or look right in the debugger and jumps into a inf loop by jr ing backwards before $9d95\n \ntested with both dcs7.inc files each of them give differnt jump points for the jr's",
+    "LastUpdatedDate": "2013-05-14T14:28:58.42-07:00",
+    "PlannedForRelease": "",
+    "ReleaseVisibleToPublic": false,
+    "Priority": {
+      "Name": "Low",
+      "Severity": 50,
+      "Id": 1
+    },
+    "ProjectName": "tidenv",
+    "ReportedDate": "2011-06-13T20:13:06.7-07:00",
+    "Status": {
+      "Name": "Closed",
+      "Id": 4
+    },
+    "ReasonClosed": {
+      "Name": "Unassigned"
+    },
+    "Summary": "DCS7/JR issue?",
+    "Type": {
+      "Name": "Issue",
+      "Id": 3
+    },
+    "VoteCount": 1,
+    "Id": 1031
+  },
+  "FileAttachments": [],
+  "Comments": [
+    {
+      "Message": "Lastest update(9902) code is still not being compiled right",
+      "PostedDate": "2011-06-14T12:45:49.05-07:00",
+      "Id": -2147483648
+    },
+    {
+      "Message": "This issue hasn't been addressed.  Once its status is changed to resolved, if it still hasn't been fixed, please mention the issue again.",
+      "PostedDate": "2011-06-15T07:40:09.8-07:00",
+      "Id": -2147483648
+    },
+    {
+      "Message": "",
+      "PostedDate": "2011-06-15T10:00:22.637-07:00",
+      "Id": -2147483648
+    },
+    {
+      "Message": "",
+      "PostedDate": "2013-02-13T09:58:46.163-08:00",
+      "Id": -2147483648
+    },
+    {
+      "Message": "",
+      "PostedDate": "2013-05-14T14:28:58.42-07:00",
+      "Id": -2147483648
+    }
+  ]
+}

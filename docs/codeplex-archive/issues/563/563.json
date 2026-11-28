@@ -1,0 +1,65 @@
+{
+  "WorkItem": {
+    "AffectedComponent": {
+      "Name": "",
+      "DisplayName": ""
+    },
+    "ClosedComment": "Resolved by changeset 9941",
+    "ClosedDate": "2011-06-15T12:36:36.753-07:00",
+    "CommentCount": 0,
+    "Custom": null,
+    "Description": "when you click multiple times on the 'Build' button in the toolstrip, an IOException is thrown in the Save function, at \"File.Delete(CodeFile);\"\nI thought this could be fixed by disabling the button on building, and enable it when finished, but that didn't work...",
+    "LastUpdatedDate": "2013-05-14T14:29:00.083-07:00",
+    "PlannedForRelease": "",
+    "ReleaseVisibleToPublic": false,
+    "Priority": {
+      "Name": "Low",
+      "Severity": 50,
+      "Id": 1
+    },
+    "ProjectName": "tidenv",
+    "ReportedDate": "2010-12-15T12:36:24.343-08:00",
+    "Status": {
+      "Name": "Closed",
+      "Id": 4
+    },
+    "ReasonClosed": {
+      "Name": "Unassigned"
+    },
+    "Summary": "IO Exception unhandled on multi-click on 'Build'",
+    "Type": {
+      "Name": "Issue",
+      "Id": 3
+    },
+    "VoteCount": 1,
+    "Id": 563
+  },
+  "FileAttachments": [],
+  "Comments": [
+    {
+      "Message": "Nice catch, but there are 3 ways to start building, and several ways to do other tasks as well.  Perhaps it would be better to have a isBuilding book, and have the Build method return if it is true.",
+      "PostedDate": "2010-12-16T06:21:00.57-08:00",
+      "Id": -2147483648
+    },
+    {
+      "Message": "*bool",
+      "PostedDate": "2010-12-16T11:41:39.183-08:00",
+      "Id": -2147483648
+    },
+    {
+      "Message": "",
+      "PostedDate": "2011-06-15T12:36:36.753-07:00",
+      "Id": -2147483648
+    },
+    {
+      "Message": "",
+      "PostedDate": "2013-02-13T09:58:48.837-08:00",
+      "Id": -2147483648
+    },
+    {
+      "Message": "",
+      "PostedDate": "2013-05-14T14:29:00.083-07:00",
+      "Id": -2147483648
+    }
+  ]
+}

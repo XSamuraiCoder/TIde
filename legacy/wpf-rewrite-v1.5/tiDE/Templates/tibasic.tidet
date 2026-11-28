@@ -1,0 +1,19 @@
+﻿<?xml version="1.0" encoding="utf-8" ?>
+<ProjectTemplate Name="TI-Basic" Packer="83PlusBasic" Language="TIBasic" Icon="nostub.png" ProjectWizard="tiDE.Packers.Program83PlusWizard"
+                 Type="8xp" Category="TI-83/84+ (SE)" Description ="A program run from the homescreen">
+  <SupportedModels>
+    <SupportedModel>TI83P</SupportedModel>
+    <SupportedModel>TI83PSE</SupportedModel>
+    <SupportedModel>TI84P</SupportedModel>
+    <SupportedModel>TI84PSE</SupportedModel>
+    <SelectedModel>TI83P</SelectedModel>
+  </SupportedModels>
+  <Dependencies></Dependencies>
+  <Files>
+    <File Name="{Name}.tib" Open="true" Focus="true">
+      <Content>
+        <![CDATA[]]>
+      </Content>
+    </File>
+  </Files>
+</ProjectTemplate>

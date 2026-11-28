@@ -1,0 +1,39 @@
+{
+  "WorkItem": {
+    "AffectedComponent": {
+      "Name": "",
+      "DisplayName": ""
+    },
+    "ClosedComment": "Resolved in changeset 10864",
+    "ClosedDate": "2011-07-14T09:13:42.513-07:00",
+    "CommentCount": 0,
+    "Custom": null,
+    "Description": "Failed to add directory 'C:\\tidenv\\tiDE\\Brazil\\Properties\\.svn': object of the \nsame name as the administrative directory",
+    "LastUpdatedDate": "2013-05-14T14:28:55.133-07:00",
+    "PlannedForRelease": "",
+    "ReleaseVisibleToPublic": false,
+    "Priority": {
+      "Name": "Low",
+      "Severity": 50,
+      "Id": 1
+    },
+    "ProjectName": "tidenv",
+    "ReportedDate": "2011-06-23T10:31:08.12-07:00",
+    "Status": {
+      "Name": "Closed",
+      "Id": 4
+    },
+    "ReasonClosed": {
+      "Name": "Unassigned"
+    },
+    "Summary": "tiDE Checkout SVN",
+    "Type": {
+      "Name": "Issue",
+      "Id": 3
+    },
+    "VoteCount": 1,
+    "Id": 1068
+  },
+  "FileAttachments": [],
+  "Comments": []
+}

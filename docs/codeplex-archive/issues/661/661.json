@@ -1,0 +1,39 @@
+{
+  "WorkItem": {
+    "AffectedComponent": {
+      "Name": "",
+      "DisplayName": ""
+    },
+    "ClosedComment": "This has been added in changeset 9938.  The following code was used to test it&#58;nolistinclude &#34;ti83plus.inc&#34;listorg &#36;9D93db &#36;BB, &#36;6D&#59; Comment testingStart&#58;&#9;&#47;&#42;ld hl, 0&#9;ld bc, NonExistentEquate&#42;&#47;inc hl&#9;ld hl, pen&#47;&#42;test&#42;&#47;col&#9;inc de &#47;&#47; test&#9;inc bc &#59; test&#9;ret",
+    "ClosedDate": "2011-06-15T11:32:03.723-07:00",
+    "CommentCount": 0,
+    "Custom": null,
+    "Description": "Tanner Hobson has requested the ability to use /*...*/ and // style comments in the assembler.",
+    "LastUpdatedDate": "2013-05-14T14:28:59.523-07:00",
+    "PlannedForRelease": "",
+    "ReleaseVisibleToPublic": false,
+    "Priority": {
+      "Name": "Low",
+      "Severity": 50,
+      "Id": 1
+    },
+    "ProjectName": "tidenv",
+    "ReportedDate": "2011-02-06T14:41:43.6-08:00",
+    "Status": {
+      "Name": "Closed",
+      "Id": 4
+    },
+    "ReasonClosed": {
+      "Name": "Unassigned"
+    },
+    "Summary": "Comment Styles",
+    "Type": {
+      "Name": "Feature",
+      "Id": 1
+    },
+    "VoteCount": 1,
+    "Id": 661
+  },
+  "FileAttachments": [],
+  "Comments": []
+}

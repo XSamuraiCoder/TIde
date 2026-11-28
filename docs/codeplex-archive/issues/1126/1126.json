@@ -1,0 +1,65 @@
+{
+  "WorkItem": {
+    "AffectedComponent": {
+      "Name": "",
+      "DisplayName": ""
+    },
+    "ClosedComment": "Closing items that do not relate after the redesign of the interface",
+    "ClosedDate": "2011-12-20T16:03:02.077-08:00",
+    "CommentCount": 0,
+    "Custom": null,
+    "Description": "It adds to the block above it. in personal opinion if a code block is closed it should not be editable with out\nA) Expanding \nB)showing you changes under it before being asorbed into the minimization\n \nor\n \nC) just start a unminamizable section under the previous code block until it is given a lable",
+    "LastUpdatedDate": "2013-05-14T14:28:54.147-07:00",
+    "PlannedForRelease": "",
+    "ReleaseVisibleToPublic": false,
+    "Priority": {
+      "Name": "Low",
+      "Severity": 50,
+      "Id": 1
+    },
+    "ProjectName": "tidenv",
+    "ReportedDate": "2011-07-17T19:23:53.81-07:00",
+    "Status": {
+      "Name": "Closed",
+      "Id": 4
+    },
+    "ReasonClosed": {
+      "Name": "Unassigned"
+    },
+    "Summary": "Typing with code blocks minimized",
+    "Type": {
+      "Name": "Issue",
+      "Id": 3
+    },
+    "VoteCount": 1,
+    "Id": 1126
+  },
+  "FileAttachments": [],
+  "Comments": [
+    {
+      "Message": "Hmm, this presents an interesting problem.  I can see how that would work, but I'm not sure how to stop it.  There's no really good way to see where a label actually ends, so what tiDE does is considers everything from the label to the next label (or the end) to be part of that label.  C is probably the way to go with this one, although I don't like it.",
+      "PostedDate": "2011-07-18T09:23:51.387-07:00",
+      "Id": -2147483648
+    },
+    {
+      "Message": "",
+      "PostedDate": "2011-12-20T15:59:32.043-08:00",
+      "Id": -2147483648
+    },
+    {
+      "Message": "",
+      "PostedDate": "2011-12-20T16:03:02.077-08:00",
+      "Id": -2147483648
+    },
+    {
+      "Message": "",
+      "PostedDate": "2013-02-13T09:58:39.5-08:00",
+      "Id": -2147483648
+    },
+    {
+      "Message": "",
+      "PostedDate": "2013-05-14T14:28:54.147-07:00",
+      "Id": -2147483648
+    }
+  ]
+}

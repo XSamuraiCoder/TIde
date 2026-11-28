@@ -1,0 +1,250 @@
+[
+  {
+    "Id": 563,
+    "Title": "IO Exception unhandled on multi-click on 'Build'"
+  },
+  {
+    "Id": 602,
+    "Title": "Preserve Window State On Exit"
+  },
+  {
+    "Id": 626,
+    "Title": "NSpire Implementation"
+  },
+  {
+    "Id": 655,
+    "Title": "Win32 Exception Was Unhandled"
+  },
+  {
+    "Id": 659,
+    "Title": "Current Address Not Working"
+  },
+  {
+    "Id": 661,
+    "Title": "Comment Styles"
+  },
+  {
+    "Id": 662,
+    "Title": "Only assemble files changed since the last build"
+  },
+  {
+    "Id": 681,
+    "Title": "Getting 8 erros when compiling"
+  },
+  {
+    "Id": 1015,
+    "Title": "Rewrite Main Interface"
+  },
+  {
+    "Id": 1016,
+    "Title": "Templates / dcs7 template"
+  },
+  {
+    "Id": 1017,
+    "Title": "Solution Explorer Context Menu"
+  },
+  {
+    "Id": 1026,
+    "Title": "Improper Assembly of EQU/="
+  },
+  {
+    "Id": 1028,
+    "Title": "Opening any TISLN crashes the IDE"
+  },
+  {
+    "Id": 1029,
+    "Title": "DCS7.inc Not Working"
+  },
+  {
+    "Id": 1030,
+    "Title": "Creating a new project is not relocatable"
+  },
+  {
+    "Id": 1031,
+    "Title": "DCS7/JR issue?"
+  },
+  {
+    "Id": 1032,
+    "Title": "Sprite Editor"
+  },
+  {
+    "Id": 1033,
+    "Title": "Relative Addressing"
+  },
+  {
+    "Id": 1034,
+    "Title": "Virtual Linking"
+  },
+  {
+    "Id": 1035,
+    "Title": "No handling for Delted Files"
+  },
+  {
+    "Id": 1036,
+    "Title": "Cant delete files in the solution explorer"
+  },
+  {
+    "Id": 1037,
+    "Title": "Folder Support"
+  },
+  {
+    "Id": 1038,
+    "Title": "Referance Winformsui under stetson"
+  },
+  {
+    "Id": 1039,
+    "Title": "Crashes on rendering of the solutions explorer"
+  },
+  {
+    "Id": 1040,
+    "Title": "Unable to Compile Code"
+  },
+  {
+    "Id": 1042,
+    "Title": "Recent Projects Listing"
+  },
+  {
+    "Id": 1043,
+    "Title": "Start Page Event Handlers"
+  },
+  {
+    "Id": 1044,
+    "Title": "Start Page RSS Feed"
+  },
+  {
+    "Id": 1045,
+    "Title": "Preserve Open Files Between Sessions"
+  },
+  {
+    "Id": 1046,
+    "Title": "Reorganize tiDEWindow.cs"
+  },
+  {
+    "Id": 1047,
+    "Title": "Finish Settings Dialog"
+  },
+  {
+    "Id": 1048,
+    "Title": "Fix Broken Emulator Buttons"
+  },
+  {
+    "Id": 1049,
+    "Title": "Move Emulation Code to Timer"
+  },
+  {
+    "Id": 1050,
+    "Title": "Last .DB Does Not Assemble"
+  },
+  {
+    "Id": 1051,
+    "Title": "Find / Replace"
+  },
+  {
+    "Id": 1052,
+    "Title": "djnz is compiled to a nop"
+  },
+  {
+    "Id": 1053,
+    "Title": "Finish TI-Basic Highlighting"
+  },
+  {
+    "Id": 1054,
+    "Title": "Open, Close, Open a Solution Doesn't Work"
+  },
+  {
+    "Id": 1060,
+    "Title": "Find replace window"
+  },
+  {
+    "Id": 1061,
+    "Title": "Modify Completion Insight Window to Allow Rich Text"
+  },
+  {
+    "Id": 1062,
+    "Title": "Compiling with out opening stetson"
+  },
+  {
+    "Id": 1063,
+    "Title": "Case Retention on Internal Labels"
+  },
+  {
+    "Id": 1064,
+    "Title": "XML Comment Extraction"
+  },
+  {
+    "Id": 1065,
+    "Title": "Add Local Snippets to Code Completion"
+  },
+  {
+    "Id": 1066,
+    "Title": "New File For Axe Parser"
+  },
+  {
+    "Id": 1067,
+    "Title": "Slow Input on First Line"
+  },
+  {
+    "Id": 1068,
+    "Title": "tiDE Checkout SVN"
+  },
+  {
+    "Id": 1119,
+    "Title": "Move Caret When Cutting/Pasting Text"
+  },
+  {
+    "Id": 1122,
+    "Title": "Closing a lable with a lable immedietly after it locks up tiDE"
+  },
+  {
+    "Id": 1123,
+    "Title": "Custom Keybindings For Custom tools"
+  },
+  {
+    "Id": 1124,
+    "Title": "Tree Issues with custom Keybinding mapper"
+  },
+  {
+    "Id": 1125,
+    "Title": "Lable Jumps: in solution explorer"
+  },
+  {
+    "Id": 1126,
+    "Title": "Typing with code blocks minimized"
+  },
+  {
+    "Id": 1127,
+    "Title": "Code Completion crashing/giving unwanted inputs"
+  },
+  {
+    "Id": 1128,
+    "Title": "Code Completion crashing/giving unwanted inputs"
+  },
+  {
+    "Id": 1129,
+    "Title": "Default keyboard shortcuts not working"
+  },
+  {
+    "Id": 1134,
+    "Title": "Restructure Project and Solution Formats"
+  },
+  {
+    "Id": 1139,
+    "Title": "Labels not reconized"
+  },
+  {
+    "Id": 1140,
+    "Title": "USB Emulation and linking"
+  },
+  {
+    "Id": 1144,
+    "Title": "External Tools are run in tiDE's last working directory"
+  },
+  {
+    "Id": 1162,
+    "Title": "Add-In Support"
+  },
+  {
+    "Id": 1171,
+    "Title": "Opening .8xp's throws a error"
+  }
+]

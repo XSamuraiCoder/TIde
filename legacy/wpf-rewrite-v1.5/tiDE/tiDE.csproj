@@ -1,0 +1,337 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="4.0" DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <PropertyGroup>
+    <Configuration Condition=" '$(Configuration)' == '' ">Debug</Configuration>
+    <Platform Condition=" '$(Platform)' == '' ">x86</Platform>
+    <ProductVersion>8.0.30703</ProductVersion>
+    <SchemaVersion>2.0</SchemaVersion>
+    <ProjectGuid>{4BF33065-8D33-42DA-8372-5B344FF313F7}</ProjectGuid>
+    <OutputType>WinExe</OutputType>
+    <AppDesignerFolder>Properties</AppDesignerFolder>
+    <RootNamespace>tiDE</RootNamespace>
+    <AssemblyName>tiDE</AssemblyName>
+    <TargetFrameworkVersion>v4.0</TargetFrameworkVersion>
+    <TargetFrameworkProfile>Client</TargetFrameworkProfile>
+    <FileAlignment>512</FileAlignment>
+    <ProjectTypeGuids>{60dc8134-eba5-43b8-bcc9-bb4bc16c2548};{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}</ProjectTypeGuids>
+    <WarningLevel>4</WarningLevel>
+    <SccProjectName>SAK</SccProjectName>
+    <SccLocalPath>SAK</SccLocalPath>
+    <SccAuxPath>SAK</SccAuxPath>
+    <SccProvider>SAK</SccProvider>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|x86' ">
+    <PlatformTarget>AnyCPU</PlatformTarget>
+    <DebugSymbols>true</DebugSymbols>
+    <DebugType>full</DebugType>
+    <Optimize>false</Optimize>
+    <OutputPath>bin\Debug\</OutputPath>
+    <DefineConstants>DEBUG;TRACE</DefineConstants>
+    <ErrorReport>prompt</ErrorReport>
+    <WarningLevel>4</WarningLevel>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|x86' ">
+    <PlatformTarget>x86</PlatformTarget>
+    <DebugType>pdbonly</DebugType>
+    <Optimize>true</Optimize>
+    <OutputPath>bin\Release\</OutputPath>
+    <DefineConstants>TRACE</DefineConstants>
+    <ErrorReport>prompt</ErrorReport>
+    <WarningLevel>4</WarningLevel>
+  </PropertyGroup>
+  <PropertyGroup>
+    <ApplicationIcon>tidesmall.ico</ApplicationIcon>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="AvalonDock, Version=1.3.3571.0, Culture=neutral, PublicKeyToken=85a1e0ada7ec13e4, processorArchitecture=MSIL">
+      <SpecificVersion>False</SpecificVersion>
+      <HintPath>..\AvalonDock.dll</HintPath>
+    </Reference>
+    <Reference Include="AvalonDock.Themes, Version=1.0.0.0, Culture=neutral, processorArchitecture=MSIL">
+      <SpecificVersion>False</SpecificVersion>
+      <HintPath>..\AvalonDock.Themes.dll</HintPath>
+    </Reference>
+    <Reference Include="ICSharpCode.AvalonEdit">
+      <HintPath>..\ICSharpCode.AvalonEdit.dll</HintPath>
+    </Reference>
+    <Reference Include="System" />
+    <Reference Include="System.Data" />
+    <Reference Include="System.Xml" />
+    <Reference Include="Microsoft.CSharp" />
+    <Reference Include="System.Core" />
+    <Reference Include="System.Xml.Linq" />
+    <Reference Include="System.Data.DataSetExtensions" />
+    <Reference Include="System.Xaml">
+      <RequiredTargetFramework>4.0</RequiredTargetFramework>
+    </Reference>
+    <Reference Include="WindowsBase" />
+    <Reference Include="PresentationCore" />
+    <Reference Include="PresentationFramework" />
+  </ItemGroup>
+  <ItemGroup>
+    <ApplicationDefinition Include="App.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </ApplicationDefinition>
+    <Compile Include="About.xaml.cs">
+      <DependentUpon>About.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="NewProjectDialog.xaml.cs">
+      <DependentUpon>NewProjectDialog.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Panels\CodePanel.xaml.cs">
+      <DependentUpon>CodePanel.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Panels\StartPage.xaml.cs">
+      <DependentUpon>StartPage.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Support\CodeInsight\CodeInsightManager.cs" />
+    <Compile Include="Support\CodeInsight\ICodeInsightProvider.cs" />
+    <Compile Include="Support\CodeInsight\z80CodeInsight.cs" />
+    <Compile Include="Support\HTMLStripper.cs" />
+    <Compile Include="Support\SettingsProvider.cs" />
+    <Page Include="About.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="MainWindow.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Compile Include="App.xaml.cs">
+      <DependentUpon>App.xaml</DependentUpon>
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="MainWindow.xaml.cs">
+      <DependentUpon>MainWindow.xaml</DependentUpon>
+      <SubType>Code</SubType>
+    </Compile>
+    <Page Include="NewProjectDialog.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="Panels\CodePanel.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="Panels\StartPage.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="Model\Projects\Project.cs" />
+    <Compile Include="Model\Projects\Solution.cs" />
+    <Compile Include="Properties\AssemblyInfo.cs">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="Properties\Resources.Designer.cs">
+      <AutoGen>True</AutoGen>
+      <DesignTime>True</DesignTime>
+      <DependentUpon>Resources.resx</DependentUpon>
+    </Compile>
+    <Compile Include="Properties\Settings.Designer.cs">
+      <AutoGen>True</AutoGen>
+      <DependentUpon>Settings.settings</DependentUpon>
+      <DesignTimeSharedInput>True</DesignTimeSharedInput>
+    </Compile>
+    <EmbeddedResource Include="Properties\Resources.resx">
+      <Generator>ResXFileCodeGenerator</Generator>
+      <LastGenOutput>Resources.Designer.cs</LastGenOutput>
+    </EmbeddedResource>
+    <None Include="Highlighting\AxeHighlighting.xshd">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Include="Highlighting\CHighlighting.xshd">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Include="Highlighting\TIBasicHighlighting.xshd">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Include="Highlighting\z80Highlighting.xshd">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Include="Properties\Settings.settings">
+      <Generator>SettingsSingleFileGenerator</Generator>
+      <LastGenOutput>Settings.Designer.cs</LastGenOutput>
+    </None>
+    <AppDesigner Include="Properties\" />
+    <None Include="Templates\Application.tidet">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Include="Templates\axe.tidet">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Include="Templates\c.tidet">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Include="Templates\dcs7.tidet">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Include="Templates\dcs7ap.tidet">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Include="Templates\dcs7basic.tidet">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Include="Templates\dcs7se.tidet">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Include="Templates\ion.tidet">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Include="Templates\mirageos.tidet">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Include="Templates\nostub.tidet">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Include="Templates\OS.tidet">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Include="Templates\tibasic.tidet">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+  </ItemGroup>
+  <ItemGroup>
+    <Folder Include="Extensions\" />
+  </ItemGroup>
+  <ItemGroup>
+    <Resource Include="Images\tidesmall.ico" />
+  </ItemGroup>
+  <ItemGroup>
+    <Resource Include="Images\start-background.jpg" />
+  </ItemGroup>
+  <ItemGroup>
+    <Resource Include="Images\Icons\Breakpoint.png" />
+    <Resource Include="Images\Icons\Callstack.png" />
+    <Resource Include="Images\Icons\ClearOutputWindow.png" />
+    <Resource Include="Images\Icons\DisabledBreakpoint.png" />
+    <Resource Include="Images\Icons\ErrorList.png" />
+    <Resource Include="Images\Icons\FileBrowser.png" />
+    <Resource Include="Images\Icons\Folder.Closed.png" />
+    <Resource Include="Images\Icons\Folder.Missing.png" />
+    <Resource Include="Images\Icons\Folder.Open.png" />
+    <Resource Include="Images\Icons\GhostFile.png" />
+    <Resource Include="Images\Icons\GhostFolder.Closed.png" />
+    <Resource Include="Images\Icons\GhostFolder.Open.png" />
+    <Resource Include="Images\Icons\HtmlHelp2.16x16.Search.png" />
+    <Resource Include="Images\Icons\Icons.16x16.BuildCombine.png" />
+    <Resource Include="Images\Icons\Icons.16x16.BuildCurrentSelectedProject.png" />
+    <Resource Include="Images\Icons\Icons.16x16.CloseAllDocuments.png" />
+    <Resource Include="Images\Icons\Icons.16x16.CloseFileIcon.png" />
+    <Resource Include="Images\Icons\Icons.16x16.CopyIcon.png" />
+    <Resource Include="Images\Icons\Icons.16x16.CutIcon.png" />
+    <Resource Include="Images\Icons\Icons.16x16.Debug.Break.png" />
+    <Resource Include="Images\Icons\Icons.16x16.Debug.Continue.png" />
+    <Resource Include="Images\Icons\Icons.16x16.Debug.Start.png" />
+    <Resource Include="Images\Icons\Icons.16x16.Debug.StepInto.png" />
+    <Resource Include="Images\Icons\Icons.16x16.Debug.StepOut.png" />
+    <Resource Include="Images\Icons\Icons.16x16.Debug.StepOver.png" />
+    <Resource Include="Images\Icons\Icons.16x16.Debug.StopProcess.png" />
+    <Resource Include="Images\Icons\Icons.16x16.DeleteIcon.png" />
+    <Resource Include="Images\Icons\Icons.16x16.Error.png" />
+    <Resource Include="Images\Icons\Icons.16x16.FindIcon.png" />
+    <Resource Include="Images\Icons\Icons.16x16.Local.png" />
+    <Resource Include="Images\Icons\Icons.16x16.Method.png" />
+    <Resource Include="Images\Icons\Icons.16x16.NewDocumentIcon.png" />
+    <Resource Include="Images\Icons\Icons.16x16.NewFolderIcon.png" />
+    <Resource Include="Images\Icons\Icons.16x16.NewProjectIcon.png" />
+    <Resource Include="Images\Icons\Icons.16x16.Parameter.png" />
+    <Resource Include="Images\Icons\Icons.16x16.PasteIcon.png" />
+    <Resource Include="Images\Icons\Icons.16x16.Print.png" />
+    <Resource Include="Images\Icons\Icons.16x16.PropertiesIcon.png" />
+    <Resource Include="Images\Icons\Icons.16x16.Property.png" />
+    <Resource Include="Images\Icons\Icons.16x16.RedoIcon.png" />
+    <Resource Include="Images\Icons\Icons.16x16.RunAllIcon.png" />
+    <Resource Include="Images\Icons\Icons.16x16.RunProgramIcon.png" />
+    <Resource Include="Images\Icons\Icons.16x16.SaveAllIcon.png" />
+    <Resource Include="Images\Icons\Icons.16x16.SaveIcon.png" />
+    <Resource Include="Images\Icons\Icons.16x16.StopProcess.png" />
+    <Resource Include="Images\Icons\Icons.16x16.UndoIcon.png" />
+    <Resource Include="Images\Icons\Icons.16x16.Warning.png" />
+    <Resource Include="Images\Icons\MissingFile.png" />
+    <Resource Include="Images\Icons\MissingProject.png" />
+    <Resource Include="Images\Icons\MissingSolution.png" />
+    <Resource Include="Images\Icons\Output.png" />
+    <Resource Include="Images\Icons\ProjectBrowser.png" />
+    <Resource Include="Images\Icons\ProjectWarning.png" />
+    <Resource Include="Images\Icons\ReferenceFolder.Open.png" />
+    <Resource Include="Images\Icons\Solution.png" />
+    <Resource Include="Images\Icons\SolutionFolder.Closed.png" />
+    <Resource Include="Images\Icons\SolutionFolder.Open.png" />
+    <Resource Include="Images\Icons\TaskList.png" />
+    <Resource Include="Images\Icons\ToggleWordWrap.png" />
+    <Resource Include="Images\Icons\Toolbar.png" />
+    <Resource Include="Images\Icons\Toolbar.Refresh.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <Resource Include="Images\Icons\Icons.16x16.CommentRegion.png" />
+    <Resource Include="Images\Icons\Icons.16x16.Indent.png" />
+    <Resource Include="Images\Icons\Icons.16x16.OpenFileIcon.png" />
+    <Resource Include="Images\Icons\Icons.16x16.OpenProjectIcon.png" />
+    <Resource Include="Images\Icons\Icons.16x16.Options.png" />
+    <Resource Include="Images\Icons\Icons.16x16.OutDent.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <Resource Include="Images\Icons\Icons.16x16.AboutIcon.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <Resource Include="Images\startPageLogo.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <Resource Include="Images\Icons\Icons.48x48.NewProject.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <Resource Include="Images\Icons\Icons.48x48.OpenProject.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <Resource Include="Images\Icons\Icons.24x24.Error.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <Resource Include="tidesmall.ico" />
+  </ItemGroup>
+  <ItemGroup>
+    <Resource Include="Templates\application.png">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Resource>
+    <Resource Include="Templates\axe.png">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Resource>
+    <Resource Include="Templates\c.png">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Resource>
+    <Resource Include="Templates\dcs7.ico">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Resource>
+    <Content Include="Templates\dcs7.inc">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Resource Include="Templates\default.ico">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Resource>
+    <Resource Include="Templates\nostub.png">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Resource>
+    <Content Include="Templates\ti83plus.inc">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Resource Include="Templates\ti83plus.inc.xml">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Resource>
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Assembly\Assembly.csproj">
+      <Project>{00E8FEC2-B0C6-46B3-9B7B-E14ACF622EE9}</Project>
+      <Name>Assembly</Name>
+    </ProjectReference>
+  </ItemGroup>
+  <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
+  <!-- To modify your build process, add your task inside one of the targets below and uncomment it. 
+       Other similar extension points exist, see Microsoft.Common.targets.
+  <Target Name="BeforeBuild">
+  </Target>
+  <Target Name="AfterBuild">
+  </Target>
+  -->
+</Project>

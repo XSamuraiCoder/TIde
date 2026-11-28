@@ -1,0 +1,106 @@
+[
+  {
+    "Id": "543345",
+    "ThreadId": "240312",
+    "Html": "\r\n<p>where and how should I implement my tokenizer? you can download it <a title=\"download CediT\" href=\"http://www.omnimaga.org/index.php?topic=6008.msg106116;topicseen#new\" target=\"_blank\">\r\nhere</a>.</p>\r\n<p>&nbsp;</p>\r\n<p>why can't I change this topic to private?</p>\r\n",
+    "PostedDate": "2011-01-03T12:32:55.153-08:00",
+    "UserRole": null,
+    "MarkedAsAnswerDate": null
+  },
+  {
+    "Id": "545917",
+    "ThreadId": "240312",
+    "Html": "\r\n<p>Hey Lord, I need to be honest right? Yeah, I'm pretty sure so. Your detokenizer is very confusing, I downloaded it and tried it, installed it but couldn't use it very well, since I didn't understand how to.</p>\r\n<p>&nbsp;</p>\r\n<p>I don't think we need a de-tokenizer in tiDE, I mean, not one like yours. We need to directly implement one in the &quot;Open&quot; file. This way the user can open .8xp files and these will be immediately de-tokenized, wether they're Basic, Axe or Assembly. Assemblex\r\n does this, but only for Assembly programs. Also, Assemblex is Python.</p>\r\n<p>&nbsp;</p>\r\n<p>I'll convert to C# as soon as I can and then give the code to Sir, so he can tell me if he likes the code, since it is quite big.<span style=\"white-space:pre\">\r\n</span></p>\r\n",
+    "PostedDate": "2011-01-08T05:16:44.393-08:00",
+    "UserRole": null,
+    "MarkedAsAnswerDate": null
+  },
+  {
+    "Id": "545965",
+    "ThreadId": "240312",
+    "Html": "\r\n<p>The disassembler should be pretty simple.&nbsp; We need a method, Disassemble(byte[] Code) that returns a string.&nbsp; We need to keep an xml file that has all of the opcodes and their hex equivalents, then the disassembler should use Linq to search for\r\n the proper hex code and disassemble it.&nbsp; Here's some sample XML:</p>\r\n<p>&lt;opcode identifier=&quot;C9&quot; value=&quot;ret&quot; ixiyprefix=&quot;false&quot; length=&quot;1&quot; signed=&quot;false&quot; /&gt;</p>\r\n<p>The identifier is the first byte of the opcode, except in cases of IX/IY opcodes.&nbsp; The disassembler should recognize the IX/IY prefix, and look for opcodes that have ixiyprefix set to true.&nbsp; If it is multiple bytes, then it should grab the next\r\n couple bytes and parse them as well.&nbsp; Certain instructions, such as jr, accept signed inputs, and the signed attribute should mark them as so.</p>\r\n<p>&nbsp;</p>\r\n<p>As for the (de)tokenizer, I have gotten Merth's permission to use Tokens2.xml, which I have added to the project in TFS.&nbsp; Here's some example XML:</p>\r\n<p>&lt;Token byte=&quot;$01&quot; string=&quot;&gt;DMS&quot;&gt;<br>\r\n&nbsp;&nbsp;&nbsp; &nbsp;&nbsp;&nbsp; &lt;Alt string=&quot;►DMS&quot; /&gt;<br>\r\n&lt;/Token&gt;</p>\r\n<p>When tokenizing (ASCII &rarr; TI-Basic), we should use both the string and the alt string.&nbsp; When detokenizing, we should use the alt string (if available, some don't have it).&nbsp; Some two byte tokens look like this:</p>\r\n<p>&nbsp;&nbsp;&nbsp; &lt;Token byte=&quot;$5C&quot;&gt;<br>\r\n&nbsp;&nbsp;&nbsp; &nbsp;&nbsp;&nbsp; &lt;Token byte=&quot;$00&quot; string=&quot;[A]&quot; /&gt;<br>\r\n&nbsp;&nbsp;&nbsp; &nbsp;&nbsp;&nbsp; &lt;Token byte=&quot;$01&quot; string=&quot;[B]&quot; /&gt;<br>\r\n&nbsp;&nbsp;&nbsp; &lt;/Token&gt;</p>\r\n<p>We should just combine values and parse them into the dictionary (so we'd have two entries for $5C00/[A] and $5C01/[B]).</p>\r\n",
+    "PostedDate": "2011-01-08T08:12:38.11-08:00",
+    "UserRole": null,
+    "MarkedAsAnswerDate": null
+  },
+  {
+    "Id": "546251",
+    "ThreadId": "240312",
+    "Html": "\r\n<blockquote style=\"border:solid .1em #ccc; font-style:italic; margin:.25em 1em 0 1em; padding:0 .25em 0 .25em\">\r\n<strong>SirCmpwn wrote:</strong><br>\r\n<p>The disassembler should be pretty simple.&nbsp; We need a method, Disassemble(byte[] Code) that returns a string.&nbsp; We need to keep an xml file that has all of the opcodes and their hex equivalents, then the disassembler should use Linq to search for\r\n the proper hex code and disassemble it.&nbsp; Here's some sample XML:</p>\r\n<p>&lt;opcode identifier=&quot;C9&quot; value=&quot;ret&quot; ixiyprefix=&quot;false&quot; length=&quot;1&quot; signed=&quot;false&quot; /&gt;</p>\r\n<p>The identifier is the first byte of the opcode, except in cases of IX/IY opcodes.&nbsp; The disassembler should recognize the IX/IY prefix, and look for opcodes that have ixiyprefix set to true.&nbsp; If it is multiple bytes, then it should grab the next\r\n couple bytes and parse them as well.&nbsp; Certain instructions, such as jr, accept signed inputs, and the signed attribute should mark them as so.</p>\r\n<p>&nbsp;</p>\r\n<p>As for the (de)tokenizer, I have gotten Merth's permission to use Tokens2.xml, which I have added to the project in TFS.&nbsp; Here's some example XML:</p>\r\n<p>&lt;Token byte=&quot;$01&quot; string=&quot;&gt;DMS&quot;&gt;<br>\r\n&nbsp;&nbsp;&nbsp; &nbsp;&nbsp;&nbsp; &lt;Alt string=&quot;►DMS&quot; /&gt;<br>\r\n&lt;/Token&gt;</p>\r\n<p>When tokenizing (ASCII &rarr; TI-Basic), we should use both the string and the alt string.&nbsp; When detokenizing, we should use the alt string (if available, some don't have it).&nbsp; Some two byte tokens look like this:</p>\r\n<p>&nbsp;&nbsp;&nbsp; &lt;Token byte=&quot;$5C&quot;&gt;<br>\r\n&nbsp;&nbsp;&nbsp; &nbsp;&nbsp;&nbsp; &lt;Token byte=&quot;$00&quot; string=&quot;[A]&quot; /&gt;<br>\r\n&nbsp;&nbsp;&nbsp; &nbsp;&nbsp;&nbsp; &lt;Token byte=&quot;$01&quot; string=&quot;[B]&quot; /&gt;<br>\r\n&nbsp;&nbsp;&nbsp; &lt;/Token&gt;</p>\r\n<p>We should just combine values and parse them into the dictionary (so we'd have two entries for $5C00/[A] and $5C01/[B]).</p>\r\n</blockquote>\r\n<p>Oh, we're sing Merth's XML files? They are very organized :)<span style=\"white-space:pre\">\r\n</span></p>\r\n<h1><span style=\"white-space:pre\"><br>\r\n</span></h1>\r\n",
+    "PostedDate": "2011-01-09T09:15:08.803-08:00",
+    "UserRole": null,
+    "MarkedAsAnswerDate": null
+  },
+  {
+    "Id": "546499",
+    "ThreadId": "240312",
+    "Html": "\r\n<p>I saw that, and also used that data. I converted it to SQL Queries, and updated it to the database. I converted that data to XML, which is included in the download. it's called tokens02.xml. please take a look at it... For tokens which can't be typed in,\r\n I created the file alts01.xml, in which some alternative ways of typing in some tokens are defined. those tokens are replaced when you press Shift-Space, when the cursor is standing right after the token to be replaced, for example &gt; will become&nbsp;►.\r\n currently there are just only 4 or 5 alts defined.</p>\r\n<p>Please take a look at it, and I'll make a new version. please don't jsut trow away this couple of hours if work :O</p>\r\n",
+    "PostedDate": "2011-01-10T00:23:57.75-08:00",
+    "UserRole": null,
+    "MarkedAsAnswerDate": null
+  },
+  {
+    "Id": "546865",
+    "ThreadId": "240312",
+    "Html": "\r\n<p>If you post where it is, or part of the file, we can look at it, but I don't know where to find it.</p>\r\n",
+    "PostedDate": "2011-01-10T10:50:28.193-08:00",
+    "UserRole": null,
+    "MarkedAsAnswerDate": null
+  },
+  {
+    "Id": "546918",
+    "ThreadId": "240312",
+    "Html": "\r\n<p>the link is in my first post in this topic : <a title=\"link\" href=\"http://www.omnimaga.org/index.php?topic=6008.msg106116;topicseen#new\" target=\"_blank\">\r\nhere</a>&nbsp;you can find (de-)tokenizer</p>\r\n",
+    "PostedDate": "2011-01-10T12:39:49.087-08:00",
+    "UserRole": null,
+    "MarkedAsAnswerDate": null
+  },
+  {
+    "Id": "547586",
+    "ThreadId": "240312",
+    "Html": "\r\n<p>how should I now implement it? Just the way I have it now? or the way you suggested it with the setup of the Basic project?</p>\r\n",
+    "PostedDate": "2011-01-11T13:43:37.4-08:00",
+    "UserRole": null,
+    "MarkedAsAnswerDate": null
+  },
+  {
+    "Id": "547591",
+    "ThreadId": "240312",
+    "Html": "\r\n<p>Let me get the basic framework fleshed out and you can add the details.</p>\r\n",
+    "PostedDate": "2011-01-11T13:49:58.263-08:00",
+    "UserRole": null,
+    "MarkedAsAnswerDate": null
+  },
+  {
+    "Id": "547595",
+    "ThreadId": "240312",
+    "Html": "\r\n<p>ok, so when can I start coding?</p>\r\n",
+    "PostedDate": "2011-01-11T13:51:36.8-08:00",
+    "UserRole": null,
+    "MarkedAsAnswerDate": null
+  },
+  {
+    "Id": "547597",
+    "ThreadId": "240312",
+    "Html": "\r\n<p>Can you work on some of the other tasks for a bit, until I have a chance to get that taken care of?&nbsp; The assembler needs some love, and the emulator could always use working on.&nbsp; None of the emulator instructions properly emulate flags, which needs\r\n to be done.</p>\r\n",
+    "PostedDate": "2011-01-11T13:53:16.307-08:00",
+    "UserRole": null,
+    "MarkedAsAnswerDate": null
+  },
+  {
+    "Id": "547599",
+    "ThreadId": "240312",
+    "Html": "\r\n<p>I'll try something, but I've never worked before on emulators or something like that. I'll give the assembler some love ;)</p>\r\n",
+    "PostedDate": "2011-01-11T13:58:35.717-08:00",
+    "UserRole": null,
+    "MarkedAsAnswerDate": null
+  },
+  {
+    "Id": "547601",
+    "ThreadId": "240312",
+    "Html": "\r\n<p>Make sure you read AssemblyProcess.txt, or something like that.</p>\r\n",
+    "PostedDate": "2011-01-11T13:59:55.667-08:00",
+    "UserRole": null,
+    "MarkedAsAnswerDate": null
+  }
+]

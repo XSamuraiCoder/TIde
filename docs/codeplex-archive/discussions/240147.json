@@ -1,0 +1,18 @@
+[
+  {
+    "Id": "542670",
+    "ThreadId": "240147",
+    "Html": "\r\n<p>I got an error when compiling the last build of the source code...</p>\r\n<p></p>\r\n<div style=\"color:black; background-color:white\">\r\n<pre>Error\t2\tProgram <span style=\"color:#a31515\">'C:\\Users\\Cliente\\Documents\\Scout David\\C#\\tiDE\\Basic\\obj\\x86\\Debug\\Basic.exe'</span> does not contain a <span style=\"color:blue\">static</span> <span style=\"color:#a31515\">'Main'</span> method suitable <span style=\"color:blue\">for</span> an entry point\tBasic\r\n\r\n</pre>\r\n</div>\r\n<p></p>\r\n<p>Well, I can run the program, it's fine, but any idea of what this is?</p>\r\n<p>&nbsp;</p>\r\n<p>Also, I am working on the EDIT menu and would like to know what is the name of the text area where you type the code. I'm not sure if it's a rich text box, a text box or whatever, but what is it and what is its name?<span style=\"white-space:pre\">\r\n</span></p>\r\n",
+    "PostedDate": "2011-01-01T06:41:58.597-08:00",
+    "UserRole": null,
+    "MarkedAsAnswerDate": null
+  },
+  {
+    "Id": "542745",
+    "ThreadId": "240147",
+    "Html": "\r\n<p>I think it was graphmastur, but someone at Omnimaga already explained this to me. I am trying to fix it for the next build, but with no luck.<span style=\"white-space:pre\">\r\n</span></p>\r\n",
+    "PostedDate": "2011-01-01T14:33:52.963-08:00",
+    "UserRole": null,
+    "MarkedAsAnswerDate": null
+  }
+]

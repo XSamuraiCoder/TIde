@@ -1,0 +1,62 @@
+﻿==========
+The process source code goes through to become hex
+==========
+
+(1) Source is sent to the Assembler (repeat for all files)
+	(a)	The assembler assembles the file, keeping track of labels
+			Trims each line and removes comments and excess whitespace
+			Checks if the line ends in :
+			Yes?
+				Add label name and offset to Labels (confirm valid label name, no internal whitespace (see example 1 below))
+			No?
+				Check opcode
+					Use CompareWildcard to see if it matches
+					No Match?
+						Check for macro
+						Match?
+							Parse macro, substitute for code.  Go to (a)
+						No Match?
+							Add an error, move on
+					Match?
+						Create temporary variable to store the value of the line (tempValue)
+						Copy the value of the opcode to tempValue
+						Check for % or ^ (immediate values)
+						Found?
+							Parse the value in the code
+							Within bounds (8-bit vs 16-bit)?
+								Replace the % or ^ in tempValue with the parsed value
+							No?
+								Add error, move on
+						Check for $ (hardware operand)
+							Isolate letter after $ in tempValue
+							Look up letter in opcode table and isolate the value in code
+							Loop through the operand table, get the binary value of the operand
+							Not found?
+								Add error, move on
+							Found?
+								Replace the $ in tempValue with the specified operand
+	(a-done) Assembler returns Output, Labels, and References
+(2) All output is collected and sent to linker, assuming no errors are found in step 1
+	(a) Merge all files:
+		Combine output1 and output2
+		Update all Labels originating in output2 (reference offset + offset2 size)
+	(b) Merge all Labels into one list
+	(c) Fix all references:
+		For each reference (ref)
+			ref is included in Labels?
+				Replace ref in output with Label value
+			No?
+				Add error, continue
+(3) Send final output back to application (as byte[])
+	(a) Turn output into appropriate file (8xp, 8xu, 8xk, etc)
+
+
+Example 1: Valid label names:
+	Whitespace before:
+	   Example:
+	Whitespace after (whitespace between name and ":" is removed):
+	Example   :
+	Before and after:
+		Example   :
+	Invalid (whitespace within):
+	Hello World:

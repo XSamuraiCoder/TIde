@@ -1,0 +1,60 @@
+{
+  "WorkItem": {
+    "AffectedComponent": {
+      "Name": "",
+      "DisplayName": ""
+    },
+    "ClosedComment": "",
+    "ClosedDate": null,
+    "CommentCount": 0,
+    "Custom": null,
+    "Description": "Right now, we maximize the window on startup.  Instead, we should save the location, size, and maximized state of tiDE on exit and restore it on startup.  This data should be kept in (documents)/tiDE/Settings.  Someone should write up a serializable class to hold this information and use a BinaryFormatter to save it.",
+    "LastUpdatedDate": "2013-02-13T09:58:48.663-08:00",
+    "PlannedForRelease": "",
+    "ReleaseVisibleToPublic": false,
+    "Priority": {
+      "Name": "Low",
+      "Severity": 50,
+      "Id": 1
+    },
+    "ProjectName": "tidenv",
+    "ReportedDate": "2011-01-02T09:00:31.763-08:00",
+    "Status": {
+      "Name": "Proposed",
+      "Id": 1
+    },
+    "ReasonClosed": {
+      "Name": "Unassigned"
+    },
+    "Summary": "Preserve Window State On Exit",
+    "Type": {
+      "Name": "Issue",
+      "Id": 3
+    },
+    "VoteCount": 1,
+    "Id": 602
+  },
+  "FileAttachments": [],
+  "Comments": [
+    {
+      "Message": "I'll do that. I like doing such things!",
+      "PostedDate": "2011-01-14T21:30:04.687-08:00",
+      "Id": -2147483648
+    },
+    {
+      "Message": "This should instead be stored in the new GlobalSettings.cs file.  Make sure to mark the settings as not visible to the settings editor.",
+      "PostedDate": "2011-06-12T09:53:29.27-07:00",
+      "Id": -2147483648
+    },
+    {
+      "Message": "",
+      "PostedDate": "2011-06-16T14:48:49.873-07:00",
+      "Id": -2147483648
+    },
+    {
+      "Message": "",
+      "PostedDate": "2013-02-13T09:58:48.663-08:00",
+      "Id": -2147483648
+    }
+  ]
+}

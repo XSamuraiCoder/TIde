@@ -1,0 +1,70 @@
+{
+  "WorkItem": {
+    "AffectedComponent": {
+      "Name": "",
+      "DisplayName": ""
+    },
+    "ClosedComment": "Resolved in changeset 9947",
+    "ClosedDate": "2011-06-15T13:44:00.857-07:00",
+    "CommentCount": 0,
+    "Custom": null,
+    "Description": "The referance is pointed to your folders again by default...just pointing that out not sure if its a fixable/proper issue\n \n(can be changed locally just not sure if its *proper* or not :P)",
+    "LastUpdatedDate": "2013-05-14T14:28:57.983-07:00",
+    "PlannedForRelease": "",
+    "ReleaseVisibleToPublic": false,
+    "Priority": {
+      "Name": "Low",
+      "Severity": 50,
+      "Id": 1
+    },
+    "ProjectName": "tidenv",
+    "ReportedDate": "2011-06-15T13:19:42.64-07:00",
+    "Status": {
+      "Name": "Closed",
+      "Id": 4
+    },
+    "ReasonClosed": {
+      "Name": "Unassigned"
+    },
+    "Summary": "Referance Winformsui under stetson",
+    "Type": {
+      "Name": "Issue",
+      "Id": 3
+    },
+    "VoteCount": 1,
+    "Id": 1038
+  },
+  "FileAttachments": [],
+  "Comments": [
+    {
+      "Message": "What?  I don't understand what this means.",
+      "PostedDate": "2011-06-15T13:28:22.817-07:00",
+      "Id": -2147483648
+    },
+    {
+      "Message": "",
+      "PostedDate": "2011-06-15T13:30:18.577-07:00",
+      "Id": -2147483648
+    },
+    {
+      "Message": "when downloading the source adn loading it in #dev the reference to winformsui is invalid. it points to c:\\tidenv\\ect\r\n\r\nwas just wondering if thats supposed to be like that or not as every thing else is referenced right",
+      "PostedDate": "2011-06-15T13:38:24.883-07:00",
+      "Id": -2147483648
+    },
+    {
+      "Message": "",
+      "PostedDate": "2011-06-15T13:44:00.857-07:00",
+      "Id": -2147483648
+    },
+    {
+      "Message": "",
+      "PostedDate": "2013-02-13T09:58:44.97-08:00",
+      "Id": -2147483648
+    },
+    {
+      "Message": "",
+      "PostedDate": "2013-05-14T14:28:57.983-07:00",
+      "Id": -2147483648
+    }
+  ]
+}

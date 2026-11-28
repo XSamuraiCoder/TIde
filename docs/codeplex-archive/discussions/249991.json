@@ -1,0 +1,18 @@
+[
+  {
+    "Id": "581601",
+    "ThreadId": "249991",
+    "Html": "\r\n<p>I created recently a filesystem to save options with. I named it TOP, which stands for Tiny Options Package. I described how it works here:&nbsp;https://docs.google.com/document/pub?id=1zDwXQWGxaAIQS3kN01JqY9amooQz3ie6ddQH0JSEam8</p>\r\n<p>I think it is a nice way of saving options, as I described in the documentation. I haven't finished the system entirely jet, but it won't take too long anymore ;)</p>\r\n",
+    "PostedDate": "2011-03-16T11:22:41.06-07:00",
+    "UserRole": null,
+    "MarkedAsAnswerDate": null
+  },
+  {
+    "Id": "626606",
+    "ThreadId": "249991",
+    "Html": "<p>I recently added GlobalOptions.cs, which I'd like us to use instead because it uses dynamically generated options in the options dialog, and uses attributes to describe each setting.</p>",
+    "PostedDate": "2011-06-12T10:02:30.01-07:00",
+    "UserRole": null,
+    "MarkedAsAnswerDate": null
+  }
+]

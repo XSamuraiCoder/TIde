@@ -1,0 +1,4 @@
+﻿<?xml version="1.0" encoding="utf-8" ?>
+<FileTemplate Name="Code File" Category="C Files" Language="C" Extension=".c" Description="A blank code file">
+  <Content><![CDATA[]]></Content>
+</FileTemplate>

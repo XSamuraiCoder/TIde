@@ -1,0 +1,111 @@
+{
+  "WorkItem": {
+    "AffectedComponent": {
+      "Name": "",
+      "DisplayName": ""
+    },
+    "ClosedComment": "Resolved in changeset 9990",
+    "ClosedDate": "2011-06-16T14:42:37.873-07:00",
+    "CommentCount": 0,
+    "Custom": null,
+    "Description": "Refuses to compile \nSpews errors about not knowing what set 7,(IY+50)  is \nand crashes when trying to compile a definitions file",
+    "LastUpdatedDate": "2013-05-14T14:28:57.67-07:00",
+    "PlannedForRelease": "",
+    "ReleaseVisibleToPublic": false,
+    "Priority": {
+      "Name": "Low",
+      "Severity": 50,
+      "Id": 1
+    },
+    "ProjectName": "tidenv",
+    "ReportedDate": "2011-06-15T15:46:18.373-07:00",
+    "Status": {
+      "Name": "Closed",
+      "Id": 4
+    },
+    "ReasonClosed": {
+      "Name": "Unassigned"
+    },
+    "Summary": "Unable to Compile Code",
+    "Type": {
+      "Name": "Issue",
+      "Id": 3
+    },
+    "VoteCount": 1,
+    "Id": 1040
+  },
+  "FileAttachments": [
+    {
+      "FileId": 721,
+      "FileName": "TwitchV2.zip",
+      "DownloadUrl": ".\\721"
+    }
+  ],
+  "Comments": [
+    {
+      "Message": "Oh, the IY res/set instructions.  I thought I fixed these, but apparently not.",
+      "PostedDate": "2011-06-15T15:49:29.497-07:00",
+      "Id": -2147483648
+    },
+    {
+      "Message": "yes those are crasing on twitch.z80\r\n\r\nit just plain out crashes on defz.z80 which should have been brought in as a dependency not as a file to be compiled....but you dont have those yet,,,granted the compiler i dont think should spaz on that any way :/\r\n",
+      "PostedDate": "2011-06-15T15:51:22.49-07:00",
+      "Id": -2147483648
+    },
+    {
+      "Message": "Another problematic line is this: \"ld de,(19*256)+3\"  it's supposed to be \"ld de, imm16\", but the assembler thinks it is \"ld de, (imm16)\"",
+      "PostedDate": "2011-06-16T09:06:45.57-07:00",
+      "Id": -2147483648
+    },
+    {
+      "Message": "",
+      "PostedDate": "2011-06-16T12:03:54.633-07:00",
+      "Id": -2147483648
+    },
+    {
+      "Message": "now it compiles but anything with parenthesis are still off and not pointing to the right places",
+      "PostedDate": "2011-06-16T12:32:44.073-07:00",
+      "Id": -2147483648
+    },
+    {
+      "Message": "Resolved in changeset 9985\r\n\r\n\n\n** Closed by sircmpwn 6/16/2011 12:03 PM",
+      "PostedDate": "2011-06-16T12:45:48.02-07:00",
+      "Id": -2147483648
+    },
+    {
+      "Message": "Code Compile but all lable are offset by +1 meaning it goes 1 label farther than it should in the code",
+      "PostedDate": "2011-06-16T12:45:48.42-07:00",
+      "Id": -2147483648
+    },
+    {
+      "Message": "One label further or one byte further?",
+      "PostedDate": "2011-06-16T13:05:16.2-07:00",
+      "Id": -2147483648
+    },
+    {
+      "Message": "one label further",
+      "PostedDate": "2011-06-16T13:06:11.867-07:00",
+      "Id": -2147483648
+    },
+    {
+      "Message": "Very strange.  It could be an issue with the linker, we'll see.",
+      "PostedDate": "2011-06-16T13:17:39.127-07:00",
+      "Id": -2147483648
+    },
+    {
+      "Message": "",
+      "PostedDate": "2011-06-16T14:42:37.873-07:00",
+      "Id": -2147483648
+    },
+    {
+      "Message": "",
+      "PostedDate": "2013-02-13T09:58:44.6-08:00",
+      "Id": -2147483648
+    },
+    {
+      "Message": "",
+      "PostedDate": "2013-05-14T14:28:57.67-07:00",
+      "Id": -2147483648
+    }
+  ]
+}

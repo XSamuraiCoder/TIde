@@ -1,0 +1,39 @@
+{
+  "WorkItem": {
+    "AffectedComponent": {
+      "Name": "",
+      "DisplayName": ""
+    },
+    "ClosedComment": "Resolved",
+    "ClosedDate": "2011-07-18T10:10:20.023-07:00",
+    "CommentCount": 0,
+    "Custom": null,
+    "Description": "The event handlers for the start page need to be hooked back up if it is closed and opened again.",
+    "LastUpdatedDate": "2013-05-14T14:28:57.193-07:00",
+    "PlannedForRelease": "",
+    "ReleaseVisibleToPublic": false,
+    "Priority": {
+      "Name": "Low",
+      "Severity": 50,
+      "Id": 1
+    },
+    "ProjectName": "tidenv",
+    "ReportedDate": "2011-06-16T08:50:05.637-07:00",
+    "Status": {
+      "Name": "Closed",
+      "Id": 4
+    },
+    "ReasonClosed": {
+      "Name": "Unassigned"
+    },
+    "Summary": "Start Page Event Handlers",
+    "Type": {
+      "Name": "Issue",
+      "Id": 3
+    },
+    "VoteCount": 1,
+    "Id": 1043
+  },
+  "FileAttachments": [],
+  "Comments": []
+}

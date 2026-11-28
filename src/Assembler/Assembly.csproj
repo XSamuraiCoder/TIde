@@ -1,0 +1,36 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <RootNamespace>tiDE</RootNamespace>
+    <AssemblyName>Assembly</AssemblyName>
+    <StartupObject>tiDE.Program</StartupObject>
+    <EnableDefaultItems>false</EnableDefaultItems>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Reference Include="System.Data.DataSetExtensions" />
+    <Reference Include="Microsoft.CSharp" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Include="AssemberError.cs" />
+    <Compile Include="Assembler.cs" />
+    <Compile Include="Assembler.Helpers.cs" />
+    <Compile Include="AssemblyOutput.cs" />
+    <Compile Include="DetailedOpcode.cs" />
+    <Compile Include="Disassembler.cs" />
+    <Compile Include="Linker.cs" />
+    <Compile Include="LinkError.cs" />
+    <Compile Include="Macro.cs" />
+    <Compile Include="OPCode.cs" />
+    <Compile Include="Program.cs" />
+    <Compile Include="Properties\AssemblyInfo.cs" />
+    <Compile Include="Reference.cs" />
+    <Compile Include="SavedInclude.cs" />
+    <Content Include="AssemblyProcess.txt" />
+    <None Include="Opcodes.txt" />
+    <EmbeddedResource Include="z80.tab" />
+  </ItemGroup>
+
+</Project>

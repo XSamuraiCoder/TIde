@@ -1,0 +1,65 @@
+{
+  "WorkItem": {
+    "AffectedComponent": {
+      "Name": "",
+      "DisplayName": ""
+    },
+    "ClosedComment": "Closing items that do not relate after the redesign of the interface",
+    "ClosedDate": "2011-12-20T16:01:45.047-08:00",
+    "CommentCount": 0,
+    "Custom": null,
+    "Description": "The automatically generated settings dialog needs to be finished.  See GlobalSettings.cs and and GlobalSettingsEditor.cs.",
+    "LastUpdatedDate": "2013-05-14T14:28:56.79-07:00",
+    "PlannedForRelease": "",
+    "ReleaseVisibleToPublic": false,
+    "Priority": {
+      "Name": "Low",
+      "Severity": 50,
+      "Id": 1
+    },
+    "ProjectName": "tidenv",
+    "ReportedDate": "2011-06-16T12:23:13.32-07:00",
+    "Status": {
+      "Name": "Closed",
+      "Id": 4
+    },
+    "ReasonClosed": {
+      "Name": "Unassigned"
+    },
+    "Summary": "Finish Settings Dialog",
+    "Type": {
+      "Name": "Issue",
+      "Id": 3
+    },
+    "VoteCount": 1,
+    "Id": 1047
+  },
+  "FileAttachments": [],
+  "Comments": [
+    {
+      "Message": "I've just been adding to it as I need to expose more settings to the user.  Right now, a few different kinds of settings are supported, but I'd like to get it redone in a flow layout panel.",
+      "PostedDate": "2011-07-14T09:44:46.74-07:00",
+      "Id": -2147483648
+    },
+    {
+      "Message": "",
+      "PostedDate": "2011-12-20T15:59:33.473-08:00",
+      "Id": -2147483648
+    },
+    {
+      "Message": "",
+      "PostedDate": "2011-12-20T16:01:45.047-08:00",
+      "Id": -2147483648
+    },
+    {
+      "Message": "",
+      "PostedDate": "2013-02-13T09:58:43.65-08:00",
+      "Id": -2147483648
+    },
+    {
+      "Message": "",
+      "PostedDate": "2013-05-14T14:28:56.79-07:00",
+      "Id": -2147483648
+    }
+  ]
+}

@@ -1,0 +1,39 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Library</OutputType>
+    <RootNamespace>DCS7Design</RootNamespace>
+    <AssemblyName>DCS7Design</AssemblyName>
+    <UseWindowsForms>true</UseWindowsForms>
+    <EnableDefaultItems>false</EnableDefaultItems>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Reference Include="System.Windows.Forms" />
+    <Reference Include="System.Data.DataSetExtensions" />
+    <Reference Include="Microsoft.CSharp" />
+    <ProjectReference Include="..\WinFormsUI\WinFormsUI.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Include="DCSGUIDesigner.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="DCSGUIDesigner.designer.cs">
+      <DependentUpon>DCSGUIDesigner.cs</DependentUpon>
+    </Compile>
+    <Compile Include="GUIRLargeWin.cs" />
+    <Compile Include="GUIRnull.cs" />
+    <Compile Include="GUIRText.cs" />
+    <Compile Include="GUIRWinButtons.cs" />
+    <Compile Include="Helpers.cs" />
+    <Compile Include="HelpersText.cs" />
+    <Compile Include="IDCSGUI.cs" />
+    <Compile Include="IGUIContainer.cs" />
+    <Compile Include="Properties\AssemblyInfo.cs" />
+    <EmbeddedResource Include="DCSGUIDesigner.resx">
+      <DependentUpon>DCSGUIDesigner.cs</DependentUpon>
+    </EmbeddedResource>
+  </ItemGroup>
+
+</Project>

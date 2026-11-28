@@ -1,0 +1,500 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<Tokens>
+  <Group name="_default" comment="The standard TI-BASIC commands." site="http://tibasicdev.wikidot.com/home" />
+  <Group name="xLib" comment="Tr1p1ea's library, used for drawing tilemaps etc." site="http://dcs.cemetech.net/index.php?title=Third-Party_BASIC_Libraries" />
+  <Group name="DCS" comment="Christopher Mitchell's caculator shell, which adds functionality to BASIC programmers." site="http://dcs.cemetech.net/index.php?title=DCSB_Libs" />
+  <Group name="Celtic III" comment="Iambian's library, adds a lot of program/file manipulation." site="http://dcs.cemetech.net/index.php?title=Third-Party_BASIC_Libraries" />
+  <Group name="PicArc" comment="Iambian's library, some graphical/picture manipulation." site="http://dcs.cemetech.net/index.php?title=Third-Party_BASIC_Libraries" />
+
+  <Token byte="$00" string="" />
+  <Token byte="$01" string=">DMS">
+    <Alt string="►DMS" />
+  </Token>
+  <Token byte="$02" string=">Dec">
+    <Alt string="►Dec" />
+  </Token>
+  <Token byte="$03" string=">Frac">
+    <Alt string="►Frac" />
+  </Token>
+  <Token byte="$05" string="Boxplot" />
+  <Token byte="$12" string="round(" />
+  <Token byte="$13" string="pxl-Test(" />
+  <Token byte="$14" string="augment(" />
+  <Token byte="$15" string="rowSwap(" />
+  <Token byte="$16" string="row+(" />
+  <Token byte="$17" string="*row(" />
+  <Token byte="$18" string="*row+(" />
+  <Token byte="$19" string="max(" />
+  <Token byte="$1A" string="min(" />
+  <Token byte="$1B" string="R>Pr(">
+    <Alt string="R►Pr(" />
+  </Token>
+  <Token byte="$1C" string="R>Ptheta(">
+    <Alt string="R►Ptheta(" />
+    <Alt string="R>Pθ(" />
+    <Alt string="R►Pθ(" />
+  </Token>
+  <Token byte="$1D" string="P>Rx(">
+    <Alt string="P►Rx(" />
+  </Token>
+  <Token byte="$1E" string="P>Ry(">
+    <Alt string="P►Ry(" />
+  </Token>
+  <Token byte="$1F" string="median(" />
+  <Token byte="$20" string="randM(" />
+  <Token byte="$21" string="mean(" />
+  <Token byte="$22" string="solve(" />
+  <Token byte="$23" string="seq(" />
+  <Token byte="$24" string="fnInt(" />
+  <Token byte="$25" string="nDeriv(" />
+  <Token byte="$27" string="fMin(" />
+  <Token byte="$28" string="fMax(" />
+  <Token byte="$2E" string="CubicReg " />
+  <Token byte="$2F" string="QuartReg " />
+  <Token byte="$3C" string=" or " />
+  <Token byte="$3D" string=" xor " />
+  <Token byte="$40" string=" and " />
+  <Token byte="$5F" string="prgm" />
+  <Token byte="$60">
+    <Token byte="$00" string="Pic1" />
+    <Token byte="$01" string="Pic2" />
+    <Token byte="$02" string="Pic3" />
+    <Token byte="$03" string="Pic4" />
+    <Token byte="$04" string="Pic5" />
+    <Token byte="$05" string="Pic6" />
+    <Token byte="$06" string="Pic7" />
+    <Token byte="$07" string="Pic8" />
+    <Token byte="$08" string="Pic9" />
+    <Token byte="$09" string="Pic0" />
+  </Token>
+  <Token byte="$61">
+    <Token byte="$00" string="GDB1" />
+    <Token byte="$01" string="GDB2" />
+    <Token byte="$02" string="GDB3" />
+    <Token byte="$03" string="GDB4" />
+    <Token byte="$04" string="GDB5" />
+    <Token byte="$05" string="GDB6" />
+    <Token byte="$06" string="GDB7" />
+    <Token byte="$07" string="GDB8" />
+    <Token byte="$08" string="GDB9" />
+    <Token byte="$09" string="GDB0" />
+  </Token>
+  <Token byte="$63">
+    <Token byte="$00" string="ZXscl" />
+    <Token byte="$01" string="ZYscl" />
+    <Token byte="$02" string="Xscl" />
+    <Token byte="$03" string="Yscl" />
+    <Token byte="$04" string="u(nMin)" />
+    <Token byte="$05" string="v(nMin)" />
+    <Token byte="$08" string="Zu(nmin)" />
+    <Token byte="$09" string="Zv(nmin)" />
+    <Token byte="$0A" string="Xmin" />
+    <Token byte="$0B" string="Xmax" />
+    <Token byte="$0C" string="Ymin" />
+    <Token byte="$0D" string="Ymax" />
+    <Token byte="$0E" string="Tmin" />
+    <Token byte="$0F" string="Tmax" />
+    <Token byte="$10" string="thetaMin">
+      <Alt string="θMin" />
+    </Token>
+    <Token byte="$11" string="thetaMax">
+      <Alt string="θMax" />
+    </Token>
+    <Token byte="$12" string="ZXmin" />
+    <Token byte="$13" string="ZXmax" />
+    <Token byte="$14" string="ZYmin" />
+    <Token byte="$15" string="ZYmax" />
+    <Token byte="$16" string="Zthetamin">
+      <Alt string="Zθmin" />
+    </Token>
+    <Token byte="$17" string="Zthetamax">
+      <Alt string="Zθmax" />
+    </Token>
+    <Token byte="$18" string="ZTmin" />
+    <Token byte="$19" string="ZTmax" />
+    <Token byte="$1A" string="TblStart" />
+    <Token byte="$1B" string="PlotStart" />
+    <Token byte="$1C" string="ZPlotStart" />
+    <Token byte="$1D" string="nMax" />
+    <Token byte="$1E" string="ZnMax" />
+    <Token byte="$1F" string="nMin" />
+    <Token byte="$20" string="ZnMin" />
+    <Token byte="$21" string="DeltaTbl">
+      <Alt string="∆Tbl" />
+    </Token>
+    <Token byte="$22" string="Tstep" />
+    <Token byte="$23" string="thetastep">
+      <Alt string="θstep" />
+    </Token>
+    <Token byte="$24" string="ZTstep" />
+    <Token byte="$25" string="Zthetastep">
+      <Alt string="Zθstep" />
+    </Token>
+    <Token byte="$26" string="DeltaX">
+      <Alt string="∆X" />
+    </Token>
+    <Token byte="$27" string="DeltaY">
+      <Alt string="∆Y" />
+    </Token>
+    <Token byte="$28" string="XFact" />
+    <Token byte="$29" string="YFact" />
+    <Token byte="$2A" string="TblInput" />
+    <Token byte="$2D" string="PV" />
+    <Token byte="$2E" string="PMT" />
+    <Token byte="$2F" string="FV" />
+    <Token byte="$30" string="P/Y" />
+    <Token byte="$31" string="C/Y" />
+    <Token byte="$32" string="w(nMin)" />
+    <Token byte="$33" string="Zw(nMin)" />
+    <Token byte="$34" string="PlotStep" />
+    <Token byte="$35" string="ZPlotStep" />
+    <Token byte="$36" string="Xres" />
+    <Token byte="$37" string="ZXres" />
+  </Token>
+  <Token byte="$64" string="Radian" />
+  <Token byte="$65" string="Degree" />
+  <Token byte="$66" string="Normal" />
+  <Token byte="$67" string="Sci" />
+  <Token byte="$68" string="Eng" />
+  <Token byte="$69" string="Float" />
+  <Token byte="$72" string="Ans" />
+  <Token byte="$73" string="Fix " />
+  <Token byte="$74" string="Horiz" />
+  <Token byte="$75" string="Full" />
+  <Token byte="$76" string="Func" />
+  <Token byte="$77" string="Param" />
+  <Token byte="$78" string="Polar" />
+  <Token byte="$79" string="Seq" />
+  <Token byte="$7A" string="IndpntAuto" />
+  <Token byte="$7B" string="IndpntAsk" />
+  <Token byte="$7C" string="DependAuto" />
+  <Token byte="$7D" string="DependAsk" />
+  <Token byte="$7E">
+    <Token byte="$00" string="Sequential" />
+    <Token byte="$01" string="Simul" />
+    <Token byte="$02" string="PolarGC" />
+    <Token byte="$03" string="RectGC" />
+    <Token byte="$04" string="CoordOn" />
+    <Token byte="$05" string="CoordOff" />
+    <Token byte="$06" string="Connected" />
+    <Token byte="$07" string="Dot" />
+    <Token byte="$08" string="AxesOn" />
+    <Token byte="$09" string="AxesOff" />
+    <Token byte="$0A" string="GridOn" />
+    <Token byte="$0B" string="GridOff" />
+    <Token byte="$0C" string="LabelOn" />
+    <Token byte="$0D" string="LabelOff" />
+    <Token byte="$0E" string="Web" />
+    <Token byte="$0F" string="Time" />
+    <Token byte="$10" string="uvAxes" />
+    <Token byte="$11" string="vwAxes" />
+    <Token byte="$12" string="uwAxes" />
+  </Token>
+  <Token byte="$84" string="Trace" />
+  <Token byte="$85" string="ClrDraw" />
+  <Token byte="$86" string="ZStandard" />
+  <Token byte="$87" string="ZTrig" />
+  <Token byte="$88" string="ZBox" />
+  <Token byte="$89" string="Zoom In" />
+  <Token byte="$8A" string="Zoom Out" />
+  <Token byte="$8B" string="ZSquare" />
+  <Token byte="$8C" string="ZInteger" />
+  <Token byte="$8D" string="ZPrevious" />
+  <Token byte="$8E" string="ZDecimal" />
+  <Token byte="$8F" string="ZoomStat" />
+  <Token byte="$90" string="ZoomRcl" />
+  <Token byte="$91" string="PrintScreen" />
+  <Token byte="$92" string="ZoomSto" />
+  <Token byte="$93" string="Text(" />
+  <Token byte="$94" string=" nPr " />
+  <Token byte="$95" string=" nCr " />
+  <Token byte="$96" string="FnOn " />
+  <Token byte="$97" string="FnOff " />
+  <Token byte="$98" string="StorePic " />
+  <Token byte="$99" string="RecallPic " />
+  <Token byte="$9A" string="StoreGDB " />
+  <Token byte="$9B" string="RecallGDB " />
+  <Token byte="$9C" string="Line(" />
+  <Token byte="$9D" string="Vertical " />
+  <Token byte="$9E" string="Pt-On(" />
+  <Token byte="$9F" string="Pt-Off(" />
+  <Token byte="$A0" string="Pt-Change(" />
+  <Token byte="$A1" string="Pxl-On(" />
+  <Token byte="$A2" string="Pxl-Off(" />
+  <Token byte="$A3" string="Pxl-Change(" />
+  <Token byte="$A4" string="Shade(" />
+  <Token byte="$A5" string="Circle(" />
+  <Token byte="$A6" string="Horizontal " />
+  <Token byte="$A7" string="Tangent(" />
+  <Token byte="$A8" string="DrawInv " />
+  <Token byte="$A9" string="DrawF ">
+    <Alt string="Text " />
+  </Token>
+  <Token byte="$AA">
+    <Token byte="$00" string="Str1" />
+    <Token byte="$01" string="Str2" />
+    <Token byte="$02" string="Str3" />
+    <Token byte="$03" string="Str4" />
+    <Token byte="$04" string="Str5" />
+    <Token byte="$05" string="Str6" />
+    <Token byte="$06" string="Str7" />
+    <Token byte="$07" string="Str8" />
+    <Token byte="$08" string="Str9" />
+    <Token byte="$09" string="Str0" />
+  </Token>
+  <Token byte="$AB" string="rand" />
+  <Token byte="$AD" string="getKey" />
+  <Token byte="$B1" string="int(" />
+  <Token byte="$B2" string="abs(" />
+  <Token byte="$B3" string="det(">
+  </Token>
+  <Token byte="$B4" string="identity(" >
+  </Token>
+  <Token byte="$B5" string="dim(" />
+  <Token byte="$B6" string="sum(">
+  </Token>
+  <Token byte="$B7" string="prod(" />
+  <Token byte="$B8" string="not(" />
+  <Token byte="$B9" string="iPart(" />
+  <Token byte="$BA" string="fPart(" />
+  <Token byte="$BB">
+    <Token byte="$00" string="npv(" />
+    <Token byte="$01" string="irr(" />
+    <Token byte="$02" string="bal(" />
+    <Token byte="$03" string="SigmaPrn(">
+      <Alt string="ΣPrn(" />
+    </Token>
+    <Token byte="$04" string="SigmaInt(">
+      <Alt string="ΣInt(" />
+    </Token>
+    <Token byte="$05" string=">Nom(">
+      <Alt string="►Nom(" />
+    </Token>
+    <Token byte="$06" string=">Eff(">
+      <Alt string="►Eff(" />
+    </Token>
+    <Token byte="$07" string="dbd(" />
+    <Token byte="$08" string="lcm(" />
+    <Token byte="$09" string="gcd(" />
+    <Token byte="$0A" string="randInt(" />
+    <Token byte="$0B" string="randBin(" />
+    <Token byte="$0C" string="sub(" />
+    <Token byte="$0D" string="stdDev" />
+    <Token byte="$0E" string="variance(" />
+    <Token byte="$0F" string="inString(" />
+    <Token byte="$10" string="normalcdf(" />
+    <Token byte="$11" string="invNorm(" />
+    <Token byte="$12" string="tcdf(" />
+    <Token byte="$14" string="Fcdf(" />
+    <Token byte="$15" string="binompdf(" />
+    <Token byte="$16" string="binomcdf(" />
+    <Token byte="$17" string="poissonpdf(" />
+    <Token byte="$18" string="poissoncdf(" />
+    <Token byte="$19" string="geometpdf(" />
+    <Token byte="$1A" string="geometcdf(" />
+    <Token byte="$1B" string="normalpdf(" />
+    <Token byte="$1C" string="tpdf(" />
+    <Token byte="$1E" string="Fpdf(" />
+    <Token byte="$1F" string="randNorm(" />
+    <Token byte="$20" string="tvm_Pmt" />
+    <Token byte="$21" string="tvm_I%" />
+    <Token byte="$22" string="tvm_PV" />
+    <Token byte="$23" string="tvm_N" />
+    <Token byte="$24" string="tvm_FV" />
+    <Token byte="$25" string="conj(" />
+    <Token byte="$26" string="real(">
+    </Token>
+    <Token byte="$27" string="imag(" />
+    <Token byte="$28" string="angle(" />
+    <Token byte="$29" string="cumSum(" />
+    <Token byte="$2A" string="expr(" />
+    <Token byte="$2B" string="length(" />
+    <Token byte="$2C" string="DeltaList(" />
+    <Token byte="$2D" string="ref(" />
+    <Token byte="$2E" string="rref(" />
+    <Token byte="$2F" string=">Rect">
+      <Alt string="►Rect" />
+    </Token>
+    <Token byte="$30" string=">Polar">
+      <Alt string="►Polar" />
+    </Token>
+    <Token byte="$32" string="SinReg " />
+    <Token byte="$33" string="Logistic " />
+    <Token byte="$34" string="LinRegTTest " />
+    <Token byte="$35" string="ShadeNorm(" />
+    <Token byte="$36" string="Shade_t(" />
+    <Token byte="$38" string="ShadeF(" />
+    <Token byte="$39" string="Matr>list(">
+      <Alt string="Matr►list(" />
+    </Token>
+    <Token byte="$3A" string="List>matr(">
+      <Alt string="List►matr(" />
+    </Token>
+    <Token byte="$3B" string="Z-Test(" />
+    <Token byte="$3C" string="T-Test " />
+    <Token byte="$3D" string="2-SampZTest(" />
+    <Token byte="$3E" string="1-PropZTest(" />
+    <Token byte="$3F" string="2-PropZTest(" />
+    <Token byte="$41" string="ZInterval" />
+    <Token byte="$42" string="2-SampZInt(" />
+    <Token byte="$43" string="1-PropZInt(" />
+    <Token byte="$44" string="2-PropZInt(" />
+    <Token byte="$45" string="GraphStyle(" />
+    <Token byte="$46" string="2-SampTTest " />
+    <Token byte="$47" string="2-SampFTest " />
+    <Token byte="$48" string="TInterval " />
+    <Token byte="$49" string="2-SampTInt " />
+    <Token byte="$4A" string="SetUpEditor " />
+    <Token byte="$4B" string="Pmt_End" />
+    <Token byte="$4C" string="Pmt_Bgn" />
+    <Token byte="$4D" string="Real" />
+    <Token byte="$4F" string="a+bi" />
+    <Token byte="$50" string="ExprOn" />
+    <Token byte="$51" string="ExprOff" />
+    <Token byte="$52" string="ClrAllLists" />
+    <Token byte="$53" string="GetCalc(" />
+    <Token byte="$54" string="DelVar " />
+    <Token byte="$55" string="Equ>String(">
+      <Alt string="Equ►String(" />
+    </Token>
+    <Token byte="$56" string="String>Equ(">
+      <Alt string="String►Equ(" />
+    </Token>
+    <Token byte="$57" string="Clear Entries" />
+    <Token byte="$58" string="Select(" />
+    <Token byte="$59" string="ANOVA(" />
+    <Token byte="$5A" string="ModBoxPlot" />
+    <Token byte="$5B" string="NormProbPlot" />
+    <Token byte="$64" string="G-T" />
+    <Token byte="$65" string="ZoomFit" />
+    <Token byte="$66" string="DiagnosticOn" />
+    <Token byte="$67" string="DiagnosticOff" />
+    <Token byte="$68" string="Archive " />
+    <Token byte="$69" string="UnArchive " />
+    <Token byte="$6A" string="Asm(" />
+    <Token byte="$6B" string="AsmComp(" />
+    <Token byte="$6C" string="AsmPrgm" />
+    <Token byte="$CE" string="GarbageCollect" />
+  </Token>
+  <Token byte="$BC" string="sqrt(">
+    <Alt string="√(" />
+  </Token>
+  <Token byte="$BD" string="cuberoot(">
+    <Alt string="³√(" />
+  </Token>
+  <Token byte="$BE" string="ln(" />
+  <Token byte="$BF" string="e^(" />
+  <Token byte="$C0" string="log(" />
+  <Token byte="$C1" string="10^">
+    <Alt string="₁₀^(" />
+  </Token>
+  <Token byte="$C2" string="sin(" />
+  <Token byte="$C3" string="sin^-1(">
+    <Alt string="sin⁻¹(" />
+  </Token>
+  <Token byte="$C4" string="cos(" />
+  <Token byte="$C5" string="cos^-1(">
+    <Alt string="cos⁻¹(" />
+  </Token>
+  <Token byte="$C6" string="tan(" />
+  <Token byte="$C7" string="tan^-1(">
+    <Alt string="tan⁻¹(" />
+  </Token>
+  <Token byte="$C8" string="sinh(" />
+  <Token byte="$C9" string="sinh^-1(">
+    <Alt string="sinh⁻¹(" />
+  </Token>
+  <Token byte="$CA" string="cosh(" />
+  <Token byte="$CB" string="cosh^-1(">
+    <Alt string="soch⁻¹(" />
+  </Token>
+  <Token byte="$CC" string="tanh(" />
+  <Token byte="$CD" string="tanh^-1(">
+    <Alt string="tanh⁻¹(" />
+  </Token>
+  <Token byte="$CE" string="If " />
+  <Token byte="$CF" string="Then" />
+  <Token byte="$D0" string="Else" />
+  <Token byte="$D1" string="While " />
+  <Token byte="$D2" string="Repeat " />
+  <Token byte="$D3" string="For(" />
+  <Token byte="$D4" string="End" />
+  <Token byte="$D5" string="Return" />
+  <Token byte="$D6" string="Lbl " />
+  <Token byte="$D7" string="Goto " />
+  <Token byte="$D8" string="Pause " />
+  <Token byte="$D9" string="Stop" />
+  <Token byte="$DA" string="IS>(" />
+  <Token byte="$DB" string="DS&lt;(" />
+  <Token byte="$DC" string="Input " />
+  <Token byte="$DD" string="Prompt " />
+  <Token byte="$DE" string="Disp " />
+  <Token byte="$DF" string="DispGraph" />
+  <Token byte="$E0" string="Output(" />
+  <Token byte="$E1" string="ClrHome" />
+  <Token byte="$E2" string="Fill(" />
+  <Token byte="$E3" string="SortA(" />
+  <Token byte="$E4" string="SortD(" />
+  <Token byte="$E5" string="DispTable" />
+  <Token byte="$E6" string="Menu(" />
+  <Token byte="$E7" string="Send(" />
+  <Token byte="$E8" string="Get(" />
+  <Token byte="$E9" string="PlotsOn " />
+  <Token byte="$EA" string="PlotsOff " />
+  <Token byte="$EC" string="Plot1(" />
+  <Token byte="$ED" string="Plot2(" />
+  <Token byte="$EE" string="Plot3(" />
+  <Token byte="$EF">
+    <Token byte="$00" string="setDate(" />
+    <Token byte="$01" string="setTime(" />
+    <Token byte="$02" string="checkTmr(" />
+    <Token byte="$03" string="setDtFmt(" />
+    <Token byte="$04" string="setTmFmt(" />
+    <Token byte="$05" string="timeCnv(" />
+    <Token byte="$06" string="dayOfWk(" />
+    <Token byte="$07" string="getDtStr" />
+    <Token byte="$08" string="getTmStr(" />
+    <Token byte="$09" string="getDate" />
+    <Token byte="$0A" string="getTime" />
+    <Token byte="$0B" string="startTmr" />
+    <Token byte="$0C" string="getDtFmt" />
+    <Token byte="$0D" string="getTmFmt" />
+    <Token byte="$0E" string="isClockOn" />
+    <Token byte="$0F" string="ClockOff" />
+    <Token byte="$10" string="ClockOn" />
+    <Token byte="$11" string="OpenLib(" />
+    <Token byte="$12" string="ExecLib" />
+    <Token byte="$13" string="invT(" />
+    <Token byte="$15" string="LinRegTInt " />
+    <Token byte="$16" string="Manual-Fit " />
+    <Token byte="$17" string="ZQuadrant1" />
+    <Token byte="$18" string="ZFrac1/2" />
+    <Token byte="$19" string="ZFrac1/3" />
+    <Token byte="$1A" string="ZFrac1/4" />
+    <Token byte="$1B" string="ZFrac1/5" />
+    <Token byte="$1C" string="ZFrac1/8" />
+    <Token byte="$1D" string="ZFrac1/10" />
+    <Token byte="$1E" string="mathprintbox" />
+    <Token byte="$32" string="remainder(" />
+    <Token byte="$33" string="Sigma(">
+      <Alt string="Σ(" />
+    </Token>
+  </Token>
+  <Token byte="$F1" string="xroot">
+    <Alt string="ˣ√" />
+  </Token>
+  <Token byte="$F2" string="1-Var Stats " />
+  <Token byte="$F3" string="2-Var Stats" />
+  <Token byte="$F4" string="LinReg(a+bx) " />
+  <Token byte="$F5" string="ExpReg " />
+  <Token byte="$F6" string="LnReg " />
+  <Token byte="$F7" string="PwrReg " />
+  <Token byte="$F8" string="Med-Med " />
+  <Token byte="$F9" string="QuadReg " />
+  <Token byte="$FA" string="ClrList " />
+  <Token byte="$FB" string="ClrTable" />
+  <Token byte="$FC" string="Histogram" />
+  <Token byte="$FD" string="xyLine" />
+  <Token byte="$FE" string="Scatter" />
+  <Token byte="$FF" string="LinReg(ax+b) " />
+</Tokens>

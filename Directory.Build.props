@@ -1,0 +1,43 @@
+<Project>
+
+  <!--
+    One switch for the whole solution. Windows 10/11 ship .NET Framework 4.8, and the
+    codebase still depends on BinaryFormatter (assembler opcode table, solution files,
+    keymaps) and a .NET Framework build of ICSharpCode.TextEditor.
+    Moving to net8.0-windows is possible later, but BinaryFormatter must be replaced first
+    (it is removed in .NET 9) - see MODERNIZATION.md.
+  -->
+  <PropertyGroup>
+    <TiDETargetFramework Condition="'$(TiDETargetFramework)' == ''">net48</TiDETargetFramework>
+    <TargetFramework>$(TiDETargetFramework)</TargetFramework>
+  </PropertyGroup>
+
+  <PropertyGroup>
+    <LangVersion>latest</LangVersion>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <!-- Every project already carries a Properties\AssemblyInfo.cs -->
+    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+    <Deterministic>false</Deterministic>
+    <Platforms>AnyCPU</Platforms>
+    <PlatformTarget>AnyCPU</PlatformTarget>
+    <Prefer32Bit>false</Prefer32Bit>
+    <FileAlignment>512</FileAlignment>
+    <!-- Legacy code: keep the noise down so real problems are visible -->
+    <NoWarn>$(NoWarn);CS1591;CS0168;CS0169;CS0219;CS0414;CS0649;CS0108;CS0114;SYSLIB0011</NoWarn>
+  </PropertyGroup>
+
+  <!-- Non-string .resx entries (images, icons) need these on current SDKs, for every target -->
+  <PropertyGroup>
+    <GenerateResourceUsePreserializedResources>true</GenerateResourceUsePreserializedResources>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="System.Resources.Extensions" Version="8.0.0" />
+  </ItemGroup>
+
+  <!-- Only relevant if/when TiDETargetFramework is switched to net8.0-windows -->
+  <PropertyGroup Condition="!$(TargetFramework.StartsWith('net4'))">
+    <EnableUnsafeBinaryFormatterSerialization>true</EnableUnsafeBinaryFormatterSerialization>
+  </PropertyGroup>
+
+</Project>

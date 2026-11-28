@@ -1,0 +1,54 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 11.00
+# Visual Studio 2010
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "tiDE", "tiDE\tiDE.csproj", "{4BF33065-8D33-42DA-8372-5B344FF313F7}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Assembly", "Assembly\Assembly.csproj", "{00E8FEC2-B0C6-46B3-9B7B-E14ACF622EE9}"
+EndProject
+Global
+	GlobalSection(TeamFoundationVersionControl) = preSolution
+		SccNumberOfProjects = 3
+		SccEnterpriseProvider = {4CA58AB2-18FA-4F8D-95D4-32DDF27D184C}
+		SccTeamFoundationServer = https://tfs.codeplex.com/tfs/tfs14
+		SccLocalPath0 = .
+		SccProjectUniqueName1 = tiDE\\tiDE.csproj
+		SccProjectName1 = tiDE
+		SccLocalPath1 = tiDE
+		SccProjectUniqueName2 = Assembly\\Assembly.csproj
+		SccProjectName2 = Assembly
+		SccLocalPath2 = Assembly
+	EndGlobalSection
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Debug|Mixed Platforms = Debug|Mixed Platforms
+		Debug|x86 = Debug|x86
+		Release|Any CPU = Release|Any CPU
+		Release|Mixed Platforms = Release|Mixed Platforms
+		Release|x86 = Release|x86
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{4BF33065-8D33-42DA-8372-5B344FF313F7}.Debug|Any CPU.ActiveCfg = Debug|x86
+		{4BF33065-8D33-42DA-8372-5B344FF313F7}.Debug|Mixed Platforms.ActiveCfg = Debug|x86
+		{4BF33065-8D33-42DA-8372-5B344FF313F7}.Debug|Mixed Platforms.Build.0 = Debug|x86
+		{4BF33065-8D33-42DA-8372-5B344FF313F7}.Debug|x86.ActiveCfg = Debug|x86
+		{4BF33065-8D33-42DA-8372-5B344FF313F7}.Debug|x86.Build.0 = Debug|x86
+		{4BF33065-8D33-42DA-8372-5B344FF313F7}.Release|Any CPU.ActiveCfg = Release|x86
+		{4BF33065-8D33-42DA-8372-5B344FF313F7}.Release|Mixed Platforms.ActiveCfg = Release|x86
+		{4BF33065-8D33-42DA-8372-5B344FF313F7}.Release|Mixed Platforms.Build.0 = Release|x86
+		{4BF33065-8D33-42DA-8372-5B344FF313F7}.Release|x86.ActiveCfg = Release|x86
+		{4BF33065-8D33-42DA-8372-5B344FF313F7}.Release|x86.Build.0 = Release|x86
+		{00E8FEC2-B0C6-46B3-9B7B-E14ACF622EE9}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{00E8FEC2-B0C6-46B3-9B7B-E14ACF622EE9}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{00E8FEC2-B0C6-46B3-9B7B-E14ACF622EE9}.Debug|Mixed Platforms.ActiveCfg = Debug|Any CPU
+		{00E8FEC2-B0C6-46B3-9B7B-E14ACF622EE9}.Debug|Mixed Platforms.Build.0 = Debug|Any CPU
+		{00E8FEC2-B0C6-46B3-9B7B-E14ACF622EE9}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{00E8FEC2-B0C6-46B3-9B7B-E14ACF622EE9}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{00E8FEC2-B0C6-46B3-9B7B-E14ACF622EE9}.Release|Any CPU.Build.0 = Release|Any CPU
+		{00E8FEC2-B0C6-46B3-9B7B-E14ACF622EE9}.Release|Mixed Platforms.ActiveCfg = Release|Any CPU
+		{00E8FEC2-B0C6-46B3-9B7B-E14ACF622EE9}.Release|Mixed Platforms.Build.0 = Release|Any CPU
+		{00E8FEC2-B0C6-46B3-9B7B-E14ACF622EE9}.Release|x86.ActiveCfg = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+EndGlobal
