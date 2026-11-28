@@ -29,6 +29,15 @@ Before 2.2.0 is released:
 - **Shortcut clean-up:** Ctrl+Shift+O both opens a folder and, in the editor, shows the outline. Give one of them its own key.
 - **The web version:** run more of a makefile's own recipes in the browser, where today only the CE toolchain's targets build and the rest needs the desktop app.
 - **py2ez80:** follow py2ez80 as it adds `**`, one-line `x if y else z` and the rest the checker flags today, so TIde stops flagging what py2ez80 accepts.
+- **Extensions:** Make more extensions and tools for TIde (by the TIde team), that come built in or are recommended. Ideas include:
+  - Sprite design/editor extension, for the CE
+  - Built-in AI agent? (we would need API changes)
+  - Memory Inspector?
+  - Tile Map Designer? (where users can easily design and format tiles for CE games)
+  - Animation Studio? (Tool for making on-calculator animations easier to build and test)
+  - Collision Lab? (For drawing hitboxes and testing object interactions, probably not a high priority)
+  - Game Logic Map Tool (Also lower priority, but it could be super useful for building visual state machines for menus, enemies, player behavior, and game progression)
+
 
 ## Later
 
