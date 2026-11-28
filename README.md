@@ -248,6 +248,7 @@ cargo test --lib
 ### Contributors
 
 - [grovylestand](https://github.com/grovylestand): TI-Nspire CX support, with the Firebird emulator in the calculator panel and the Nspire extension (Nspire Lua and Ndless completions, Ndless projects, Luna packing).
+- [Voblit](https://github.com/voblit): with the power of claude, reconstructed the old 2011 tiDE, check the `retro` branch to see it!
 
 ### Built into TIde
 
