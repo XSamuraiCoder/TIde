@@ -36,3 +36,5 @@ built into their own `bin\Release\net48` folders.
 | `docs/codeplex-archive` | Original wiki, issue tracker and discussions |
 
 See [MODERNIZATION.md](MODERNIZATION.md) for what changed and what is still open.
+
+this modernisation was done by Claude + [Voblit](https://github.com/voblit).
