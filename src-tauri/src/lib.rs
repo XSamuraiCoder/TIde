@@ -5,6 +5,7 @@ use tauri::Manager;
 
 #[cfg(target_os = "linux")]
 mod desktop_entry;
+mod askpass;
 mod calc;
 mod link;
 mod emulator;
@@ -133,6 +134,12 @@ fn list_programs(app: tauri::AppHandle) -> Result<Vec<String>, String> {
     Ok(names)
 }
 
+/// When git runs TIde as its askpass (askpass.rs): the exit code, after asking the running TIde.
+/// None when TIde was started to open its window.
+pub fn askpass_client() -> Option<i32> {
+    askpass::client()
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     // On Wayland the window's app ID is GTK's program name (the binary, "tide"), and the desktop
@@ -173,12 +180,19 @@ pub fn run() {
             project::delete_path,
             project::move_path,
             git::git_status,
+            askpass::git_askpass_answer,
+            git::git_show,
             git::git_stage,
             git::git_unstage,
             git::git_commit,
             git::git_push,
             git::git_pull,
             git::git_init,
+            git::git_fetch,
+            git::git_discard,
+            git::git_branches,
+            git::git_switch,
+            git::git_stash,
             emulator::emulator_status,
             toolchain::toolchain_status,
             toolchain::toolchain_install_ce,

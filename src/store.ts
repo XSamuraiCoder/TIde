@@ -66,15 +66,42 @@ export interface GitStatus {
   ahead: number;
   behind: number;
   files: GitFile[];
+  /** The repository's top folder, which git's paths start from (as git spells it: "/" on Windows too). */
+  top: string;
+}
+
+/** The repository's top folder spelled as `like` (a path TIde has) spells paths: "\\" on Windows. */
+export function gitTop(status: GitStatus, like: string): string {
+  const top = status.top || like;
+  return like.includes("\\") ? top.replace(/\//g, "\\") : top;
 }
 export interface Git {
   status(dir: string): Promise<GitStatus>;
+  /** A file as git has it: in the last commit ("HEAD") or staged ("index"); null if it isn't there. */
+  show(dir: string, rev: "HEAD" | "index", path: string): Promise<Uint8Array | null>;
   stage(dir: string, paths: string[]): Promise<GitResult>;
   unstage(dir: string, paths: string[]): Promise<GitResult>;
-  commit(dir: string, message: string): Promise<GitResult>;
+  /** `amend`: into the last commit, keeping its message if `message` is empty. */
+  commit(dir: string, message: string, amend?: boolean): Promise<GitResult>;
+  /** Pushes; a branch with no upstream is published to the first remote. */
   push(dir: string): Promise<GitResult>;
   pull(dir: string): Promise<GitResult>;
+  fetch(dir: string): Promise<GitResult>;
   init(dir: string): Promise<GitResult>;
+  /** Throws away unstaged changes: `paths` go back to what's staged, `untracked` files are deleted. */
+  discard(dir: string, paths: string[], untracked: string[]): Promise<GitResult>;
+  /** Local branches, then remotes' branches that have no local one. */
+  branches(dir: string): Promise<GitBranch[]>;
+  /** Switches branch: a new one (`create`), a local one, or a remote's (`remote`), which gets a local one tracking it. */
+  switchBranch(dir: string, name: string, create: boolean, remote?: boolean): Promise<GitResult>;
+  /** Puts every change aside on the stash, or with `pop`, brings the last back. */
+  stash(dir: string, pop: boolean): Promise<GitResult>;
+}
+
+export interface GitBranch {
+  name: string;
+  current: boolean;
+  remote: boolean;
 }
 
 /** The calculator's files: its emulator cores and the user's ROMs. */
@@ -344,14 +371,24 @@ export const fs: Fs = isTauri
       homeDir: () => import("@tauri-apps/api/path").then((p) => p.homeDir()),
       git: {
         status: (dir) => invoke<GitStatus>("git_status", { dir }),
+        show: async (dir, rev, path) => {
+          const bytes = await invoke<number[] | null>("git_show", { dir, rev, path });
+          return bytes ? new Uint8Array(bytes) : null;
+        },
         stage: (dir, paths) => invoke<GitResult>("git_stage", { dir, paths }),
         unstage: (dir, paths) =>
           invoke<GitResult>("git_unstage", { dir, paths }),
-        commit: (dir, message) =>
-          invoke<GitResult>("git_commit", { dir, message }),
+        commit: (dir, message, amend) =>
+          invoke<GitResult>("git_commit", { dir, message, amend: amend ?? false }),
         push: (dir) => invoke<GitResult>("git_push", { dir }),
         pull: (dir) => invoke<GitResult>("git_pull", { dir }),
         init: (dir) => invoke<GitResult>("git_init", { dir }),
+        fetch: (dir) => invoke<GitResult>("git_fetch", { dir }),
+        discard: (dir, paths, untracked) => invoke<GitResult>("git_discard", { dir, paths, untracked }),
+        branches: (dir) => invoke<GitBranch[]>("git_branches", { dir }),
+        switchBranch: (dir, name, create, remote) =>
+          invoke<GitResult>("git_switch", { dir, name, create, remote: remote ?? false }),
+        stash: (dir, pop) => invoke<GitResult>("git_stash", { dir, pop }),
       },
       toolchain: {
         status: (kind, home) => invoke<ToolchainStatus>("toolchain_status", { kind, home: home || null }),
@@ -413,11 +450,17 @@ export const fs: Fs = isTauri
       },
       git: {
         status: desktopOnly,
+        show: desktopOnly,
         stage: desktopOnly,
         unstage: desktopOnly,
         commit: desktopOnly,
         push: desktopOnly,
         pull: desktopOnly,
+        fetch: desktopOnly,
         init: desktopOnly,
+        discard: desktopOnly,
+        branches: desktopOnly,
+        switchBranch: desktopOnly,
+        stash: desktopOnly,
       },
     };

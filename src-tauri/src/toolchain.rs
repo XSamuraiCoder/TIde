@@ -272,12 +272,12 @@ fn own_file(file: &Path, dirs: &[PathBuf], text: String) -> Result<(), String> {
 #[cfg(not(windows))]
 fn with_block(text: &str, mark: &str, block: &str) -> String {
     let end = format!("{mark} end\n");
-    if let (Some(start), Some(stop)) = (text.find(&format!("{mark}\n")), text.find(&end)) {
-        if start < stop {
-            let (before, after) = (&text[..start], &text[stop + end.len()..]);
-            let before = if block.is_empty() && before.ends_with("\n\n") { &before[..before.len() - 1] } else { before };
-            return format!("{before}{block}{after}");
-        }
+    if let (Some(start), Some(stop)) = (text.find(&format!("{mark}\n")), text.find(&end))
+        && start < stop
+    {
+        let (before, after) = (&text[..start], &text[stop + end.len()..]);
+        let before = if block.is_empty() && before.ends_with("\n\n") { &before[..before.len() - 1] } else { before };
+        return format!("{before}{block}{after}");
     }
     if block.is_empty() {
         return text.to_string();

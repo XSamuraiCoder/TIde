@@ -362,6 +362,62 @@ body {
 #tree-empty[hidden] {
     display: none;
 }
+/* Git's marks: a changed file's name in its color with its letter at the end, as in Source Control;
+   a dot on the folders that hold changes. */
+#tree .git-letter {
+    flex: 0 0 auto;
+    font: 600 11.5px var(--mono);
+}
+#tree .git-dot {
+    flex: 0 0 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--git-m);
+    opacity: 0.8;
+}
+#tree .git-M .name,
+#tree .git-M .git-letter {
+    color: var(--git-m);
+}
+#tree .git-A .name,
+#tree .git-A .git-letter,
+#tree .git-untracked .name,
+#tree .git-untracked .git-letter {
+    color: var(--git-a);
+}
+#tree .git-R .name,
+#tree .git-R .git-letter,
+#tree .git-C .name,
+#tree .git-C .git-letter {
+    color: var(--git-r);
+}
+#tree .git-dir .name {
+    color: color-mix(in srgb, var(--git-m) 70%, var(--ink));
+}
+/* The editor's change bars, in the margin beside the line numbers: added, changed, and a mark
+   where lines were deleted. */
+.monaco-editor .git-line {
+    margin-left: 1px;
+}
+.monaco-editor .git-added {
+    border-left: 3px solid var(--git-a);
+}
+.monaco-editor .git-modified {
+    border-left: 3px solid var(--git-r);
+}
+.monaco-editor .git-deleted::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    bottom: -4px;
+    border: 4px solid transparent;
+    border-left: 5px solid var(--danger);
+    z-index: 1;
+}
+.monaco-editor .git-deleted-top::after {
+    bottom: auto;
+    top: -4px;
+}
 #tree .twisty {
     flex: 0 0 12px;
     color: var(--muted);
@@ -1180,6 +1236,44 @@ body {
 .scm-clean {
     padding: 6px 14px;
 }
+.scm-files .act.discard,
+.scm-head .act.discard {
+    font-size: 14px;
+}
+
+/* Source Control's small windows: the branch list, and naming a new branch. */
+.scm-dialog {
+    width: min(440px, calc(100vw - 32px));
+}
+.scm-dialog input {
+    display: block;
+    width: 100%;
+    box-sizing: border-box;
+    margin: 6px 0 10px;
+    padding: 6px 8px;
+    font: 13px var(--ui);
+    color: var(--ink);
+    background: var(--panel);
+    border: 1px solid var(--rule);
+    border-radius: 4px;
+    outline: none;
+}
+.scm-dialog input:focus {
+    border-color: var(--key);
+}
+.scm-dialog .chooser-item {
+    flex-direction: row;
+    align-items: baseline;
+    gap: 4px;
+}
+.scm-dialog .chooser-item span {
+    font: 13px var(--mono);
+    color: var(--ink);
+}
+.scm-dialog .chooser-item small {
+    font: 11.5px var(--ui);
+    color: var(--muted);
+}
 
 /* Calculator: CEmu running inside TIde, filling the editor area like the docs page */
 .calc {
@@ -1548,6 +1642,57 @@ body {
 .image-stage img { margin: auto; max-width: none; box-shadow: 0 0 0 1px var(--rule); }
 .image-stage.sharp img { image-rendering: pixelated; }
 .image-stage .notice { color: var(--warn); font: 13px var(--ui); }
+/* A changed file's diff tab (Source Control): a bar naming it, then Monaco's side-by-side diff. */
+.diff-view {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    background: var(--paper);
+}
+.diff-bar {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 6px 12px;
+    font: 12.5px var(--ui);
+    color: var(--muted);
+    background: var(--panel);
+    border-bottom: 1px solid var(--rule);
+    flex-shrink: 0;
+}
+.diff-path {
+    color: var(--ink);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.diff-sides {
+    margin-right: auto;
+    white-space: nowrap;
+}
+.diff-bar button {
+    font: inherit;
+    color: var(--ink);
+    background: transparent;
+    border: 1px solid var(--rule);
+    border-radius: 3px;
+    padding: 3px 10px;
+    cursor: pointer;
+}
+.diff-bar button:hover {
+    border-color: var(--key);
+}
+.diff-editor {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+}
+.diff-editor .notice {
+    padding: 20px;
+    font: 13px var(--ui);
+    color: var(--muted);
+}
 .file-view,
 .settings-page {
     max-width: 900px;

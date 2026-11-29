@@ -20,6 +20,7 @@ import { TI_PYTHON_CATALOG } from "./tipython-support";
 import { ASM_CATALOG, ASM_LANG } from "./asm-support";
 import { getVersion as appVersion } from "@tauri-apps/api/app";
 import { createScm } from "./scm";
+import { lineChanges } from "./git-lines";
 import { menuIsOpen, showMenu, type MenuItem } from "./menu";
 import { isMac, keys, mod } from "./keys";
 import { openWindow, titleWindow, windowStart, type WindowStart } from "./windows";
@@ -95,7 +96,7 @@ import { createExtensionsView } from "./extensions-view";
 import { createPanel } from "./panel";
 import { assemble, programName } from "./spasm";
 import { runWebMake } from "./webmake";
-import { fs, normalizeName, store, type Entry, type ToolchainKind, type ToolchainStatus } from "./store";
+import { fs, gitTop, normalizeName, store, type Entry, type GitStatus, type ToolchainKind, type ToolchainStatus } from "./store";
 
 (self as unknown as { MonacoEnvironment: object }).MonacoEnvironment = {
   getWorker: (_: unknown, label: string) =>
@@ -271,9 +272,11 @@ function openSerialTab() {
 
 const scm = createScm({
   root: () => project?.root ?? null,
-  open: (path, name) => void openFile({ name, path, isDir: false }),
+  diff: (change) => void openDiff(change),
+  openFile: (path, name) => void openFile({ name, path, isDir: false }),
   say: (text) => setMessage(text),
   changed: (status) => {
+    gitChanged(status);
     // Changed-file count on the activity bar, and the branch in the status bar.
     const badge = $("scm-badge"),
       branch = $<HTMLButtonElement>("status-branch");
@@ -605,6 +608,82 @@ function openView(view: View, note?: string) {
   views.set(view.id, view);
   if (active === view.id) els.viewHost.replaceChildren(view.el);
   activate(view.id, note);
+}
+
+/**
+ * A changed file's diff tab, from Source Control: what git had on the left, the change on the
+ * right. A change not yet staged: what's staged (or else the last commit) against the file, as its
+ * open tab has it if it's open, or as it is on disk. A staged change: the last commit against what's
+ * staged. A side that isn't there, as for a new or a deleted file, is empty. Clicking the file again
+ * brings the tab up to date.
+ */
+async function openDiff(change: { root: string; gitPath: string; path: string; name: string; staged: boolean; state: string }) {
+  const { root, gitPath, path, name, staged } = change;
+  const fallback = encodingByKey(settings().fallbackEncoding) ?? ENCODINGS[4];
+  /** Text from git's or the disk's bytes: "" for none, null for a binary file. */
+  const text = (bytes: Uint8Array | null) => (bytes ? (detect(bytes, fallback)?.text ?? null) : "");
+  let left: string | null, right: string | null;
+  const live = staged ? undefined : docs.get(fileId(path))?.model;
+  try {
+    if (staged) {
+      const [head, index] = await Promise.all([fs.git.show(root, "HEAD", gitPath), fs.git.show(root, "index", gitPath)]);
+      [left, right] = [text(head), text(index)];
+    } else {
+      left = text((await fs.git.show(root, "index", gitPath)) ?? (await fs.git.show(root, "HEAD", gitPath)));
+      right = live ? live.getValue() : change.state === "D" ? "" : text(await fs.readBinary(path));
+    }
+  } catch (err) {
+    setMessage(`Can't show the changes to ${name}: ${err instanceof Error ? err.message : err}`);
+    return;
+  }
+  const id = `diff:${staged ? "index" : "tree"}:${path}`;
+  views.get(id)?.onClose?.(); // clicked again: the old editor goes, the tab stays
+  const sides = staged ? "Last commit ↔ Staged" : "Staged ↔ Working tree";
+  const openButton = h("button", { type: "button", onclick: () => void openFile({ name, path, isDir: false }) }, "Open file");
+  if (change.state === "D" && !staged) openButton.hidden = true;
+  const box = h("div", { className: "diff-editor" });
+  const page = h(
+    "div",
+    { className: "diff-view" },
+    h("div", { className: "diff-bar" }, h("span", { className: "diff-path" }, gitPath), h("span", { className: "diff-sides" }, sides), openButton),
+    box,
+  );
+  let dispose = () => {};
+  if (left === null || right === null) {
+    box.replaceChildren(h("p", { className: "notice" }, `${name} is binary, so its changes can't be shown as text.`));
+  } else {
+    const language = projectLanguageFor(name);
+    const original = monaco.editor.createModel(left, language);
+    const owned = [original];
+    let modified = live ?? monaco.editor.createModel(right, language);
+    if (!live) owned.push(modified);
+    const diff = monaco.editor.createDiffEditor(box, {
+      automaticLayout: true,
+      readOnly: true,
+      originalEditable: false,
+      renderSideBySide: true,
+      fontFamily: getComputedStyle(document.documentElement).getPropertyValue("--mono").trim() || undefined,
+      fontSize: settings().fontSize,
+      minimap: { enabled: false },
+      scrollBeyondLastLine: false,
+    });
+    diff.setModel({ original, modified });
+    // The file's tab closing takes its text with it: keep showing a copy.
+    const gone = live?.onWillDispose(() => {
+      modified = monaco.editor.createModel(modified.getValue(), language);
+      owned.push(modified);
+      diff.setModel({ original, modified });
+    });
+    const fonts = () => diff.updateOptions({ fontFamily: getComputedStyle(document.documentElement).getPropertyValue("--mono").trim() || undefined });
+    window.addEventListener("tide-fonts", fonts);
+    dispose = () => {
+      window.removeEventListener("tide-fonts", fonts);
+      gone?.dispose();
+      diff.dispose();
+      for (const model of owned) model.dispose();
+    };
+  }
+  openView({ id, label: `${name} (${staged ? "Staged" : "Changes"})`, hint: `${path} · ${sides}`, el: page, onClose: () => dispose() });
 }
 
 async function openProgram(name: string, note?: string) {
@@ -3453,6 +3532,15 @@ function treeRows(path: string, depth: number, out: HTMLElement[]) {
       h("span", { className: "twisty" }, entry.isDir ? (open ? "▾" : "▸") : ""),
       h("span", { className: "name" }, entry.name),
     );
+    const letter = entry.isDir ? undefined : gitFiles.get(samePath(entry.path));
+    if (letter) {
+      row.classList.add(`git-${letter === "U" ? "untracked" : letter}`);
+      row.append(h("span", { className: "git-letter", title: GIT_NAMES[letter] ?? letter }, letter));
+      row.title = `${entry.path} · ${GIT_NAMES[letter] ?? letter}`;
+    } else if (entry.isDir && gitDirs.has(samePath(entry.path))) {
+      row.classList.add("git-dir");
+      row.append(h("span", { className: "git-dot", title: "Has changes" }));
+    }
     row.style.paddingLeft = `${10 + depth * 14}px`;
     row.style.setProperty("--depth", String(depth));
     row.draggable = true;
@@ -3480,6 +3568,99 @@ function treeRows(path: string, depth: number, out: HTMLElement[]) {
     out.push(row);
     if (open) treeRows(entry.path, depth + 1, out);
   }
+}
+
+// ── Git's marks: letters on changed files in the Explorer, and change bars in the editor ──
+
+/** Each changed file's letter (M, A, D, U for untracked, R, C), by samePath; and the folders holding them. */
+let gitFiles = new Map<string, string>();
+let gitDirs = new Set<string>();
+/** The open folder's repository's top folder, which git's paths start from; null outside a repository. */
+let gitRepoTop: string | null = null;
+/** What git has staged (or committed) for each open file, by path; null where it has nothing. */
+const gitBases = new Map<string, Promise<string | null>>();
+let gitShown = "";
+
+const GIT_NAMES: Record<string, string> = {
+  M: "Modified", A: "Added", D: "Deleted", R: "Renamed", C: "Copied", U: "Untracked",
+};
+
+/** A new git status: redraws the Explorer's letters, and the editor's bars against what's staged now. */
+function gitChanged(status: GitStatus | null) {
+  const root = project?.root;
+  const files = new Map<string, string>(), dirs = new Set<string>();
+  gitRepoTop = status && root ? gitTop(status, root) : null;
+  if (status && root)
+    for (const file of status.files) {
+      const letter = file.worktree === "?" ? "U" : file.worktree !== " " ? file.worktree : file.index;
+      const path = samePath(joinPath(gitRepoTop!, file.path));
+      files.set(path, letter);
+      for (let dir = path.replace(/\/[^/]*$/, ""); dir.length > samePath(root).length; dir = dir.replace(/\/[^/]*$/, ""))
+        dirs.add(dir);
+    }
+  gitBases.clear();
+  markGitLines(true);
+  const shown = JSON.stringify([...files]);
+  if (shown === gitShown) return;
+  gitShown = shown;
+  gitFiles = files;
+  gitDirs = dirs;
+  if (project) renderTree();
+}
+
+const gitLines = editor.createDecorationsCollection();
+let gitLinesTimer: number | undefined;
+/** The active file's change bars against what git has staged, a moment after typing stops. */
+function markGitLines(now = false) {
+  window.clearTimeout(gitLinesTimer);
+  gitLinesTimer = window.setTimeout(() => void drawGitLines(), now ? 0 : 250);
+}
+async function drawGitLines() {
+  const doc = activeDoc();
+  const path = doc?.id.startsWith("file:") ? doc.id.slice(5) : null;
+  const root = gitRepoTop;
+  if (!doc || !path || !root || !fs.desktop || !samePath(path).startsWith(samePath(root) + "/")) return gitLines.clear();
+  const key = samePath(path);
+  let base = gitBases.get(key);
+  if (!base) {
+    const gitPath = path.slice(root.replace(/[\\/]+$/, "").length + 1).replace(/\\/g, "/");
+    const fallback = encodingByKey(settings().fallbackEncoding) ?? ENCODINGS[4];
+    base = (async () => {
+      // An untracked file has no bars, as in VS Code: it's all new.
+      const bytes = (await fs.git.show(root, "index", gitPath).catch(() => null)) ?? null;
+      return bytes ? (detect(bytes, fallback)?.text ?? null) : null;
+    })();
+    gitBases.set(key, base);
+  }
+  const text = await base;
+  if (activeDoc() !== doc) return;
+  if (text === null) return gitLines.clear();
+  const lines = doc.model.getLineCount();
+  gitLines.set(
+    lineChanges(text, doc.model.getValue()).map((change) => {
+      if (change.kind === "deleted") {
+        const line = Math.max(1, Math.min(change.after, lines));
+        return {
+          range: new monaco.Range(line, 1, line, 1),
+          options: {
+            linesDecorationsClassName: change.after === 0 ? "git-line git-deleted git-deleted-top" : "git-line git-deleted",
+            overviewRuler: { color: "rgba(220, 60, 60, 0.7)", position: monaco.editor.OverviewRulerLane.Left },
+          },
+        };
+      }
+      return {
+        range: new monaco.Range(change.from, 1, Math.min(change.to, lines), 1),
+        options: {
+          isWholeLine: true,
+          linesDecorationsClassName: `git-line git-${change.kind}`,
+          overviewRuler: {
+            color: change.kind === "added" ? "rgba(80, 180, 110, 0.7)" : "rgba(70, 140, 230, 0.7)",
+            position: monaco.editor.OverviewRulerLane.Left,
+          },
+        },
+      };
+    }),
+  );
 }
 
 function renderTree() {
@@ -3956,6 +4137,7 @@ function refresh() {
   renderStatus();
   renderProblems();
   markOverflow();
+  markGitLines();
   if (project) renderTree();
 }
 
@@ -4917,7 +5099,7 @@ $("act-calc").addEventListener(
         : calc.show()),
 );
 $("calc-cemu").addEventListener("click", () => void runInCemu());
-$("status-branch").addEventListener("click", () => showPane("scm"));
+$("status-branch").addEventListener("click", () => void scm.pickBranch());
 window.addEventListener("focus", () => {
   if (settings().refreshScmOnFocus) void scm.refresh();
 }); // files may have changed outside TIde
