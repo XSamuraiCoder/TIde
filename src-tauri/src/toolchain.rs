@@ -170,7 +170,86 @@ pub fn toolchain_install_ce(app: tauri::AppHandle) -> Result<String, String> {
     let _ = fs::remove_dir_all(&target);
     fs::rename(&found, &target).map_err(|e| format!("Couldn't move the CE toolchain into place: {e}"))?;
     let _ = fs::remove_dir_all(&work);
+    // So make, convbin and cedev-config work in any terminal too, not only in TIde's builds. The
+    // toolchain is installed either way, so a PATH TIde couldn't change isn't an error.
+    let _ = add_to_user_path(&target.join("bin"));
     Ok(display(target))
+}
+
+/// The line that starts (and, with "end", closes) TIde's block in a shell's startup file.
+const PATH_MARK: &str = "# Added by TIde: the CE toolchain's programs";
+
+/// Puts `bin` on the user's PATH, for programs and terminals started from now on (not ones already
+/// open). Windows: the user's Path in the registry. Elsewhere: a block in the login shell's startup
+/// files (~/.profile, and ~/.bash_profile, ~/.bash_login or ~/.zprofile when bash or zsh read those
+/// instead), fish's conf.d, and on Linux systemd's environment.d, which desktop sessions read. Run
+/// again, it replaces its block rather than adding another.
+#[cfg(not(windows))]
+fn add_to_user_path(bin: &Path) -> Result<(), String> {
+    let home = PathBuf::from(std::env::var_os("HOME").ok_or("HOME isn't set")?);
+    let dir = bin.to_string_lossy().replace('"', "\\\"");
+    let block = format!("{PATH_MARK}\nexport PATH=\"{dir}:$PATH\"\n{PATH_MARK} end\n");
+    let mut files = vec![home.join(".profile")];
+    for name in [".bash_profile", ".bash_login"] {
+        if home.join(name).is_file() {
+            files.push(home.join(name));
+        }
+    }
+    // macOS's shell is zsh, which reads ~/.zprofile and not ~/.profile.
+    if cfg!(target_os = "macos") || home.join(".zprofile").is_file() {
+        files.push(home.join(".zprofile"));
+    }
+    for file in files {
+        let old = fs::read_to_string(&file).unwrap_or_default();
+        fs::write(&file, with_block(&old, &block)).map_err(|e| format!("{}: {e}", file.display()))?;
+    }
+    let config = std::env::var_os("XDG_CONFIG_HOME").map(PathBuf::from).unwrap_or_else(|| home.join(".config"));
+    if config.join("fish").is_dir() {
+        let conf = config.join("fish/conf.d");
+        fs::create_dir_all(&conf).map_err(|e| e.to_string())?;
+        fs::write(conf.join("tide-ce-toolchain.fish"), format!("{PATH_MARK}\nfish_add_path --global \"{dir}\"\n"))
+            .map_err(|e| e.to_string())?;
+    }
+    if cfg!(target_os = "linux") {
+        let env = config.join("environment.d");
+        fs::create_dir_all(&env).map_err(|e| e.to_string())?;
+        fs::write(env.join("60-tide-ce-toolchain.conf"), format!("{PATH_MARK}\nPATH=\"{dir}:${{PATH}}\"\n"))
+            .map_err(|e| e.to_string())?;
+    }
+    Ok(())
+}
+
+/// `text` with TIde's block put in: in place of the one already there, or at the end.
+#[cfg(not(windows))]
+fn with_block(text: &str, block: &str) -> String {
+    let end = format!("{PATH_MARK} end\n");
+    if let (Some(start), Some(stop)) = (text.find(PATH_MARK), text.find(&end)) {
+        if start < stop {
+            return format!("{}{block}{}", &text[..start], &text[stop + end.len()..]);
+        }
+    }
+    let gap = if text.is_empty() || text.ends_with("\n\n") { "" } else if text.ends_with('\n') { "\n" } else { "\n\n" };
+    format!("{text}{gap}{block}")
+}
+
+/// Windows: adds `bin` to the user's Path in the registry, keeping it an expandable string so
+/// entries like %USERPROFILE%\... still work, then tells Windows the environment changed.
+#[cfg(windows)]
+fn add_to_user_path(bin: &Path) -> Result<(), String> {
+    const SCRIPT: &str = r#"
+$bin = $env:TIDE_BIN
+$key = [Microsoft.Win32.Registry]::CurrentUser.OpenSubKey('Environment', $true)
+$path = $key.GetValue('Path', '', [Microsoft.Win32.RegistryValueOptions]::DoNotExpandEnvironmentNames)
+$parts = @($path -split ';' | Where-Object { $_ -ne '' })
+if ($parts -notcontains $bin) {
+    $key.SetValue('Path', (($parts + $bin) -join ';'), [Microsoft.Win32.RegistryValueKind]::ExpandString)
+    [Environment]::SetEnvironmentVariable('TIDE_PATH_CHANGED', $null, 'User')
+}
+"#;
+    run(
+        command("powershell").args(["-NoProfile", "-NonInteractive", "-Command", SCRIPT]).env("TIDE_BIN", bin),
+        "Adding the CE toolchain to your Path",
+    )
 }
 
 #[cfg(test)]
@@ -190,6 +269,17 @@ mod tests {
         let status = toolchain_status("ce".into(), Some(display(root))).unwrap();
         assert!(status.found);
         fs::remove_dir_all(base).unwrap();
+    }
+
+    #[cfg(not(windows))]
+    #[test]
+    fn path_block_is_added_once_and_replaced() {
+        let block = |dir: &str| format!("{PATH_MARK}\nexport PATH=\"{dir}:$PATH\"\n{PATH_MARK} end\n");
+        let first = with_block("alias ll='ls -l'\n", &block("/a/bin"));
+        assert_eq!(first, format!("alias ll='ls -l'\n\n{}", block("/a/bin")));
+        let second = with_block(&format!("{first}export EDITOR=vi\n"), &block("/b/bin"));
+        assert_eq!(second, format!("alias ll='ls -l'\n\n{}export EDITOR=vi\n", block("/b/bin")));
+        assert_eq!(with_block("", &block("/a/bin")), block("/a/bin"));
     }
 
     #[test]
