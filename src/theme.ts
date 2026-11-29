@@ -14,6 +14,18 @@
 import * as monaco from "monaco-editor/editor/editor.api.js";
 import { onSettingsChange, settings } from "./settings";
 import retroCss from "./themes/retro.css?raw";
+// Retro's bundled fonts, for computers without Tahoma or Courier New (Linux, mostly): only their
+// @font-face rules load here; the files are fetched only once Retro's text uses them.
+import "@fontsource/arimo/400.css";
+import "@fontsource/arimo/700.css";
+import "@fontsource/courier-prime/400.css";
+// MS Sans Serif, the Windows 95 window font: Wine's bitmap clone drawn as square pixels (themes/fonts),
+// sharp at 13px, the size Retro's window text uses. Like the faces above, fetched only once used.
+import retroSans from "./themes/fonts/ms-sans-serif.woff2?url";
+import retroSansBold from "./themes/fonts/ms-sans-serif-bold.woff2?url";
+for (const [url, weight] of [[retroSans, "400"], [retroSansBold, "700"]]) {
+  document.fonts.add(new FontFace("TIde Retro Sans", `url(${url}) format("woff2")`, { weight }));
+}
 
 export type ThemeBase = "dark" | "light";
 
@@ -201,7 +213,7 @@ const BUILT_IN: Theme[] = [
   {
     // TIde as a classic Windows program, the kind the original tiDE (2010-11, on CodePlex; the retro
     // branch) was: grey 3D bevels everywhere, sunken white fields, navy title bars and selections, and
-    // Tahoma and Courier New (themes/retro.css restyles every part of the window). The code has
+    // MS Sans Serif and Courier (bundled; themes/retro.css restyles every part of the window). The code has
     // tiDE's own colors, from its .xshd files: blue keywords, green comments, red strings and the rest
     // black, none of them bold or italic. The terminal has the Windows console's colors.
     id: "retro", name: "Retro", base: "light",
@@ -218,8 +230,11 @@ const BUILT_IN: Theme[] = [
     },
     fontStyle: { keyword: "normal", comment: "normal" },
     fonts: {
-      ui: `Tahoma, "MS Sans Serif", "Microsoft Sans Serif", Geneva, Verdana, sans-serif`,
-      code: `"Courier New", Courier, "Lucida Console", "Liberation Mono", monospace`,
+      // The bundled pixel MS Sans Serif everywhere, Arimo for what it lacks. Code gets the bundled
+      // Courier Prime first: Linux stands in Liberation Mono for "Courier New", which doesn't look
+      // like Courier at all.
+      ui: `"TIde Retro Sans", Arimo, sans-serif`,
+      code: `"Courier Prime", "Courier New", Courier, monospace`,
     },
     editor: {
       "editor.selectionBackground": "#a6caf0",

@@ -1,0 +1,12 @@
+ms-sans-serif.woff2, ms-sans-serif-bold.woff2: the Retro theme's window font.
+
+Made from Wine's MS Sans Serif clone, fonts/ms_sans_serif.ttf (a bitmap-only font),
+https://gitlab.winehq.org/wine/wine/-/tree/master/fonts
+Copyright (C) 2004 Huw D M Davies, Dmitry Timoshkov. GNU LGPL 2.1 or later.
+
+Its 13 px bitmaps are turned into square-pixel outlines, which browsers can draw, by pixelize.py
+(needs fonttools and brotli). The bold is Windows' own bold for bitmap fonts, each pixel doubled
+to the right:
+
+    python pixelize.py ms_sans_serif.ttf ms-sans-serif.woff2 "TIde Retro Sans" 13
+    python pixelize.py ms_sans_serif.ttf ms-sans-serif-bold.woff2 "TIde Retro Sans" 13 --bold

@@ -36,7 +36,7 @@
     animation-duration: 0s !important;
 }
 body {
-    font-size: 12px;
+    font-size: 13px;
     -webkit-font-smoothing: none;
     background: var(--retro-face);
 }
@@ -49,12 +49,23 @@ body {
     color: #ffffff;
 }
 
+/* The window's font is a pixel font, sharp only at 13px: all window text takes that size, whatever
+   style.css gave it. Code (the editor, the terminal) keeps its own, and the docs keep their sizes
+   for headings, in Arimo, which scales. */
+body *:not(.monaco-editor, .monaco-editor *, .xterm, .xterm *, .docs-body *, .md *) {
+    font-size: 13px !important;
+}
+.docs-body,
+.md {
+    --ui: Arimo, sans-serif;
+}
+
 /* ── Buttons: raised, and pressed in while held or on ── */
 button:not(.activity button, .menubar-item, .tab .close, .context-menu button, .status button, .select-option, .panel-head [role="tab"], #tree *, #list *, .chooser-item, .key, .calc-keypad *, .ns-touchpad *, .twisty, .icon-button, #list .del, #doc-list .insert),
 .settings-button,
 .image-btn,
 .panel-icon {
-    font: 12px var(--ui) !important;
+    font: 13px var(--ui) !important;
     color: var(--retro-dark) !important;
     background: var(--retro-face) !important;
     border: 0 !important;
@@ -132,7 +143,7 @@ select,
 #doc-find,
 .chooser-list {
     font-family: var(--ui);
-    font-size: 12px;
+    font-size: 13px;
     color: var(--retro-dark) !important;
     background: var(--retro-light) !important;
     border: 0 !important;
@@ -198,7 +209,7 @@ input[type="radio"] {
 }
 .menubar-item {
     color: var(--retro-dark);
-    font-size: 12px;
+    font-size: 13px;
     padding: 2px 8px;
 }
 .menubar-item:hover,
@@ -228,12 +239,12 @@ input[type="radio"] {
 }
 .context-menu button,
 .select-option {
-    font: 12px var(--ui) !important;
+    font: 13px var(--ui) !important;
     color: var(--retro-dark);
     padding: 3px 20px 3px 22px;
 }
 .context-menu button kbd {
-    font: 12px var(--ui);
+    font: 13px var(--ui);
     color: inherit;
 }
 .context-menu button:focus,
@@ -300,7 +311,7 @@ input[type="radio"] {
 .side-title {
     margin: 3px 3px 0;
     padding: 3px 6px;
-    font: 700 12px var(--ui);
+    font: 700 13px var(--ui);
     letter-spacing: 0;
     text-transform: none;
     color: var(--retro-light);
@@ -310,7 +321,7 @@ input[type="radio"] {
     flex: 1;
 }
 .section {
-    font: 700 12px var(--ui);
+    font: 700 13px var(--ui);
     letter-spacing: 0;
     text-transform: none;
     color: var(--retro-dark);
@@ -327,7 +338,7 @@ input[type="radio"] {
 #list li,
 #tree li {
     font-family: var(--ui);
-    font-size: 12px;
+    font-size: 13px;
     height: 18px;
 }
 #list li:hover,
@@ -362,11 +373,15 @@ input[type="radio"] {
     background: var(--retro-face);
     box-shadow: inset 0 -1px var(--retro-light);
     align-items: flex-end;
+    overflow-y: hidden; /* the open tab's 1px overlap would otherwise give the strip a 16px scroll bar */
+}
+.tabs::-webkit-scrollbar {
+    display: none;
 }
 .tab {
     height: 21px;
     margin-right: 1px;
-    font: 12px var(--ui);
+    font: 13px var(--ui);
     color: var(--retro-dark);
     border: 0;
     background: var(--retro-face);
@@ -384,7 +399,7 @@ input[type="radio"] {
 .tab .close {
     width: 16px;
     height: 14px;
-    font-size: 12px;
+    font-size: 13px;
     line-height: 1;
     visibility: visible;
     color: var(--retro-dark);
@@ -409,8 +424,13 @@ input[type="radio"] {
     padding: 2px;
     background: var(--retro-light);
 }
-.stage > #editor {
+.stage > #editor,
+.stage > .view-host {
     inset: 2px;
+}
+/* Settings and the other pages that aren't an editor: grey, like a dialog, edge to edge. */
+.view-host {
+    background: var(--retro-face);
 }
 
 /* ── The panel under the editor: Output, Terminal, Console ── */
@@ -420,7 +440,7 @@ input[type="radio"] {
     box-shadow: inset 0 1px var(--retro-light);
 }
 .panel-head [role="tab"] {
-    font: 12px var(--ui);
+    font: 13px var(--ui);
     letter-spacing: 0;
     text-transform: none;
     color: var(--retro-dark);
@@ -497,14 +517,14 @@ dialog .images-head,
 dialog .setup-head {
     margin: 0 0 8px;
     padding: 3px 6px;
-    font: 700 12px var(--ui);
+    font: 700 13px var(--ui);
     color: var(--retro-light);
     background: var(--retro-title);
 }
 dialog h2 *,
 dialog .images-head h2,
 dialog .setup-head h2 {
-    font: 700 12px var(--ui) !important;
+    font: 700 13px var(--ui) !important;
     color: inherit !important;
     background: none;
     margin: 0;
@@ -513,7 +533,7 @@ dialog .setup-head h2 {
 /* A dialog's line under its name stays in the title bar, a shade quieter. */
 dialog .images-head p,
 dialog .setup-head p {
-    font: 11px var(--ui) !important;
+    font: 13px var(--ui) !important;
     color: #dfdfdf !important;
     margin: 1px 0 0;
 }
@@ -557,12 +577,12 @@ dialog > .chooser-list {
 .settings-page h1 {
     flex: 1;
     padding: 3px 6px;
-    font: 700 14px var(--ui);
+    font: 700 13px var(--ui);
     color: var(--retro-light);
     background: var(--retro-title);
 }
 .settings-page h2 {
-    font: 700 12px var(--ui);
+    font: 700 13px var(--ui);
     text-transform: none;
     letter-spacing: 0;
     color: var(--retro-dark);
