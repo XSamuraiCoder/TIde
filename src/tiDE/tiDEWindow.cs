@@ -1184,6 +1184,18 @@ namespace tiDE
             GlobalSettingEditor settingsEditor = new GlobalSettingEditor();
             settingsEditor.ShowDialog();
             SaveGlobalSettings();
+            RefreshStartPages();
+        }
+
+        // The news feed settings live in the options, so open Start Pages must reload when they change.
+        private void RefreshStartPages()
+        {
+            foreach (IDockContent content in dockPanel1.Contents)
+            {
+                StartPage page = content as StartPage;
+                if (page != null && !page.IsDisposed)
+                    page.RefreshFeeds();
+            }
         }
 
         private void spriteEditorToolStripMenuItem1_Click(object sender, EventArgs e)
@@ -1788,34 +1800,34 @@ namespace tiDE
 
         void FileToolStripMenuItem3Click(object sender, EventArgs e)
         {
-        	Project selectedProject = null;
-        	
-        	//Otherwise it throws a NullReferenceException
-        	if (CurrentSolution != null)
-        	{
-        		foreach(Project proj in CurrentSolution.Projects)
-        		{
-        			foreach(string fName in proj.Files)
-        			{
-        				if (CurrentSolution.FocusedFile == fName)
-        				{
-        					selectedProject = proj;
-        					break;
-        				}
-        			}
-        		}
-        	}
-        	if (selectedProject != null)
-        	{
-        		//This causes errors if there is no project
-        		//TODO: Fix the errors this method throws if there is no project
-        		Explorer_NewFileRequested(sender, new NewFileEventArgs(selectedProject));
-        	}
-        	else
-        	{
-        		CodeWindow codeWindow = new CodeWindow(this);
-        		codeWindow.Show(dockPanel1, DockState.Document);
-        	}
+            Project selectedProject = null;
+
+            //Otherwise it throws a NullReferenceException
+            if (CurrentSolution != null)
+            {
+                foreach (Project proj in CurrentSolution.Projects)
+                {
+                    foreach (string fName in proj.Files)
+                    {
+                        if (CurrentSolution.FocusedFile == fName)
+                        {
+                            selectedProject = proj;
+                            break;
+                        }
+                    }
+                }
+            }
+            if (selectedProject != null)
+            {
+                //This causes errors if there is no project
+                //TODO: Fix the errors this method throws if there is no project
+                Explorer_NewFileRequested(sender, new NewFileEventArgs(selectedProject));
+            }
+            else
+            {
+                CodeWindow codeWindow = new CodeWindow(this);
+                codeWindow.Show(dockPanel1, DockState.Document);
+            }
         }
     }
 }
