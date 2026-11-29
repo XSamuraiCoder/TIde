@@ -172,27 +172,62 @@ pub fn toolchain_install_ce(app: tauri::AppHandle) -> Result<String, String> {
     let _ = fs::remove_dir_all(&work);
     // So make, convbin and cedev-config work in any terminal too, not only in TIde's builds. The
     // toolchain is installed either way, so a PATH TIde couldn't change isn't an error.
-    let _ = add_to_user_path(&target.join("bin"));
+    let _ = set_user_path("ce", &toolchain_bin_dirs("ce", &display(target.clone())));
     Ok(display(target))
 }
 
-/// The line that starts (and, with "end", closes) TIde's block in a shell's startup file.
-const PATH_MARK: &str = "# Added by TIde: the CE toolchain's programs";
+/// Each toolchain's entry on the user's PATH: the line that marks its block in a shell's startup
+/// file, and the name its own files (and on Windows, its registry value) go by.
+fn path_names(kind: &str) -> Result<(&'static str, &'static str), String> {
+    match kind {
+        "ce" => Ok(("# Added by TIde: the CE toolchain's programs", "ce-toolchain")),
+        "ndless" => Ok(("# Added by TIde: the Ndless SDK's programs", "ndless-sdk")),
+        "luna" => Ok(("# Added by TIde: Luna", "luna")),
+        _ => Err(format!("TIde has no toolchain called {kind}")),
+    }
+}
 
-/// Puts `bin` on the user's PATH, for programs and terminals started from now on (not ones already
-/// open). Windows: the user's Path in the registry. Elsewhere: a block in the login shell's startup
-/// files (~/.profile, and ~/.bash_profile, ~/.bash_login or ~/.zprofile when bash or zsh read those
-/// instead), fish's conf.d, and on Linux systemd's environment.d, which desktop sessions read. Run
-/// again, it replaces its block rather than adding another.
+/// The folders of a toolchain's programs, from its setting: the CE toolchain's bin; the Ndless SDK's
+/// bin and ndless-sdk/bin; and Luna's folder when the setting is its path rather than a command.
+/// Only folders that exist; none for an empty setting.
+fn toolchain_bin_dirs(kind: &str, home: &str) -> Vec<PathBuf> {
+    let home = home.trim();
+    if home.is_empty() {
+        return Vec::new();
+    }
+    let home = Path::new(home);
+    let dirs: Vec<PathBuf> = match kind {
+        "ce" => vec![home.join("bin")],
+        "ndless" => vec![home.join("bin"), home.join("ndless-sdk/bin")],
+        "luna" if home.is_file() => home.parent().map(Path::to_path_buf).into_iter().collect(),
+        _ => Vec::new(),
+    };
+    dirs.into_iter().filter(|d| d.is_dir()).collect()
+}
+
+/// Puts a toolchain's programs on the user's PATH, from its setting (`home`, with ~ expanded), in
+/// place of the folders TIde put there for it before. An empty setting takes them off.
+#[tauri::command(async)]
+pub fn toolchain_set_path(kind: String, home: Option<String>) -> Result<(), String> {
+    set_user_path(&kind, &toolchain_bin_dirs(&kind, home.as_deref().unwrap_or("")))
+}
+
+/// Sets a toolchain's folders on the user's PATH (none: takes its entry off), for programs and
+/// terminals started from now on (not ones already open). Windows: the user's Path in the registry.
+/// Elsewhere: a block in the login shell's startup files (~/.profile, and ~/.bash_profile,
+/// ~/.bash_login or ~/.zprofile when bash or zsh read those instead), fish's conf.d, and on Linux
+/// systemd's environment.d, which desktop sessions read. Each toolchain's block replaces its last.
 #[cfg(not(windows))]
-fn add_to_user_path(bin: &Path) -> Result<(), String> {
+fn set_user_path(kind: &str, dirs: &[PathBuf]) -> Result<(), String> {
+    let (mark, name) = path_names(kind)?;
     let home = PathBuf::from(std::env::var_os("HOME").ok_or("HOME isn't set")?);
-    let dir = bin.to_string_lossy().replace('"', "\\\"");
-    let block = format!("{PATH_MARK}\nexport PATH=\"{dir}:$PATH\"\n{PATH_MARK} end\n");
+    let quoted: Vec<String> = dirs.iter().map(|d| d.to_string_lossy().replace('\\', "\\\\").replace('"', "\\\"")).collect();
+    let joined = quoted.join(":");
+    let block = if dirs.is_empty() { String::new() } else { format!("{mark}\nexport PATH=\"{joined}:$PATH\"\n{mark} end\n") };
     let mut files = vec![home.join(".profile")];
-    for name in [".bash_profile", ".bash_login"] {
-        if home.join(name).is_file() {
-            files.push(home.join(name));
+    for file in [".bash_profile", ".bash_login"] {
+        if home.join(file).is_file() {
+            files.push(home.join(file));
         }
     }
     // macOS's shell is zsh, which reads ~/.zprofile and not ~/.profile.
@@ -201,54 +236,87 @@ fn add_to_user_path(bin: &Path) -> Result<(), String> {
     }
     for file in files {
         let old = fs::read_to_string(&file).unwrap_or_default();
-        fs::write(&file, with_block(&old, &block)).map_err(|e| format!("{}: {e}", file.display()))?;
+        let new = with_block(&old, mark, &block);
+        if new != old {
+            fs::write(&file, new).map_err(|e| format!("{}: {e}", file.display()))?;
+        }
     }
     let config = std::env::var_os("XDG_CONFIG_HOME").map(PathBuf::from).unwrap_or_else(|| home.join(".config"));
     if config.join("fish").is_dir() {
-        let conf = config.join("fish/conf.d");
-        fs::create_dir_all(&conf).map_err(|e| e.to_string())?;
-        fs::write(conf.join("tide-ce-toolchain.fish"), format!("{PATH_MARK}\nfish_add_path --global \"{dir}\"\n"))
-            .map_err(|e| e.to_string())?;
+        let fish = quoted.iter().map(|d| format!("\"{d}\"")).collect::<Vec<_>>().join(" ");
+        own_file(&config.join("fish/conf.d").join(format!("tide-{name}.fish")), dirs, format!("{mark}\nfish_add_path --global {fish}\n"))?;
     }
     if cfg!(target_os = "linux") {
-        let env = config.join("environment.d");
-        fs::create_dir_all(&env).map_err(|e| e.to_string())?;
-        fs::write(env.join("60-tide-ce-toolchain.conf"), format!("{PATH_MARK}\nPATH=\"{dir}:${{PATH}}\"\n"))
-            .map_err(|e| e.to_string())?;
+        own_file(&config.join("environment.d").join(format!("60-tide-{name}.conf")), dirs, format!("{mark}\nPATH=\"{joined}:${{PATH}}\"\n"))?;
     }
     Ok(())
 }
 
-/// `text` with TIde's block put in: in place of the one already there, or at the end.
+/// A file that's TIde's alone: written with `text`, or removed when there are no folders.
 #[cfg(not(windows))]
-fn with_block(text: &str, block: &str) -> String {
-    let end = format!("{PATH_MARK} end\n");
-    if let (Some(start), Some(stop)) = (text.find(PATH_MARK), text.find(&end)) {
+fn own_file(file: &Path, dirs: &[PathBuf], text: String) -> Result<(), String> {
+    if dirs.is_empty() {
+        return match fs::remove_file(file) {
+            Err(e) if e.kind() != std::io::ErrorKind::NotFound => Err(format!("{}: {e}", file.display())),
+            _ => Ok(()),
+        };
+    }
+    if let Some(dir) = file.parent() {
+        fs::create_dir_all(dir).map_err(|e| e.to_string())?;
+    }
+    fs::write(file, text).map_err(|e| format!("{}: {e}", file.display()))
+}
+
+/// `text` with the block that starts with `mark` put in: in place of the one already there, or at
+/// the end. An empty block takes the old one out, with the blank line TIde put before it.
+#[cfg(not(windows))]
+fn with_block(text: &str, mark: &str, block: &str) -> String {
+    let end = format!("{mark} end\n");
+    if let (Some(start), Some(stop)) = (text.find(&format!("{mark}\n")), text.find(&end)) {
         if start < stop {
-            return format!("{}{block}{}", &text[..start], &text[stop + end.len()..]);
+            let (before, after) = (&text[..start], &text[stop + end.len()..]);
+            let before = if block.is_empty() && before.ends_with("\n\n") { &before[..before.len() - 1] } else { before };
+            return format!("{before}{block}{after}");
         }
+    }
+    if block.is_empty() {
+        return text.to_string();
     }
     let gap = if text.is_empty() || text.ends_with("\n\n") { "" } else if text.ends_with('\n') { "\n" } else { "\n\n" };
     format!("{text}{gap}{block}")
 }
 
-/// Windows: adds `bin` to the user's Path in the registry, keeping it an expandable string so
-/// entries like %USERPROFILE%\... still work, then tells Windows the environment changed.
+/// Windows: sets a toolchain's folders in the user's Path in the registry. The folders TIde added
+/// for it are kept in a value of their own (TIDE_PATH_<name>), so a new folder replaces the last
+/// one, and a folder that was on Path before TIde is never taken off. Path stays an expandable
+/// string, so entries like %USERPROFILE%\... still work; then Windows is told it changed.
 #[cfg(windows)]
-fn add_to_user_path(bin: &Path) -> Result<(), String> {
+fn set_user_path(kind: &str, dirs: &[PathBuf]) -> Result<(), String> {
     const SCRIPT: &str = r#"
-$bin = $env:TIDE_BIN
+$name = $env:TIDE_PATH_NAME
+$new = @($env:TIDE_PATH_DIRS -split ';' | Where-Object { $_ -ne '' })
 $key = [Microsoft.Win32.Registry]::CurrentUser.OpenSubKey('Environment', $true)
-$path = $key.GetValue('Path', '', [Microsoft.Win32.RegistryValueOptions]::DoNotExpandEnvironmentNames)
-$parts = @($path -split ';' | Where-Object { $_ -ne '' })
-if ($parts -notcontains $bin) {
-    $key.SetValue('Path', (($parts + $bin) -join ';'), [Microsoft.Win32.RegistryValueKind]::ExpandString)
-    [Environment]::SetEnvironmentVariable('TIDE_PATH_CHANGED', $null, 'User')
+$old = @(([string]$key.GetValue($name, '')) -split ';' | Where-Object { $_ -ne '' })
+$path = [string]$key.GetValue('Path', '', [Microsoft.Win32.RegistryValueOptions]::DoNotExpandEnvironmentNames)
+$before = @($path -split ';' | Where-Object { $_ -ne '' })
+$parts = [System.Collections.ArrayList]@($before | Where-Object { $old -notcontains $_ })
+$mine = @()
+foreach ($dir in $new) {
+    if ($parts -notcontains $dir) { [void]$parts.Add($dir) }
+    if ($before -notcontains $dir -or $old -contains $dir) { $mine += $dir }
 }
+$key.SetValue('Path', ($parts -join ';'), [Microsoft.Win32.RegistryValueKind]::ExpandString)
+if ($mine.Count) { $key.SetValue($name, ($mine -join ';')) } else { $key.DeleteValue($name, $false) }
+[Environment]::SetEnvironmentVariable('TIDE_PATH_CHANGED', $null, 'User')
 "#;
+    let (_, name) = path_names(kind)?;
+    let dirs: Vec<String> = dirs.iter().map(|d| d.to_string_lossy().into_owned()).collect();
     run(
-        command("powershell").args(["-NoProfile", "-NonInteractive", "-Command", SCRIPT]).env("TIDE_BIN", bin),
-        "Adding the CE toolchain to your Path",
+        command("powershell")
+            .args(["-NoProfile", "-NonInteractive", "-Command", SCRIPT])
+            .env("TIDE_PATH_NAME", format!("TIDE_PATH_{}", name.to_uppercase().replace('-', "_")))
+            .env("TIDE_PATH_DIRS", dirs.join(";")),
+        "Adding the toolchain to your Path",
     )
 }
 
@@ -273,13 +341,35 @@ mod tests {
 
     #[cfg(not(windows))]
     #[test]
-    fn path_block_is_added_once_and_replaced() {
-        let block = |dir: &str| format!("{PATH_MARK}\nexport PATH=\"{dir}:$PATH\"\n{PATH_MARK} end\n");
-        let first = with_block("alias ll='ls -l'\n", &block("/a/bin"));
-        assert_eq!(first, format!("alias ll='ls -l'\n\n{}", block("/a/bin")));
-        let second = with_block(&format!("{first}export EDITOR=vi\n"), &block("/b/bin"));
-        assert_eq!(second, format!("alias ll='ls -l'\n\n{}export EDITOR=vi\n", block("/b/bin")));
-        assert_eq!(with_block("", &block("/a/bin")), block("/a/bin"));
+    fn path_blocks_are_added_replaced_and_removed() {
+        let (ce, _) = path_names("ce").unwrap();
+        let (nd, _) = path_names("ndless").unwrap();
+        let block = |mark: &str, dir: &str| format!("{mark}\nexport PATH=\"{dir}:$PATH\"\n{mark} end\n");
+        let first = with_block("alias ll='ls -l'\n", ce, &block(ce, "/a/bin"));
+        assert_eq!(first, format!("alias ll='ls -l'\n\n{}", block(ce, "/a/bin")));
+        let both = with_block(&format!("{first}export EDITOR=vi\n"), nd, &block(nd, "/n/bin"));
+        let moved = with_block(&both, ce, &block(ce, "/b/bin"));
+        assert_eq!(moved, format!("alias ll='ls -l'\n\n{}export EDITOR=vi\n\n{}", block(ce, "/b/bin"), block(nd, "/n/bin")));
+        let removed = with_block(&with_block(&moved, nd, ""), ce, "");
+        assert_eq!(removed, "alias ll='ls -l'\nexport EDITOR=vi\n");
+        assert_eq!(with_block("x\n", ce, ""), "x\n");
+        assert_eq!(with_block("", ce, &block(ce, "/a/bin")), block(ce, "/a/bin"));
+    }
+
+    #[test]
+    fn toolchain_bin_dirs_finds_each_kinds_folders() {
+        let base = std::env::temp_dir().join(format!("tide-path-{}", std::process::id()));
+        fs::create_dir_all(base.join("CEdev/bin")).unwrap();
+        fs::create_dir_all(base.join("ndless/ndless-sdk/bin")).unwrap();
+        fs::create_dir_all(base.join("luna")).unwrap();
+        fs::write(base.join("luna/luna"), "").unwrap();
+        let dirs = |kind: &str, home: &Path| toolchain_bin_dirs(kind, &display(home.to_path_buf()));
+        assert_eq!(dirs("ce", &base.join("CEdev")), vec![base.join("CEdev/bin")]);
+        assert_eq!(dirs("ndless", &base.join("ndless")), vec![base.join("ndless/ndless-sdk/bin")]);
+        assert_eq!(dirs("luna", &base.join("luna/luna")), vec![base.join("luna")]);
+        assert!(toolchain_bin_dirs("luna", "luna").is_empty());
+        assert!(toolchain_bin_dirs("ce", "  ").is_empty());
+        fs::remove_dir_all(base).unwrap();
     }
 
     #[test]

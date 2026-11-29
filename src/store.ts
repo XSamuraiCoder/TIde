@@ -166,6 +166,8 @@ export interface Fs {
     status(kind: ToolchainKind, home: string): Promise<ToolchainStatus>;
     /** Downloads the CE toolchain into TIde's data folder; resolves with its folder. */
     installCe(): Promise<string>;
+    /** Puts the toolchain's programs on the user's PATH, from its setting (empty: takes them off). */
+    setPath(kind: ToolchainKind, home: string): Promise<void>;
   };
 }
 
@@ -354,6 +356,7 @@ export const fs: Fs = isTauri
       toolchain: {
         status: (kind, home) => invoke<ToolchainStatus>("toolchain_status", { kind, home: home || null }),
         installCe: () => invoke<string>("toolchain_install_ce"),
+        setPath: (kind, home) => invoke<void>("toolchain_set_path", { kind, home: home || null }),
       },
       emulator: {
         status: () => invoke<string | null>("emulator_status"),
@@ -400,6 +403,7 @@ export const fs: Fs = isTauri
         // The web version builds CE projects with its own toolchain, in the browser.
         status: async () => ({ found: true, path: null, make: true }),
         installCe: desktopOnly,
+        setPath: async () => {},
       },
       emulator: {
         status: async () => null,

@@ -182,6 +182,7 @@ pub fn run() {
             emulator::emulator_status,
             toolchain::toolchain_status,
             toolchain::toolchain_install_ce,
+            toolchain::toolchain_set_path,
             emulator::emulator_install,
             emulator::emulator_stage,
             emulator::emulator_run,

@@ -1198,6 +1198,31 @@ async function neededToolchain(): Promise<ToolchainKind | null> {
 const TOOLCHAIN_SETTING = { ce: "cedevHome", ndless: "ndlessHome", luna: "luna" } as const;
 
 /**
+ * Keeps each toolchain on the user's PATH, so its programs work in any terminal: when its setting
+ * changes (in Settings, by installing it, or by "Use one I have…") to a toolchain that's there, its
+ * folders go on PATH in place of the last ones; when it's emptied, they come off. Not on start, so
+ * taking it off PATH by hand sticks.
+ */
+let toolchainHomes = Object.fromEntries(
+  Object.entries(TOOLCHAIN_SETTING).map(([kind, key]) => [kind, settings()[key]]),
+) as Record<ToolchainKind, string>;
+onSettingsChange((s) => {
+  for (const [kind, key] of Object.entries(TOOLCHAIN_SETTING) as [ToolchainKind, (typeof TOOLCHAIN_SETTING)[ToolchainKind]][]) {
+    const value = s[key];
+    if (value === toolchainHomes[kind]) continue;
+    toolchainHomes = { ...toolchainHomes, [kind]: value };
+    void (async () => {
+      const home = await expandHome(value);
+      // Luna's default is the command "luna", which has no folder of its own to add.
+      const clear = !home || (kind === "luna" && !/[\\/]/.test(home));
+      if (!clear && !(await fs.toolchain.status(kind, home).catch(() => null))?.found) return; // half typed
+      if (settings()[key] !== value) return; // a later change won
+      await fs.toolchain.setPath(kind, clear ? "" : home);
+    })().catch(() => undefined);
+  }
+});
+
+/**
  * Asks to install the open project's toolchain when it isn't there (or make, which its build runs):
  * once a session for each project, when it opens or before it builds, unless told not to ask again.
  * Resolves when the window closes, or at once when nothing's missing.
