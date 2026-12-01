@@ -64,7 +64,7 @@ In a project, its `.tide/tide.json` says which calculator it's for (`"calculator
 | Home screen | 26 × 10 | 16 × 8 | 32 x 10 | Adjustable | 
 | Graph screen | 265 × 165 | 95 × 63 | 319 x 209 | 320 x 240 |
 | Color support | Available | Unavailable | Available | Available |
-| CE-only commands | Available | Marked as errors and excluded from the `.8xp` | Available | Available |
+| CE-only commands | Available | Marked as errors and excluded from the `.8xp` | Available | Different series |
 | Output format | `.8xp` | `.8xp` | `.8xp2`| `.tns` |
 
 ## C projects
