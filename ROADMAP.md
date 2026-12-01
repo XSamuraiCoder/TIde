@@ -2,24 +2,6 @@
 
 Where TIde is headed. **Now** is in the nightly builds today; **Next** is planned for the coming releases; **Later** are ideas worth doing that nobody has started yet. Only **Now** is a promise: the rest can move, change or drop off as TIde grows. Ideas and requests are welcome in [issues](https://github.com/XSamuraiCoder/TIde/issues).
 
-## Now: TIde 2.3.0 (in the nightlies)
-
-Already on `main` and in every nightly build ([release notes](RELEASE_NOTES.md)):
-
-- A menu bar, more windows and workspaces
-- New themes (and themes from extensions), bundled fonts and ligatures
-- TilEm runs the TI-73 to 86, with TIde's own link to send programs, groups and Flash apps
-- Shortcuts use Cmd on macOS, and the menus show them the Mac way
-- A resizable side bar, TIde's own dropdowns, and settings that fit the open project
-- A Toolchains section in Settings, and installing the CE toolchain from TIde
-- Extension commands that show only in some projects
-- Linux icon and packaging fixes
-
-Before 2.3.0 is released:
-
-- **Check TilEm on every model.** The TI-84 Plus has been tested end to end; the TI-73, 81, 82, 83, 83 Plus SE, 84 Plus SE, 85 and 86, and sending Flash apps, still need a run each with a real ROM.
-- **Check the Mac shortcuts on a Mac**, above all that ⌘W closes the tab and not the window. macOS's default menu bar has its own ⌘W, which may win.
-
 ## Next
 
 - **macOS:**
