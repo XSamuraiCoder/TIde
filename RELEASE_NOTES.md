@@ -1,4 +1,4 @@
-## TIde 2.2.0
+## TIde 2.3.0
 
 - **A menu bar:** File, Edit, View, Run, Calculator and Help now sit across the top of the window, in place of the Explorer's File menu. Edit has undo, the clipboard, find and replace, go to line and the command palette; View has the side bar's views, the terminal, word wrap, the minimap and line numbers; Run has building, running, the project's `tide.json` scripts and extensions' commands. Hover from one menu to the next, or use ← and →.
 - **More windows** (desktop app): **File → New window** (`Ctrl+Shift+N`) and **Open folder in new window…** let you work on several projects at once. Each window has its own folder, tabs, terminal and Source Control; settings are shared between them.

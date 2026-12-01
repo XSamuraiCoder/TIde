@@ -427,7 +427,7 @@ call its ``dispose()`` to undo it early. TIde disposes them all, and closes the 
 when the extension stops.
 
 About the extension
-   * ``tide.version`` is the running TIde version, such as ``2.2.0``, or ``dev`` in the browser
+   * ``tide.version`` is the running TIde version, such as ``2.3.0``, or ``dev`` in the browser
      build and in development builds.
    * ``tide.extension`` is ``{id, dir, manifest}``: its id, its folder (``tide:<id>`` for a built-in
      extension running from TIde itself in the browser), and its parsed ``extension.json``.

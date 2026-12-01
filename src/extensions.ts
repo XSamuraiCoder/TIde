@@ -1509,7 +1509,7 @@ interface TideChannel {
 }
 /** The API a TIde extension's activate(tide) gets. */
 interface Tide {
-  /** TIde's version, such as "2.2.0", or "dev" in a browser or a development build. */
+  /** TIde's version, such as "2.3.0", or "dev" in a browser or a development build. */
   readonly version: string;
   /** This extension: its id, folder ("tide:<id>" when it runs from TIde itself, in a browser) and extension.json. */
   readonly extension: { id: string; dir: string; manifest: any };
