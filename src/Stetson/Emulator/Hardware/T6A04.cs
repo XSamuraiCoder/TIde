@@ -60,8 +60,8 @@ namespace Stetson.Emulator.Hardware
         /// </summary>
         public byte CurrentColumn
         {
-            get { return this.CurrentColumn; }
-            set { this.CurrentColumn = value; }
+            get { return this.currentColumn; }
+            set { this.currentColumn = value; }
         }
 
         private int wordSize;
@@ -178,8 +178,15 @@ namespace Stetson.Emulator.Hardware
             this.LcdBlendBits = new float[MemoryWidth * MemoryHeight];
             this.LcdBuffer = new int[LcdWidth * LcdHeight];
             this.LcdRectangle = new Rectangle(0, 0, LcdWidth, LcdHeight);
+            this.currentRow = 0;
+            this.currentColumn = 0;
+            this.WordSize = 8;
+            this.AutoIncrementMode = AutoIncrementModes.IncrementColumn;
+            this.Enabled = false;
+            this.ZAddress = 0;
+            this.CachedReadData = 0xFF;
+            this.LastWrittenClockCycles = 0;
             this.Contrast = 63;
-            this.WriteControl(0x04);
         }
 
         private int MemoryBitAddress
