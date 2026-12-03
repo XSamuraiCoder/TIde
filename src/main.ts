@@ -19,6 +19,7 @@ import { PY_CATALOG, watchPython } from "./py2ez80-support";
 import { TI_PYTHON_CATALOG } from "./tipython-support";
 import { ASM_CATALOG, ASM_LANG } from "./asm-support";
 import { getVersion as appVersion } from "@tauri-apps/api/app";
+import { PHONE_QUERY } from "./platform";
 import { createScm } from "./scm";
 import { lineChanges } from "./git-lines";
 import { menuIsOpen, showMenu, type MenuItem } from "./menu";
@@ -571,6 +572,8 @@ function activate(id: string, note?: string) {
   const doc = docs.get(id),
     view = views.get(id);
   if (!doc && !view) return;
+  // On a phone the side bar covers the editor, so picking a file closes it.
+  if (window.matchMedia(PHONE_QUERY).matches) closeSide();
   if (!tabOrder.includes(id)) tabOrder.push(id);
   active = id;
   if (doc) lastDocTab = id;
@@ -3977,6 +3980,21 @@ const fitSide = () => {
 const saveSide = () => { try { localStorage.setItem(SIDE_WIDTH_PREF, String(sideWidth)); } catch { /* storage unavailable */ } };
 fitSide();
 window.addEventListener("resize", fitSide);
+// On a phone the side bar is a screen of its own over the editor (style.css, "Phones"): it starts
+// closed so the editor shows, and closes again once a file is picked.
+const phone = window.matchMedia(PHONE_QUERY);
+/** Hides the side bar, as on a phone once its job (picking a file) is done. */
+const closeSide = () => {
+  app.classList.add("no-side");
+  for (const k of PANES) $(`act-${k}`).setAttribute("aria-pressed", "false");
+  for (const p of extPanes.values()) p.button.setAttribute("aria-pressed", "false");
+};
+const syncPhone = () => {
+  app.classList.toggle("phone", phone.matches);
+  if (phone.matches) closeSide();
+};
+syncPhone();
+phone.addEventListener("change", syncPhone);
 {
   const sash = $("side-resize");
   sash.addEventListener("pointerdown", e => {

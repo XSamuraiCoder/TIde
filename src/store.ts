@@ -1,5 +1,6 @@
 import { invoke } from "@tauri-apps/api/core";
 import { BROWSER, webCalc, webFs } from "./webfs";
+import { DESKTOP_APP } from "./platform";
 
 export interface Store {
   list(): Promise<string[]>;
@@ -40,7 +41,7 @@ const browserStore: Store = {
   },
 };
 
-const isTauri = "__TAURI_INTERNALS__" in window;
+const isTauri = DESKTOP_APP;
 export const store: Store = isTauri ? tauriStore : browserStore;
 
 // ── Project folders and file IO (desktop app only) ─────────────────────────

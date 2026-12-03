@@ -2,7 +2,7 @@
 // Chrome and Edge, and in the desktop app the one serial-shim.ts gives it (TIde's port chooser,
 // with the app's serial commands under it). Both open TI's grey TI-Graph Link the way it needs:
 // 9600 baud, 8 data bits, no parity, 1 stop bit, no flow control, with DTR and RTS on to power it.
-import { isTauri } from "@tauri-apps/api/core";
+import { DESKTOP_APP } from "./platform";
 import type { ByteLink } from "./dbus";
 import { installSerialShim } from "./serial-shim";
 
@@ -24,7 +24,7 @@ export interface WebSerial {
 }
 
 export const webSerial = () => {
-  if (isTauri()) installSerialShim();
+  if (DESKTOP_APP) installSerialShim();
   return (navigator as unknown as { serial?: WebSerial }).serial;
 };
 

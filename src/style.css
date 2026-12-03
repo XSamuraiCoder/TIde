@@ -3363,3 +3363,63 @@ select:is([aria-expanded="true"]) {
 .toolchain-guide:hover {
     text-decoration: underline;
 }
+
+/* ── Phones (a window under 700px wide: an Android phone, or a narrow browser window) ──
+   One thing on screen at a time: the editor, or the side bar over it. The activity bar moves to
+   the bottom as a tab bar, the menu bar scrolls sideways, and the controls are finger-sized.
+   main.ts adds .phone to .app and closes the side bar after a file is picked. ── */
+@media (max-width: 700px) {
+    html, body { overscroll-behavior: none; -webkit-text-size-adjust: 100%; }
+    .app {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: calc(38px + env(safe-area-inset-top)) minmax(0, 1fr) 50px 24px;
+        padding-left: env(safe-area-inset-left);
+        padding-right: env(safe-area-inset-right);
+        box-sizing: border-box;
+    }
+    .menubar {
+        padding-top: env(safe-area-inset-top);
+        overflow-x: auto;
+        overflow-y: hidden;
+        scrollbar-width: none;
+    }
+    .menubar::-webkit-scrollbar { display: none; }
+    .menubar-item { padding: 8px 12px; font-size: 14px; }
+    .app > .workspace { grid-column: 1; grid-row: 2; }
+    .app > .side { grid-column: 1; grid-row: 2; z-index: 20; border-right: 0; }
+    .side-resize { display: none; }
+    .app > .activity {
+        grid-column: 1;
+        grid-row: 3;
+        flex-direction: row;
+        border-top: 1px solid var(--rule);
+        overflow-x: auto;
+        scrollbar-width: none;
+    }
+    .activity::-webkit-scrollbar { display: none; }
+    .activity .logo { display: none; }
+    .activity button {
+        flex: 1 0 48px;
+        height: 100%;
+        border-left: 0;
+        border-top: 2px solid transparent;
+        min-width: 48px;
+    }
+    .activity button[aria-pressed="true"] { border-left-color: transparent; border-top-color: var(--wave-top); }
+    .activity .settings { margin: 0; }
+    .status { grid-row: 4; padding-bottom: env(safe-area-inset-bottom); font-size: 11px; overflow: hidden; }
+    /* Hover-only and keyboard-only things have no room (or no use) here. */
+    .status .status-panel { display: none; }
+    /* Finger-sized rows and buttons; 16px fields so a phone's browser doesn't zoom in on focus. */
+    button, select, summary { min-height: 36px; }
+    input, textarea, select { font-size: 16px; }
+    #tree li, #list li { min-height: 36px; }
+    .tabs { overflow-x: auto; scrollbar-width: none; }
+    dialog { max-width: calc(100vw - 16px); max-height: calc(100dvh - 16px); }
+    .update-dialog { width: calc(100vw - 16px); box-sizing: border-box; }
+}
+@media (pointer: coarse) {
+    /* Touch: no hover to reveal things, and a bigger target for a scrollbar-less drag. */
+    .tabs, .menubar { -webkit-overflow-scrolling: touch; }
+    * { -webkit-tap-highlight-color: transparent; }
+}

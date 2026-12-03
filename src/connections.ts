@@ -6,7 +6,7 @@
 // In the desktop app it lists everything plugged in. A browser only lets a page see devices it was
 // given before, so there "Allow a USB device…" and "Allow a serial port…" ask with the browser's own
 // prompt, and what's allowed joins the list.
-import { isTauri } from "@tauri-apps/api/core";
+import { DESKTOP_APP } from "./platform";
 import { installUsbShim, TI } from "./usb-shim";
 import { openSerialPort, webSerial, type WebSerialPort } from "./serial";
 import { DBUS_MODELS, detectModel, type DbusModel } from "./dbus";
@@ -26,7 +26,7 @@ interface WebUsb {
   tideListAll?(): Promise<USBDeviceLike[]>;
 }
 const webUsb = () => {
-  if (isTauri()) installUsbShim();
+  if (DESKTOP_APP) installUsbShim();
   return (navigator as unknown as { usb?: WebUsb }).usb;
 };
 
@@ -104,7 +104,7 @@ export function chooseConnection(prefer: { via?: "usb" | "serial"; port?: string
     const connect = el("button", { type: "button", className: "primary", disabled: true }, "Connect");
     const cancel = el("button", { type: "button" }, "Cancel");
     const refresh = el("button", { type: "button", title: "Look again" }, "Refresh");
-    const browser = !isTauri();
+    const browser = !DESKTOP_APP;
     const allowUsb = el("button", { type: "button", hidden: !browser || !webUsb(), title: "Your browser asks which USB device to let TIde use" }, "Allow a USB device…");
     const allowSerial = el("button", { type: "button", hidden: !browser || !webSerial(), title: "Your browser asks which serial port to let TIde use" }, "Allow a serial port…");
     const find = el("button", { type: "button", hidden: !webSerial(), title: "Try each serial port and ask what's on it" }, "Find my calculator");

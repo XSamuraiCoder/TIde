@@ -3,7 +3,7 @@
 // do already: find it, and read what it tells USB about itself (its IDs, name, interfaces and
 // endpoints), which is where supporting it starts. TIde doesn't emulate the Evo.
 import { installUsbShim, TI } from "./usb-shim";
-import { isTauri } from "@tauri-apps/api/core";
+import { DESKTOP_APP } from "./platform";
 
 interface UsbEndpoint { endpointNumber: number; direction: string; type: string; packetSize: number }
 interface UsbAlternate { alternateSetting: number; interfaceClass: number; interfaceSubclass: number; interfaceProtocol: number; endpoints: UsbEndpoint[] }
@@ -24,7 +24,7 @@ const hex = (n: number) => `0x${n.toString(16).padStart(4, "0")}`;
 
 /** From a click: asks for the Evo, opens it, and describes it in the console. Returns a summary for the panel. */
 export async function probeEvo(log: (text: string) => void): Promise<string> {
-  if (isTauri()) installUsbShim();
+  if (DESKTOP_APP) installUsbShim();
   const usb = (navigator as unknown as { usb?: { requestDevice(o: unknown): Promise<UsbDevice> } }).usb;
   if (!usb) throw new Error("This browser has no WebUSB. Use Chrome or Edge, or the desktop app.");
   let device: UsbDevice;

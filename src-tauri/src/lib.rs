@@ -1,25 +1,44 @@
+#[cfg(desktop)]
 use std::fs;
+#[cfg(desktop)]
 use std::path::PathBuf;
+#[cfg(desktop)]
 use std::sync::Mutex;
+#[cfg(desktop)]
 use tauri::Manager;
 
+#[cfg(desktop)]
 #[cfg(target_os = "linux")]
 mod desktop_entry;
+#[cfg(desktop)]
 mod askpass;
+#[cfg(desktop)]
 mod calc;
+#[cfg(desktop)]
 mod link;
+#[cfg(desktop)]
 mod emulator;
+#[cfg(desktop)]
 mod git;
+#[cfg(desktop)]
 mod project;
+#[cfg(desktop)]
 mod pty;
+#[cfg(desktop)]
 mod serial;
+#[cfg(desktop)]
 mod shell;
+#[cfg(desktop)]
 mod toolchain;
+#[cfg(desktop)]
 mod update;
+#[cfg(desktop)]
 mod watch;
 
+#[cfg(desktop)]
 const EXTENSION: &str = ".tide.txt";
 
+#[cfg(desktop)]
 /// TI-OS program names: 1–8 chars, A–Z/0–9, first char a letter.
 fn valid_name(name: &str) -> Result<String, String> {
     let name = name.to_ascii_uppercase();
@@ -35,6 +54,7 @@ fn valid_name(name: &str) -> Result<String, String> {
     }
 }
 
+#[cfg(desktop)]
 fn programs_dir(app: &tauri::AppHandle) -> Result<PathBuf, String> {
     let dir = app
         .path()
@@ -45,6 +65,7 @@ fn programs_dir(app: &tauri::AppHandle) -> Result<PathBuf, String> {
     Ok(dir)
 }
 
+#[cfg(desktop)]
 /// The folder extensions are installed in, created if needed.
 #[tauri::command]
 fn extensions_dir(app: tauri::AppHandle) -> Result<String, String> {
@@ -57,6 +78,7 @@ fn extensions_dir(app: tauri::AppHandle) -> Result<String, String> {
     Ok(dir.to_string_lossy().into_owned())
 }
 
+#[cfg(desktop)]
 /// Opens a folder in the system's file manager: the extensions folder, or one inside it.
 #[tauri::command]
 fn reveal_extension(app: tauri::AppHandle, path: Option<String>) -> Result<(), String> {
@@ -84,39 +106,47 @@ fn reveal_extension(app: tauri::AppHandle, path: Option<String>) -> Result<(), S
         .map_err(|e| e.to_string())
 }
 
+#[cfg(desktop)]
 /// .TIdeex files TIde was opened with (double-clicked, or Open with), until the page takes them.
 struct OpenedFiles(Mutex<Vec<String>>);
 
+#[cfg(desktop)]
 fn tideex_paths(args: impl Iterator<Item = String>) -> Vec<String> {
     args.filter(|a| a.to_lowercase().ends_with(".tideex"))
         .collect()
 }
 
+#[cfg(desktop)]
 /// The .TIdeex files TIde was opened with since the page last asked.
 #[tauri::command]
 fn take_opened_files(state: tauri::State<OpenedFiles>) -> Vec<String> {
     std::mem::take(&mut *state.0.lock().unwrap())
 }
 
+#[cfg(desktop)]
 fn program_path(app: &tauri::AppHandle, name: &str) -> Result<PathBuf, String> {
     Ok(programs_dir(app)?.join(format!("{}{EXTENSION}", valid_name(name)?)))
 }
 
+#[cfg(desktop)]
 #[tauri::command]
 fn save_program(app: tauri::AppHandle, name: String, source: String) -> Result<(), String> {
     fs::write(program_path(&app, &name)?, source).map_err(|e| e.to_string())
 }
 
+#[cfg(desktop)]
 #[tauri::command]
 fn load_program(app: tauri::AppHandle, name: String) -> Result<String, String> {
     fs::read_to_string(program_path(&app, &name)?).map_err(|e| e.to_string())
 }
 
+#[cfg(desktop)]
 #[tauri::command]
 fn delete_program(app: tauri::AppHandle, name: String) -> Result<(), String> {
     fs::remove_file(program_path(&app, &name)?).map_err(|e| e.to_string())
 }
 
+#[cfg(desktop)]
 #[tauri::command]
 fn list_programs(app: tauri::AppHandle) -> Result<Vec<String>, String> {
     let mut names: Vec<String> = fs::read_dir(programs_dir(&app)?)
@@ -134,13 +164,14 @@ fn list_programs(app: tauri::AppHandle) -> Result<Vec<String>, String> {
     Ok(names)
 }
 
+#[cfg(desktop)]
 /// When git runs TIde as its askpass (askpass.rs): the exit code, after asking the running TIde.
 /// None when TIde was started to open its window.
 pub fn askpass_client() -> Option<i32> {
     askpass::client()
 }
 
-#[cfg_attr(mobile, tauri::mobile_entry_point)]
+#[cfg(desktop)]
 pub fn run() {
     // On Wayland the window's app ID is GTK's program name (the binary, "tide"), and the desktop
     // finds the window's icon by a .desktop file of that exact name. The bundles install TIde.desktop.
@@ -265,4 +296,16 @@ pub fn run() {
                 }
             }
         });
+}
+
+/// The Android app. The page runs as the web version does (src/platform.ts): its files, toolchain
+/// and emulators are in the page, so the shell only has to show it, open links and pick files.
+#[cfg(mobile)]
+#[tauri::mobile_entry_point]
+pub fn run() {
+    tauri::Builder::default()
+        .plugin(tauri_plugin_opener::init())
+        .plugin(tauri_plugin_dialog::init())
+        .run(tauri::generate_context!())
+        .expect("error while running tauri application");
 }

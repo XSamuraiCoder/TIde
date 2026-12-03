@@ -31,6 +31,9 @@
     "active": true,
     "targets": "all",
     "category": "DeveloperTool",
+    "android": {
+      "minSdkVersion": 24
+    },
     "linux": {
       "deb": {
         "conflicts": ["t-ide"],

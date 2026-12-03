@@ -4,7 +4,7 @@
 // TI-Nspire) or the SilverLink cable (TI-73, 82, 83, 83 Plus, 85, 86, 89, 92…), and reach them
 // through WebUSB (in the desktop app, usb-shim.ts's). The calls are those WebTILP's own page makes.
 import { installUsbShim, withReadTimeouts, TI } from "./usb-shim";
-import { isTauri } from "@tauri-apps/api/core";
+import { DESKTOP_APP } from "./platform";
 
 interface TILibs {
   ccall(name: string, ret: string | null, types: string[], args: unknown[], opts?: { async?: boolean }): unknown;
@@ -45,7 +45,7 @@ function call<T>(lib: TILibs, name: string, ret: string | null, types: string[],
 
 /** Whether this browser can reach a calculator: WebUSB (or the desktop app's) and cross-origin isolation. */
 export function linkSupport(): string | null {
-  if (isTauri()) installUsbShim();
+  if (DESKTOP_APP) installUsbShim();
   if (!(navigator as { usb?: unknown }).usb) return "This browser has no WebUSB. Use Chrome or Edge, or the desktop app.";
   if (!crossOriginIsolated) return "The page isn't cross-origin isolated, which the calculator link needs. Reload it.";
   return null;
