@@ -3407,7 +3407,8 @@ select:is([aria-expanded="true"]) {
     }
     .activity button[aria-pressed="true"] { border-left-color: transparent; border-top-color: var(--wave-top); }
     .activity .settings { margin: 0; }
-    .status { grid-row: 4; padding-bottom: env(safe-area-inset-bottom); font-size: 11px; overflow: hidden; }
+    .status { grid-row: 4; padding-bottom: env(safe-area-inset-bottom); font-size: 11px; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; }
+    .status::-webkit-scrollbar { display: none; }
     /* Hover-only and keyboard-only things have no room (or no use) here. */
     .status .status-panel { display: none; }
     /* Finger-sized rows and buttons; 16px fields so a phone's browser doesn't zoom in on focus. */
@@ -3415,6 +3416,13 @@ select:is([aria-expanded="true"]) {
     input, textarea, select { font-size: 16px; }
     #tree li, #list li { min-height: 36px; }
     .tabs { overflow-x: auto; scrollbar-width: none; }
+    /* There is no hover to reveal a tab's close button, and 20px is too small to tap. */
+    .tab .close { visibility: visible; width: 32px; height: 32px; font-size: 18px; }
+    /* The Install button stays in view at the menu bar's right end while the menus scroll under it. */
+    .install-app { position: sticky; right: 8px; flex: none; height: 28px; margin-right: 8px; }
+    /* Settings: the text over its control, not beside it (side by side leaves the text a thin column). */
+    .setting { flex-direction: column; align-items: stretch; gap: 10px; }
+    .setting-control select { width: 100%; }
     dialog { max-width: calc(100vw - 16px); max-height: calc(100dvh - 16px); }
     .update-dialog { width: calc(100vw - 16px); box-sizing: border-box; }
 }

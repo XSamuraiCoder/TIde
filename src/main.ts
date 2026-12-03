@@ -5109,12 +5109,15 @@ $("act-scm").addEventListener("click", () => showPane("scm", true));
 $("act-ext").addEventListener("click", () => showPane("ext", true));
 $("act-calc").addEventListener(
   "click",
-  () =>
+  () => {
+    // On a phone the side bar covers the editor area, where the calculator opens: close it first.
+    if (phone.matches) closeSide();
     void (active === CALC_TAB
       ? closeTab(CALC_TAB)
       : views.has(CALC_TAB)
         ? activate(CALC_TAB)
-        : calc.show()),
+        : calc.show());
+  },
 );
 $("calc-cemu").addEventListener("click", () => void runInCemu());
 $("status-branch").addEventListener("click", () => void scm.pickBranch());
