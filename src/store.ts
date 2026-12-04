@@ -191,6 +191,8 @@ export interface Fs {
   extensionsDir(): Promise<string>;
   /** Opens the extensions folder, or a folder in it, in the system's file manager. */
   revealExtension(path?: string): Promise<void>;
+  /** Opens the folder a file or folder is in, in the system's file manager, with it selected where that can. */
+  revealPath(path: string): Promise<void>;
   /** .TIdeex files TIde was opened with, since this was last asked. */
   takeOpenedFiles(): Promise<string[]>;
   deletePath(path: string, permanent: boolean): Promise<void>;
@@ -365,6 +367,7 @@ const baseFs: Fs = isTauri
       extensionsDir: () => invoke<string>("extensions_dir"),
       revealExtension: (path) =>
         invoke<void>("reveal_extension", { path: path ?? null }),
+      revealPath: (path) => invoke<void>("reveal_path", { path }),
       takeOpenedFiles: () => invoke<string[]>("take_opened_files"),
       deletePath: (path, permanent) =>
         invoke<void>("delete_path", { path, permanent }),
@@ -443,6 +446,7 @@ const baseFs: Fs = isTauri
       createDir: webFs.createDir,
       extensionsDir: webFs.extensionsDir,
       revealExtension: desktopOnly,
+      revealPath: desktopOnly,
       takeOpenedFiles: async () => [],
       deletePath: (path) => webFs.deletePath(path),
       movePath: webFs.movePath,
@@ -493,6 +497,7 @@ function androidNative(base: Fs): Fs {
       return dir;
     },
     revealExtension: async () => {},
+    revealPath: unsupported,
     takeOpenedFiles: async () => [],
     async findClibs(root, cedev) {
       for (const dir of [root && `${root}/bin`, root && `${root}/lib`, root, cedev && `${cedev}/lib`]) {

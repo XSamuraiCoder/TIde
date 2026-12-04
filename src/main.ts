@@ -4755,6 +4755,12 @@ function deleteItems(path: string, isDir: boolean): MenuItem[] {
     : [trash, permanent];
 }
 
+/** "Open containing folder": the desktop app's file manager, for a real file or folder (not the web version's browser storage, nor the phone's private folder). */
+function revealItems(path: string): MenuItem[] {
+  if (!fs.desktop || fs.android) return [];
+  return [{ label: "Open containing folder", run: () => void fs.revealPath(path).catch((e) => setMessage(String(e))) }];
+}
+
 /** Menu items for a folder: the project's root or one inside it. */
 function folderItems(path: string, isRoot: boolean): MenuItem[] {
   return [
@@ -4775,6 +4781,7 @@ function folderItems(path: string, isRoot: boolean): MenuItem[] {
       label: "Copy name",
       run: () => void copy(baseName(path), baseName(path)),
     },
+    ...revealItems(path),
     "-",
     {
       label: "Refresh",
@@ -4875,6 +4882,7 @@ function menuFor(target: HTMLElement): MenuItem[] | null {
       "-",
       { label: "Copy path", run: () => void copy(path, "path") },
       { label: "Copy name", run: () => void copy(name, name) },
+      ...revealItems(path),
       "-",
       {
         label: "Refresh",
@@ -4909,6 +4917,7 @@ function menuFor(target: HTMLElement): MenuItem[] | null {
         ? [
             "-" as const,
             { label: "Copy path", run: () => void copy(path, "path") },
+            ...revealItems(path),
           ]
         : []),
     ];
@@ -5039,6 +5048,7 @@ function editorMenu(position: monaco.IPosition | null): MenuItem[] {
     },
     "-",
     ...extensionItems(),
+    ...(doc.id.startsWith("file:") ? [...(revealItems(doc.id.slice(5)).length ? ["-" as const] : []), ...revealItems(doc.id.slice(5))] : []),
   ];
 }
 

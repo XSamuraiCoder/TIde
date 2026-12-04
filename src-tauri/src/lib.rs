@@ -107,6 +107,38 @@ fn reveal_extension(app: tauri::AppHandle, path: Option<String>) -> Result<(), S
 }
 
 #[cfg(desktop)]
+/// Opens the folder a file or folder is in, in the system's file manager, with it selected where the
+/// file manager can (Explorer, Finder); elsewhere the folder opens.
+#[tauri::command]
+fn reveal_path(path: String) -> Result<(), String> {
+    let p = PathBuf::from(&path);
+    if !p.exists() {
+        return Err(format!("{path} doesn't exist."));
+    }
+    #[cfg(target_os = "windows")]
+    let mut cmd = {
+        let mut c = std::process::Command::new("explorer");
+        // explorer exits with 1 even when it works, and wants the backslashes.
+        c.arg(format!("/select,{}", path.replace('/', "\\")));
+        c
+    };
+    #[cfg(target_os = "macos")]
+    let mut cmd = {
+        let mut c = std::process::Command::new("open");
+        c.arg("-R").arg(&p);
+        c
+    };
+    #[cfg(not(any(target_os = "windows", target_os = "macos")))]
+    let mut cmd = {
+        let dir = p.parent().map(PathBuf::from).unwrap_or(p.clone());
+        let mut c = std::process::Command::new("xdg-open");
+        c.arg(dir);
+        c
+    };
+    cmd.spawn().map(|_| ()).map_err(|e| e.to_string())
+}
+
+#[cfg(desktop)]
 /// .TIdeex files TIde was opened with (double-clicked, or Open with), until the page takes them.
 struct OpenedFiles(Mutex<Vec<String>>);
 
@@ -258,6 +290,7 @@ pub fn run() {
             calc::find_clibs,
             extensions_dir,
             reveal_extension,
+            reveal_path,
             take_opened_files,
             shell::shell_run,
             shell::shell_input,
