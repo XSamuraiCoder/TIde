@@ -1,6 +1,6 @@
 import { invoke } from "@tauri-apps/api/core";
 import { BROWSER, webCalc, webFs } from "./webfs";
-import { DESKTOP_APP } from "./platform";
+import { ANDROID_APP, DESKTOP_APP } from "./platform";
 
 export interface Store {
   list(): Promise<string[]>;
@@ -41,8 +41,15 @@ const browserStore: Store = {
   },
 };
 
-const isTauri = DESKTOP_APP;
-export const store: Store = isTauri ? tauriStore : browserStore;
+/** The pref that turns on the Android app's native toolchain (toolchain/android): files are real files and builds run native programs, as on the desktop. */
+export const ANDROID_NATIVE_PREF = "tide-pref-android-native";
+/** The Android app running native, from the File menu's "Native toolchain" (the web path stays the default). */
+export const NATIVE_ANDROID = (() => {
+  try { return ANDROID_APP && localStorage.getItem(ANDROID_NATIVE_PREF) === "1"; } catch { return false; }
+})();
+const isTauri = DESKTOP_APP || NATIVE_ANDROID;
+// Programs saved with a name are the desktop app's (lib.rs); the Android app keeps them in the page.
+export const store: Store = DESKTOP_APP ? tauriStore : browserStore;
 
 // ── Project folders and file IO (desktop app only) ─────────────────────────
 
@@ -137,6 +144,8 @@ export interface Fs {
   desktop: boolean;
   /** The web version. */
   web: boolean;
+  /** The Android app running its native toolchain: the desktop's files, shell and builds, without git, USB, the CEmu app or updates. */
+  android?: boolean;
   /** Web only: opens or makes a project kept in the browser's storage. */
   pickBrowserProject?(): Promise<string | null>;
   calc: CalcFiles;
@@ -278,7 +287,7 @@ function runShell(
   };
 }
 
-export const fs: Fs = isTauri
+const baseFs: Fs = isTauri
   ? {
       available: true,
       desktop: true,
@@ -465,3 +474,42 @@ export const fs: Fs = isTauri
         stash: desktopOnly,
       },
     };
+
+/** The Android app's native mode: the desktop's commands for files, shells, the terminal and the toolchain (lib.rs registers them), the page's own emulators, and none of git, USB, serial or the CEmu app. */
+function androidNative(base: Fs): Fs {
+  const home = () => invoke<string>("android_home");
+  const unsupported = async (): Promise<never> => {
+    throw new Error("That isn't available in the Android app.");
+  };
+  return {
+    ...base,
+    android: true,
+    calc: webCalc,
+    pickFolder: home, // the app's own projects folder: the toolchain's programs can only reach files there
+    homeDir: home,
+    extensionsDir: async () => {
+      const dir = (await home()).replace(/\/projects$/, "/extensions");
+      await base.createDir(dir).catch(() => {});
+      return dir;
+    },
+    revealExtension: async () => {},
+    takeOpenedFiles: async () => [],
+    async findClibs(root, cedev) {
+      for (const dir of [root && `${root}/bin`, root && `${root}/lib`, root, cedev && `${cedev}/lib`]) {
+        if (!dir) continue;
+        const path = `${dir}/clibs.8xg`;
+        if (await base.readBinary(path).then(() => true, () => false)) return path;
+      }
+      return null;
+    },
+    toolchain: { ...base.toolchain, setPath: async () => {} },
+    emulator: { status: async () => null, install: unsupported, stage: unsupported, run: unsupported },
+    git: {
+      status: unsupported, show: unsupported, stage: unsupported, unstage: unsupported, commit: unsupported,
+      push: unsupported, pull: unsupported, fetch: unsupported, init: unsupported, discard: unsupported,
+      branches: unsupported, switchBranch: unsupported, stash: unsupported,
+    },
+  };
+}
+
+export const fs: Fs = NATIVE_ANDROID ? androidNative(baseFs) : baseFs;

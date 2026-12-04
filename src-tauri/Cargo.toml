@@ -36,6 +36,14 @@ nusb = "0.2.9"
 portable-pty = "0.9.0"
 serialport = "4.10.1"
 
+# The Android app's: native shells and builds (the downloaded CE toolchain), and downloading it.
+[target.'cfg(target_os = "android")'.dependencies]
+portable-pty = "0.9.0"
+notify = "8"
+ureq = "2"
+flate2 = "1"
+tar = "0.4"
+
 [target.'cfg(target_os = "linux")'.dependencies]
 glib = "0.18"
 # The updater's fallback on Linux unpacks the release's .tar.gz (update.rs).

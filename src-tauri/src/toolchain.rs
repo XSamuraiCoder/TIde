@@ -86,6 +86,11 @@ fn display(path: PathBuf) -> String {
     path.to_string_lossy().into_owned()
 }
 
+/// Where the Android toolchain is downloaded from: the tarball toolchain/android/build.sh makes, on
+/// this repository's "android-toolchain" release (.github/workflows/toolchain-android.yml).
+#[cfg(target_os = "android")]
+const ANDROID_TOOLCHAIN_URL: &str = "https://github.com/XSamuraiCoder/TIde/releases/download/android-toolchain/CEdev-android-arm64.tar.gz";
+
 /// The release file for this platform.
 fn cedev_asset() -> Result<&'static str, String> {
     if cfg!(target_os = "windows") {
@@ -134,6 +139,41 @@ fn find_cedev(dir: &Path, depth: u32) -> Option<PathBuf> {
 
 /// Downloads the CE toolchain's release for this platform into TIde's data folder
 /// (toolchains/CEdev) and returns its folder, for Settings → CE toolchain folder.
+/// Android: downloads the toolchain tarball (no curl or tar on a phone) and unpacks it, keeping the
+/// programs' permissions, into <app data>/toolchains/CEdev.
+#[cfg(target_os = "android")]
+#[tauri::command(async)]
+pub fn toolchain_install_ce(app: tauri::AppHandle) -> Result<String, String> {
+    let base = app.path().app_data_dir().map_err(|e| e.to_string())?.join("toolchains");
+    let target = base.join("CEdev");
+    let work = base.join("download");
+    let _ = fs::remove_dir_all(&work);
+    fs::create_dir_all(&work).map_err(|e| e.to_string())?;
+    let response = ureq::get(ANDROID_TOOLCHAIN_URL)
+        .call()
+        .map_err(|e| format!("Downloading the CE toolchain failed: {e}. The Android toolchain may not be published yet."))?;
+    let decoder = flate2::read::GzDecoder::new(response.into_reader());
+    let mut archive = tar::Archive::new(decoder);
+    archive.set_preserve_permissions(true);
+    archive.unpack(&work).map_err(|e| format!("Unpacking the CE toolchain failed: {e}"))?;
+    let found = find_cedev(&work, 3).ok_or_else(|| "The CE toolchain's download has no toolchain in it.".to_string())?;
+    let _ = fs::remove_dir_all(&target);
+    fs::rename(&found, &target).map_err(|e| format!("Couldn't move the CE toolchain into place: {e}"))?;
+    let _ = fs::remove_dir_all(&work);
+    Ok(display(target))
+}
+
+/// Android: the folder projects live in (the app's own storage, so the toolchain's programs can read
+/// and write them), created if needed.
+#[cfg(target_os = "android")]
+#[tauri::command]
+pub fn android_home(app: tauri::AppHandle) -> Result<String, String> {
+    let dir = app.path().app_data_dir().map_err(|e| e.to_string())?.join("projects");
+    fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
+    Ok(display(dir))
+}
+
+#[cfg(not(target_os = "android"))]
 #[tauri::command(async)]
 pub fn toolchain_install_ce(app: tauri::AppHandle) -> Result<String, String> {
     let base = app.path().app_data_dir().map_err(|e| e.to_string())?.join("toolchains");
@@ -209,6 +249,13 @@ fn toolchain_bin_dirs(kind: &str, home: &str) -> Vec<PathBuf> {
 /// place of the folders TIde put there for it before. An empty setting takes them off.
 #[tauri::command(async)]
 pub fn toolchain_set_path(kind: String, home: Option<String>) -> Result<(), String> {
+    // A phone has no login shell startup files to put a PATH in: builds add the toolchain's folders themselves.
+    #[cfg(target_os = "android")]
+    {
+        let _ = (kind, home);
+        return Ok(());
+    }
+    #[cfg(not(target_os = "android"))]
     set_user_path(&kind, &toolchain_bin_dirs(&kind, home.as_deref().unwrap_or("")))
 }
 

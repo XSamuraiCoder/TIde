@@ -20,19 +20,19 @@ mod link;
 mod emulator;
 #[cfg(desktop)]
 mod git;
-#[cfg(desktop)]
+#[cfg(any(desktop, target_os = "android"))]
 mod project;
-#[cfg(desktop)]
+#[cfg(any(desktop, target_os = "android"))]
 mod pty;
 #[cfg(desktop)]
 mod serial;
-#[cfg(desktop)]
+#[cfg(any(desktop, target_os = "android"))]
 mod shell;
-#[cfg(desktop)]
+#[cfg(any(desktop, target_os = "android"))]
 mod toolchain;
 #[cfg(desktop)]
 mod update;
-#[cfg(desktop)]
+#[cfg(any(desktop, target_os = "android"))]
 mod watch;
 
 #[cfg(desktop)]
@@ -298,9 +298,50 @@ pub fn run() {
         });
 }
 
-/// The Android app. The page runs as the web version does (src/platform.ts): its files, toolchain
-/// and emulators are in the page, so the shell only has to show it, open links and pick files.
-#[cfg(mobile)]
+/// The Android app. Files are real files in the app's own folder, builds and the terminal run native
+/// programs (the CE toolchain TIde downloads on first run, toolchain.rs), and the page uses the same
+/// commands as the desktop app for them (src/store.ts). The calculator emulators still run in the
+/// page, and there's no git, USB, serial port or CEmu app on a phone.
+#[cfg(target_os = "android")]
+#[tauri::mobile_entry_point]
+pub fn run() {
+    tauri::Builder::default()
+        .manage(shell::Shells::default())
+        .manage(pty::Ptys::default())
+        .manage(watch::FolderWatch::default())
+        .plugin(tauri_plugin_opener::init())
+        .plugin(tauri_plugin_dialog::init())
+        .invoke_handler(tauri::generate_handler![
+            project::list_dir,
+            project::read_text_file,
+            project::write_text_file,
+            project::write_binary_file,
+            project::run_make,
+            project::read_binary_file,
+            project::run_command,
+            project::create_dir,
+            project::delete_path,
+            project::move_path,
+            toolchain::toolchain_status,
+            toolchain::toolchain_install_ce,
+            toolchain::toolchain_set_path,
+            toolchain::android_home,
+            shell::shell_run,
+            shell::shell_input,
+            shell::shell_stop,
+            shell::shell_forget,
+            pty::pty_open,
+            pty::pty_write,
+            pty::pty_resize,
+            pty::pty_kill,
+            watch::watch_folder
+        ])
+        .run(tauri::generate_context!())
+        .expect("error while running tauri application");
+}
+
+/// Other mobile platforms (iOS isn't built): the page only.
+#[cfg(all(mobile, not(target_os = "android")))]
 #[tauri::mobile_entry_point]
 pub fn run() {
     tauri::Builder::default()

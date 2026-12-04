@@ -46,7 +46,8 @@ fn shell_command(line: &str) -> Command {
     #[cfg(not(windows))]
     {
         use std::os::unix::process::CommandExt;
-        let mut c = Command::new("/bin/sh");
+        // Android's shell is /system/bin/sh (toybox's commands: cp, mkdir, rm, ...).
+        let mut c = Command::new(if cfg!(target_os = "android") { "/system/bin/sh" } else { "/bin/sh" });
         c.arg("-c").arg(line);
         c.process_group(0); // so Stop ends everything the line started
         c

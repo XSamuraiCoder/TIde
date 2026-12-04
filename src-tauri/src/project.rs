@@ -78,6 +78,8 @@ pub fn delete_path(path: String, permanent: bool) -> Result<(), String> {
     if !p.exists() {
         return Err(format!("{path} doesn't exist."));
     }
+    // A phone has no Recycle Bin: deleting is for good there (the page asks first).
+    #[cfg(not(target_os = "android"))]
     if !permanent {
         return trash::delete(p).map_err(|e| format!("Couldn't move it to the Recycle Bin: {e}"));
     }

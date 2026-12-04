@@ -47,8 +47,9 @@ fn default_shell() -> CommandBuilder {
     }
     #[cfg(not(windows))]
     {
-        let shell = std::env::var("SHELL").ok().filter(|s| std::path::Path::new(s).exists()).unwrap_or_else(|| "/bin/sh".into());
+        let shell = std::env::var("SHELL").ok().filter(|s| std::path::Path::new(s).exists()).unwrap_or_else(|| if cfg!(target_os = "android") { "/system/bin/sh".into() } else { "/bin/sh".into() });
         let mut cmd = CommandBuilder::new(shell);
+        #[cfg(not(target_os = "android"))]
         cmd.arg("-l"); // a login shell, so its PATH is the user's own (as Terminal.app starts it)
         cmd
     }

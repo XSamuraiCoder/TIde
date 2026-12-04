@@ -97,7 +97,7 @@ import { createExtensionsView } from "./extensions-view";
 import { createPanel } from "./panel";
 import { assemble, programName } from "./spasm";
 import { runWebMake } from "./webmake";
-import { fs, gitTop, normalizeName, store, type Entry, type GitStatus, type ToolchainKind, type ToolchainStatus } from "./store";
+import { ANDROID_NATIVE_PREF, NATIVE_ANDROID, fs, gitTop, normalizeName, store, type Entry, type GitStatus, type ToolchainKind, type ToolchainStatus } from "./store";
 
 (self as unknown as { MonacoEnvironment: object }).MonacoEnvironment = {
   getWorker: (_: unknown, label: string) =>
@@ -5265,6 +5265,17 @@ function fileMenu(): MenuItem[] {
       run: () => void openProjectFile(),
     },
     { label: "Settings", shortcut: "Ctrl+,", run: openSettings },
+    // The Android app builds with the web version's toolchain unless this is on (see store.ts).
+    ...(ANDROID_APP
+      ? [{
+          label: "Native toolchain (restarts TIde)",
+          checked: NATIVE_ANDROID,
+          run: () => {
+            try { localStorage.setItem(ANDROID_NATIVE_PREF, NATIVE_ANDROID ? "0" : "1"); } catch { /* storage unavailable */ }
+            location.reload();
+          },
+        }]
+      : []),
     "-",
     {
       label: "Close tab",
@@ -5596,9 +5607,9 @@ renderTree();
 
 // Desktop builds check their update channel for an update; the status bar shows the version and
 // checks on click. The web version has neither: its version button stays hidden.
-if (fs.web) {
-  // What only the desktop app has: the CEmu app, source control and the terminal.
-  for (const id of ["calc-cemu", "act-scm", "panel-tab-terminal", "status-terminal", "panel-new-terminal"])
+if (fs.web || fs.android) {
+  // What only the desktop app has: the CEmu app, source control and (in the web version) the terminal.
+  for (const id of ["calc-cemu", "act-scm", ...(fs.web ? ["panel-tab-terminal", "status-terminal", "panel-new-terminal"] : [])])
     $(id).hidden = true;
 }
 
