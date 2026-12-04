@@ -5323,6 +5323,8 @@ function viewMenu(): MenuItem[] {
   const sideShown = !app.classList.contains("no-side");
   return [
     { label: "Explorer", run: () => showPane("files") },
+    // The phone layout has no bottom view bar, so the calculator opens from here too.
+    { label: "Calculator", run: () => $("act-calc").click() },
     ...(fs.desktop ? [{ label: "Source Control", shortcut: "Ctrl+Shift+G", run: () => showPane("scm") }] : []),
     { label: "Docs", shortcut: "Ctrl+Shift+J", run: () => showPane("docs") },
     { label: "Extensions", shortcut: "Ctrl+Shift+X", run: () => showPane("ext") },
@@ -5593,62 +5595,8 @@ if (fs.web) {
   // What only the desktop app has: the CEmu app, source control and the terminal.
   for (const id of ["calc-cemu", "act-scm", "panel-tab-terminal", "status-terminal", "panel-new-terminal"])
     $(id).hidden = true;
-  // The nightly web version, built from every push to main at /TIde/nightly/, says so in its tab.
-  setUpInstall(nightlyWeb);
 }
 
-/**
- * The web version's Install button, at the top right: TIde as an app from this browser (it's a PWA,
- * see vite.config.ts), or the desktop app. The browser offers installing when it can
- * (beforeinstallprompt, in Chrome and Edge); others install from their own menu, and the button
- * says how. Hidden once TIde runs as an installed app.
- */
-function setUpInstall(nightly: boolean) {
-  type InstallPrompt = Event & { prompt(): Promise<void>; userChoice: Promise<{ outcome: string }> };
-  let offer: InstallPrompt | null = null;
-  const name = nightly ? "TIde Nightly" : "TIde";
-  const button = h("button", { type: "button", id: "install-app", className: "install-app", title: `Install ${name}` },
-    h("span", { ariaHidden: "true" }, "⤓"), "Install");
-  $("menubar").append(button); // at the menu bar's right end
-  const installed = () => matchMedia("(display-mode: standalone)").matches || matchMedia("(display-mode: window-controls-overlay)").matches;
-  button.hidden = installed();
-  window.addEventListener("beforeinstallprompt", (e) => {
-    e.preventDefault(); // the button offers it instead of the browser's own bar
-    offer = e as InstallPrompt;
-  });
-  window.addEventListener("appinstalled", () => {
-    button.hidden = true;
-    offer = null;
-    setMessage(`Installed ${name}: it opens from your apps, and offline too.`);
-  });
-  const howTo = () => {
-    const ua = navigator.userAgent;
-    if (/Firefox\//.test(ua)) return "Firefox can't install sites as apps. Open TIde in Chrome or Edge to install it, or get the desktop app.";
-    if (/Safari\//.test(ua) && !/Chrome\/|Chromium\/|Edg\//.test(ua))
-      return /iPhone|iPad/.test(ua) ? "In Safari, tap Share, then Add to Home Screen." : "In Safari, choose File → Add to Dock.";
-    return "Use your browser's menu: Install TIde (or Apps → Install this site as an app).";
-  };
-  button.addEventListener("click", () => {
-    const r = button.getBoundingClientRect();
-    showMenu(r.right, r.bottom + 2, [
-      {
-        label: `Install ${name} in this browser`,
-        run: () => {
-          if (!offer) return setMessage(howTo());
-          const asked = offer;
-          offer = null; // a prompt can be shown only once
-          void asked.prompt().then(() => asked.userChoice).then((choice) => {
-            if (choice.outcome !== "accepted") setMessage("Not installed. The Install button can ask again after the page reloads.");
-          });
-        },
-      },
-      {
-        label: "Download the desktop app",
-        run: () => window.open("https://github.com/XSamuraiCoder/TIde/releases/latest", "_blank", "noopener"),
-      },
-    ]);
-  });
-}
 if (fs.desktop) {
   const version = $<HTMLButtonElement>("version");
   version.hidden = false;

@@ -824,16 +824,29 @@ export function createCalc(opts: {
       ((paneW - BEZEL) * 3) / 4 + BEZEL,
       760,
     );
-    const keypad = withKeypad >= KEYPAD_MIN;
-    const paneH = keypad
-      ? withKeypad
-      : Math.max(120, Math.min(h, ((w - BEZEL) * 3) / 4 + BEZEL, 760));
+    // Stacked (a phone, a narrow window): never drop the keypad; the screen keeps its natural size
+    // and the keypad sits under it, with the body scrolling when they don't both fit.
+    const keypad = stacked || withKeypad >= KEYPAD_MIN;
+    // Stacked, the screen and keypad share one width, chosen so both fit the height (screen is
+    // 0.75W+7 tall, keypad 1.15W); below 220px wide the body scrolls instead.
+    const stackW = Math.max(220, Math.min(w, (h - GAP / 2 - 7) / 1.9, 520));
+    const paneH = stacked
+      ? Math.max(120, ((stackW - BEZEL) * 3) / 4 + BEZEL)
+      : keypad
+        ? withKeypad
+        : Math.max(120, Math.min(h, ((w - BEZEL) * 3) / 4 + BEZEL, 760));
     const innerW = Math.floor(((paneH - BEZEL) * 4) / 3),
       innerH = Math.floor(paneH - BEZEL);
     body.classList.toggle("stacked", stacked);
     body.classList.toggle("no-keypad", !keypad);
     body.style.setProperty("--pane-w", `${innerW + BEZEL}px`);
     body.style.setProperty("--pane-h", `${Math.floor(paneH)}px`);
+    // Stacked, the keypad is as wide as the screen and taller than it, like the real thing.
+    const screenW = innerW + BEZEL;
+    body.style.setProperty(
+      "--keypad-h",
+      `${stacked ? Math.floor(screenW * 1.15) : Math.floor(paneH)}px`,
+    );
     // The screen keeps its own shape (4:3 on the CE, 3:2 or 2:1 on the others) inside the pane.
     const aspect = frame.width / frame.height;
     const cssW = Math.min(innerW, innerH * aspect),

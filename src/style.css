@@ -573,17 +573,6 @@ body {
     min-height: 0;
     background: var(--paper);
 }
-/* The web version's Install button (main.ts setUpInstall): at the menu bar's right end. */
-.install-app {
-    margin-left: auto; height: 22px;
-    display: flex; align-items: center; gap: 6px; padding: 0 12px;
-    font: 600 12px var(--ui); color: var(--navy); background: var(--key);
-    border: 0; border-radius: 999px; cursor: pointer;
-    box-shadow: 0 1px 6px rgba(0, 0, 0, .25);
-}
-.install-app:hover { filter: brightness(1.08); }
-.install-app span { font-size: 13px; line-height: 1; }
-.install-app[hidden] { display: none; }
 .tabs {
     display: flex;
     height: 35px;
@@ -1397,6 +1386,10 @@ body {
 .calc-body.stacked,
 .calc-body.no-keypad {
     grid-template-columns: var(--pane-w, 420px);
+}
+.calc-body.stacked {
+    grid-template-rows: var(--pane-h, 340px) var(--keypad-h, 340px);
+    grid-auto-rows: var(--keypad-h, 340px);
 }
 /* Too little room for a usable keypad (calc.ts fit()): just the screen. */
 .calc-body.no-keypad .calc-keypad {
@@ -3372,7 +3365,7 @@ select:is([aria-expanded="true"]) {
     html, body { overscroll-behavior: none; -webkit-text-size-adjust: 100%; }
     .app {
         grid-template-columns: minmax(0, 1fr);
-        grid-template-rows: calc(38px + env(safe-area-inset-top)) minmax(0, 1fr) 50px 24px;
+        grid-template-rows: calc(38px + env(safe-area-inset-top)) minmax(0, 1fr) 24px;
         padding-left: env(safe-area-inset-left);
         padding-right: env(safe-area-inset-right);
         box-sizing: border-box;
@@ -3388,26 +3381,9 @@ select:is([aria-expanded="true"]) {
     .app > .workspace { grid-column: 1; grid-row: 2; }
     .app > .side { grid-column: 1; grid-row: 2; z-index: 20; border-right: 0; }
     .side-resize { display: none; }
-    .app > .activity {
-        grid-column: 1;
-        grid-row: 3;
-        flex-direction: row;
-        border-top: 1px solid var(--rule);
-        overflow-x: auto;
-        scrollbar-width: none;
-    }
-    .activity::-webkit-scrollbar { display: none; }
-    .activity .logo { display: none; }
-    .activity button {
-        flex: 1 0 48px;
-        height: 100%;
-        border-left: 0;
-        border-top: 2px solid transparent;
-        min-width: 48px;
-    }
-    .activity button[aria-pressed="true"] { border-left-color: transparent; border-top-color: var(--wave-top); }
-    .activity .settings { margin: 0; }
-    .status { grid-row: 4; padding-bottom: env(safe-area-inset-bottom); font-size: 11px; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; }
+    /* No bottom tab bar: the views open from the View menu (the same entries the activity bar has). */
+    .app > .activity { display: none; }
+    .status { grid-row: 3; padding-bottom: env(safe-area-inset-bottom); font-size: 11px; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; }
     .status::-webkit-scrollbar { display: none; }
     /* Hover-only and keyboard-only things have no room (or no use) here. */
     .status .status-panel { display: none; }
@@ -3418,11 +3394,13 @@ select:is([aria-expanded="true"]) {
     .tabs { overflow-x: auto; scrollbar-width: none; }
     /* There is no hover to reveal a tab's close button, and 20px is too small to tap. */
     .tab .close { visibility: visible; width: 32px; height: 32px; font-size: 18px; }
-    /* The Install button stays in view at the menu bar's right end while the menus scroll under it. */
-    .install-app { position: sticky; right: 8px; flex: none; height: 28px; margin-right: 8px; }
     /* Settings: the text over its control, not beside it (side by side leaves the text a thin column). */
     .setting { flex-direction: column; align-items: stretch; gap: 10px; }
     .setting-control select { width: 100%; }
+    /* Emulator tab: screen over keypad, scrolling if needed; tighter padding to use the width. */
+    .calc-body { padding: 8px 8px 8px; gap: 12px; -webkit-overflow-scrolling: touch; }
+    .calc-bar button { min-height: 36px; }
+    .calc-keypad .key { touch-action: manipulation; user-select: none; -webkit-user-select: none; }
     dialog { max-width: calc(100vw - 16px); max-height: calc(100dvh - 16px); }
     .update-dialog { width: calc(100vw - 16px); box-sizing: border-box; }
 }
