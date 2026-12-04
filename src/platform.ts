@@ -18,3 +18,6 @@ export const TOUCH = matchMedia("(pointer: coarse)").matches;
 
 /** The window is phone-sized (as opposed to a tablet's or a desktop's). */
 export const PHONE_QUERY = "(max-width: 700px)";
+
+/** The Android app itself (the Tauri shell), as opposed to a page in an Android browser. */
+export const ANDROID_APP = ANDROID && "__TAURI_INTERNALS__" in window;

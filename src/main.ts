@@ -19,7 +19,7 @@ import { PY_CATALOG, watchPython } from "./py2ez80-support";
 import { TI_PYTHON_CATALOG } from "./tipython-support";
 import { ASM_CATALOG, ASM_LANG } from "./asm-support";
 import { getVersion as appVersion } from "@tauri-apps/api/app";
-import { PHONE_QUERY } from "./platform";
+import { ANDROID_APP, PHONE_QUERY } from "./platform";
 import { createScm } from "./scm";
 import { lineChanges } from "./git-lines";
 import { menuIsOpen, showMenu, type MenuItem } from "./menu";
@@ -58,7 +58,7 @@ import {
  */
 const updater = import.meta.env.MODE === "web" ? null : () => import("./updater");
 const checkForUpdate = (say: (text: string) => void, quiet = false) =>
-  updater ? updater().then((u) => u.checkForUpdate(say, quiet)) : Promise.resolve();
+  ANDROID_APP ? import("./android-update").then((u) => u.checkAndroidUpdate(say, quiet)) : updater ? updater().then((u) => u.checkForUpdate(say, quiet)) : Promise.resolve();
 import {
   CONFIG_DIR,
   CONFIG_FILE,
@@ -1842,7 +1842,7 @@ function settingRows(): Row[] {
     {
       section: "Updates",
       label: "Check for updates on start",
-      description: "Look for a newer TIde when it starts. Desktop app only.",
+      description: "Look for a newer TIde when it starts. The desktop app and the Android app.",
       control: toggle("checkUpdates"),
     },
     {
@@ -1939,7 +1939,12 @@ function settingRows(): Row[] {
   // control, the TI-Nspire's command-line tools, and the Recycle Bin (a browser deletes for good).
   const desktopOnly = new Set(["Updates", "Source control", "Toolchains"]);
   const available = fs.web
-    ? rows.filter((r) => !desktopOnly.has(r.section) && r.label !== "Shift for permanent delete")
+    ? rows.filter(
+        (r) =>
+          // The Android app updates itself from GitHub's releases (android-update.ts): stable only.
+          (ANDROID_APP && r.section === "Updates" ? r.label !== "Update channel" : !desktopOnly.has(r.section)) &&
+          r.label !== "Shift for permanent delete",
+      )
     : rows;
   // Settings for a kind of project show only while one is open, and only those that fit it, until
   // you ask for all of them. With no folder open, none of them show.
@@ -5597,7 +5602,7 @@ if (fs.web) {
     $(id).hidden = true;
 }
 
-if (fs.desktop) {
+if (fs.desktop || ANDROID_APP) {
   const version = $<HTMLButtonElement>("version");
   version.hidden = false;
   appVersion()
