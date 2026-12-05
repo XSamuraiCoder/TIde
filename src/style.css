@@ -3365,7 +3365,7 @@ select:is([aria-expanded="true"]) {
     html, body { overscroll-behavior: none; -webkit-text-size-adjust: 100%; }
     .app {
         grid-template-columns: minmax(0, 1fr);
-        grid-template-rows: calc(38px + env(safe-area-inset-top)) minmax(0, 1fr) 24px;
+        grid-template-rows: calc(38px + env(safe-area-inset-top)) minmax(0, 1fr) calc(28px + env(safe-area-inset-bottom));
         padding-left: env(safe-area-inset-left);
         padding-right: env(safe-area-inset-right);
         box-sizing: border-box;
@@ -3383,7 +3383,7 @@ select:is([aria-expanded="true"]) {
     .side-resize { display: none; }
     /* No bottom tab bar: the views open from the View menu (the same entries the activity bar has). */
     .app > .activity { display: none; }
-    .status { grid-row: 3; padding-bottom: env(safe-area-inset-bottom); font-size: 11px; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; }
+    .status { grid-row: 3; padding-bottom: env(safe-area-inset-bottom); font-size: 12px; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; }
     .status::-webkit-scrollbar { display: none; }
     /* Hover-only and keyboard-only things have no room (or no use) here. */
     .status .status-panel { display: none; }
@@ -3409,3 +3409,5 @@ select:is([aria-expanded="true"]) {
     .tabs, .menubar { -webkit-overflow-scrolling: touch; }
     * { -webkit-tap-highlight-color: transparent; }
 }
+
+#tree .revealed { outline: 1px solid var(--accent, #4da3ff); outline-offset: -1px; background: color-mix(in srgb, var(--accent, #4da3ff) 25%, transparent); }

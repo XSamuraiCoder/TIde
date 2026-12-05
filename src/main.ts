@@ -1334,7 +1334,8 @@ async function checkToolchain() {
 function toolchainOffer(kind: ToolchainKind, status: ToolchainStatus, name: string): ToolchainOffer {
   const openUrl = (url: string) => void import("@tauri-apps/plugin-opener").then((o) => o.openUrl(url));
   const mac = navigator.userAgent.includes("Mac");
-  const makeNote = status.make
+  const phone = fs.android;
+  const makeNote = status.make || phone
     ? undefined
     : mac
       ? "make isn't installed, and building runs it. Install Apple's command line tools: run xcode-select --install in a terminal."
@@ -1357,12 +1358,12 @@ function toolchainOffer(kind: ToolchainKind, status: ToolchainStatus, name: stri
   if (kind === "ce") {
     return {
       title: "Install the CE toolchain?",
-      body: `${name} is a CE C project, and building it needs the CE C/C++ toolchain (CEdev), which TIde can't find. TIde can download the official release (about 50 MB) from GitHub into its data folder, and use it for every CE project.`,
-      // Windows' toolchain has its own make.
+      body: `${name} is a CE C project, and building it needs the CE C/C++ toolchain (CEdev), which TIde can't find. TIde can download ${phone ? "TIde's Android build of it (about 40 MB, with its own make)" : "the official release (about 50 MB)"} from GitHub into its data folder, and use it for every CE project.`,
+      // Windows' toolchain has its own make, and so does the phone's.
       note: isWindows ? undefined : makeNote,
       install: {
         label: "Download and install",
-        busy: "Downloading… (about 50 MB)",
+        busy: phone ? "Downloading… (about 40 MB)" : "Downloading… (about 50 MB)",
         run: async () => {
           const path = await fs.toolchain.installCe();
           setSetting("cedevHome", path);
@@ -1370,7 +1371,8 @@ function toolchainOffer(kind: ToolchainKind, status: ToolchainStatus, name: stri
           return `Installed in ${path}. Settings → Toolchains has it.`;
         },
       },
-      use: { label: "Use one I have…", run: useFolder("the CE toolchain", "meta/makefile.mk") },
+      // A phone's file picker can't reach folders its toolchain programs can run from.
+      use: phone ? undefined : { label: "Use one I have…", run: useFolder("the CE toolchain", "meta/makefile.mk") },
       guide: { label: "About the toolchain", url: "https://ce-programming.github.io/toolchain/static/getting-started.html" },
       remember,
       openUrl,
@@ -1780,7 +1782,7 @@ function settingRows(): Row[] {
         kind: "text",
         get: () => s.cedevHome,
         set: (v) => setSetting("cedevHome", v),
-        placeholder: isWindows ? "C:\\CEdev" : "~/CEdev",
+        placeholder: fs.android ? "set by Download and install" : isWindows ? "C:\\CEdev" : "~/CEdev",
       },
     },
     {
@@ -1938,14 +1940,17 @@ function settingRows(): Row[] {
   // The web version leaves out what only the desktop app does: updates (see updater above), source
   // control, the TI-Nspire's command-line tools, and the Recycle Bin (a browser deletes for good).
   const desktopOnly = new Set(["Updates", "Source control", "Toolchains"]);
-  const available = fs.web
+  // The Android app is a phone IDE: no source control, Ndless or Luna, Recycle Bin or update channel.
+  const phoneHides = new Set(["Ndless SDK folder", "Luna command", "Shift for permanent delete", "Update channel"]);
+  const forWeb = fs.web
     ? rows.filter(
         (r) =>
           // The Android app updates itself from GitHub's releases (android-update.ts): stable only.
-          (ANDROID_APP && r.section === "Updates" ? r.label !== "Update channel" : !desktopOnly.has(r.section)) &&
+          (ANDROID_APP && r.section === "Updates" ? true : !desktopOnly.has(r.section)) &&
           r.label !== "Shift for permanent delete",
       )
     : rows;
+  const available = ANDROID_APP ? forWeb.filter((r) => r.section !== "Source control" && !phoneHides.has(r.label)) : forWeb;
   // Settings for a kind of project show only while one is open, and only those that fit it, until
   // you ask for all of them. With no folder open, none of them show.
   const fits = projectFits();
@@ -4757,8 +4762,30 @@ function deleteItems(path: string, isDir: boolean): MenuItem[] {
 
 /** "Open containing folder": the desktop app's file manager, for a real file or folder (not the web version's browser storage, nor the phone's private folder). */
 function revealItems(path: string): MenuItem[] {
-  if (!fs.desktop || fs.android) return [];
+  // The phone's files are private to the app: no file manager to open, so show the item in the Files panel.
+  if (fs.android) return [{ label: "Open containing folder", run: () => void revealInExplorer(path) }];
+  if (!fs.desktop) return [];
   return [{ label: "Open containing folder", run: () => void fs.revealPath(path).catch((e) => setMessage(String(e))) }];
+}
+
+/** Opens the Files panel with `path` shown: its folders expanded, and its row scrolled into view and marked. */
+async function revealInExplorer(path: string) {
+  showPane("files", true);
+  const dirs: string[] = [];
+  for (let dir = parentOf(path); dir && dir !== parentOf(dir) && !dirs.includes(dir); dir = parentOf(dir)) {
+    if (project && !dir.startsWith(project.root)) break;
+    dirs.unshift(dir);
+  }
+  for (const dir of dirs) {
+    if (project && dir === project.root) continue;
+    if (!dirCache.has(dir)) dirCache.set(dir, await fs.readDir(dir).catch(() => []));
+    expanded.add(dir);
+  }
+  renderTree();
+  const row = [...els.tree.querySelectorAll<HTMLElement>("[data-path]")].find((r) => r.dataset.path === path);
+  row?.scrollIntoView({ block: "center" });
+  row?.classList.add("revealed");
+  setTimeout(() => row?.classList.remove("revealed"), 1500);
 }
 
 /** Menu items for a folder: the project's root or one inside it. */
@@ -5183,7 +5210,7 @@ function fileMenu(): MenuItem[] {
       run: () =>
         void (project && createIn(targetDir ?? project.root, "folder")),
     },
-    ...(fs.desktop
+    ...(fs.desktop && !fs.android
       ? [
           "-" as const,
           { label: "New window", shortcut: "Ctrl+Shift+N", run: () => void newWindow() },
@@ -5195,7 +5222,7 @@ function fileMenu(): MenuItem[] {
       shortcut: "Ctrl+Shift+O",
       run: () => void openFolder(),
     },
-    ...(fs.desktop
+    ...(fs.desktop && !fs.android
       ? [{ label: "Open folder in new window…", run: () => void openFolderInNewWindow() }]
       : []),
     ...(fs.web
@@ -5212,7 +5239,7 @@ function fileMenu(): MenuItem[] {
       disabled: !fs.available,
       run: () => void addFolderToWorkspace(),
     },
-    ...(fs.desktop
+    ...(fs.desktop && !fs.android
       ? [
           { label: "Open workspace…", run: () => void openWorkspace() },
           {
