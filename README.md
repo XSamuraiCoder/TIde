@@ -38,6 +38,15 @@ The `.app.zip` files (`TIde_<version>_aarch64.app.zip`, `TIde_<version>_x64.app.
 
 The web version needs nothing installed: open [xsamuraicoder.github.io/TIde/web](https://xsamuraicoder.github.io/TIde/web/). To keep it as an app of its own, which opens from your apps and works offline, use your browser's menu: Chrome and Edge install it, Safari adds it to the Dock (or, on iPhone and iPad, Share → Add to Home Screen). Firefox can't install sites as apps. The web version leaves out what only the desktop app does: the terminal, source control, the CEmu app and updates.
 
+### tide:// links
+
+The desktop app registers the `tide://` scheme, so a link can open TIde:
+
+- `tide://extension/<id>` shows the Extensions view and offers to install that [published extension](https://xsamuraicoder.github.io/TIde/extensions/), such as `tide://extension/tide.nspire`;
+- `tide://open?path=<path>` opens that folder as the project, or that file, after asking you first.
+
+A second TIde started by a link hands it to the one already open. Installers register the scheme; an AppImage or portable build registers it the first time it runs.
+
 ### Updates and nightlies
 
 The installed app updates itself: it checks for a new release when it starts and offers it, with its release notes. The portable exe and the `.app.zip` don't update themselves; download the new one. **Settings → Updates → Update channel** switches to **Nightly**, every build of the `main` branch, with the newest changes before they're released; the nightly installers are on the [latest build](https://github.com/XSamuraiCoder/TIde/releases/tag/latest) prerelease (on Linux, the `.deb` and the AppImage: an `.rpm` can't carry a nightly's version), and the nightly web version is at [xsamuraicoder.github.io/TIde/nightly](https://xsamuraicoder.github.io/TIde/nightly/).

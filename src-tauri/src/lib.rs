@@ -221,10 +221,33 @@ pub fn run() {
         .manage(OpenedFiles(Mutex::new(tideex_paths(
             std::env::args().skip(1),
         ))))
+        // First, so a second TIde (started by a tide:// link, or a double-clicked .TIdeex) hands over to this one.
+        .plugin(tauri_plugin_single_instance::init(|app, args, _cwd| {
+            use tauri::Emitter;
+            let files = tideex_paths(args.into_iter());
+            if !files.is_empty() {
+                app.state::<OpenedFiles>().0.lock().unwrap().extend(files);
+                let _ = app.emit("tide://opened-files", ());
+            }
+            if let Some(window) = app.get_webview_window("main") {
+                let _ = window.unminimize();
+                let _ = window.set_focus();
+            }
+        }))
+        .plugin(tauri_plugin_deep_link::init())
         .plugin(tauri_plugin_opener::init())
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_updater::Builder::new().build())
         .plugin(tauri_plugin_process::init())
+        .setup(|_app| {
+            // An AppImage or a portable build isn't installed, so nothing registers tide:// for it: it does so itself.
+            #[cfg(any(target_os = "linux", windows))]
+            {
+                use tauri_plugin_deep_link::DeepLinkExt;
+                let _ = _app.deep_link().register_all();
+            }
+            Ok(())
+        })
         .invoke_handler(tauri::generate_handler![
             update::update_check,
             update::update_install_tar,

@@ -20,6 +20,7 @@ import { TI_PYTHON_CATALOG } from "./tipython-support";
 import { ASM_CATALOG, ASM_LANG } from "./asm-support";
 import { getVersion as appVersion } from "@tauri-apps/api/app";
 import { ANDROID_APP, PHONE_QUERY } from "./platform";
+import { downloadExtension, fetchIndex } from "./extension-index";
 import { createScm } from "./scm";
 import { lineChanges } from "./git-lines";
 import { menuIsOpen, showMenu, type MenuItem } from "./menu";
@@ -5838,6 +5839,49 @@ if (fs.desktop) {
     )
     .catch(() => {});
   // Dropped ones install from setUpDragging's drop handler.
+}
+
+/**
+ * tide:// links, which open TIde (the desktop app registers the scheme):
+ * - tide://extension/<id>: shows the Extensions view and offers that published extension to install;
+ * - tide://open?path=<path>: opens that folder as the project, or that file, after asking.
+ * Anything else is ignored.
+ */
+async function handleLink(raw: string) {
+  let url: URL;
+  try {
+    url = new URL(raw);
+  } catch {
+    return;
+  }
+  if (url.protocol !== "tide:") return;
+  const [what, ...rest] = [url.hostname, ...url.pathname.split("/")].filter(Boolean).map(decodeURIComponent);
+  try {
+    if (what === "extension" && rest[0]) {
+      showPane("ext");
+      const found = (await fetchIndex()).find((e) => e.id === rest[0]);
+      if (!found) return setMessage(`No published extension has the id ${rest[0]}.`);
+      await extensionsView.install({ name: found.file, bytes: await downloadExtension(found) });
+    } else if (what === "open") {
+      const path = url.searchParams.get("path");
+      if (!path) return;
+      if (!confirm(`Open ${path} in TIde?`)) return;
+      if ((await fs.readDir(path).then(() => true, () => false))) await loadProject(path);
+      else await openFile({ name: baseName(path), path, isDir: false });
+    }
+  } catch (err) {
+    setMessage(`Could not open ${raw}: ${err instanceof Error ? err.message : err}`);
+  }
+}
+if (fs.desktop && !fs.android) {
+  import("@tauri-apps/plugin-deep-link")
+    .then(async ({ getCurrent, onOpenUrl }) => {
+      await extensionsReady;
+      // The link TIde was started with, then the ones that arrive while it runs.
+      for (const link of (await getCurrent()) ?? []) void handleLink(link);
+      await onOpenUrl((links) => links.forEach((l) => void handleLink(l)));
+    })
+    .catch(() => {});
 }
 setUpDragging();
 if (fs.desktop)

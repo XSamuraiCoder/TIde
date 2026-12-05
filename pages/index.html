@@ -17,9 +17,16 @@
   }
   * { box-sizing: border-box; }
   html { scroll-behavior: smooth; }
-  body { margin: 0; background: var(--ink); color: var(--text); font: 15px/1.5 "Bricolage Grotesque", system-ui, -apple-system, "Segoe UI", sans-serif; }
+  body { margin: 0; background: var(--ink); color: var(--text); font: .9375rem/1.5 "Bricolage Grotesque", system-ui, -apple-system, "Segoe UI", sans-serif; }
   a { color: inherit; }
   :focus-visible { outline: 2px solid var(--wave); outline-offset: 3px; border-radius: 4px; }
+  .tree .file:focus-visible, .tabs button:focus-visible, .code:focus-visible { outline-offset: -3px; }
+  .skip { position: absolute; left: 12px; top: -60px; z-index: 10; background: var(--wave); color: #03152b; padding: 8px 14px; border-radius: 8px; font-weight: 600; text-decoration: none; }
+  .skip:focus { top: 10px; }
+  .skipanim { margin-left: auto; font: inherit; font-size: .8rem; color: var(--dim); background: none; border: 1px solid var(--line); border-radius: 6px; padding: 3px 10px; cursor: pointer; }
+  .skipanim:hover { color: var(--text); border-color: var(--wave); }
+  .skipanim[hidden] { display: none; }
+  .titlebar .skipanim + .run { margin-left: 8px; }
   .wrap { max-width: 980px; margin: 0 auto; padding: 0 20px; }
 
   nav { display: flex; align-items: center; gap: 18px; padding: 14px 0; }
@@ -45,6 +52,7 @@
   .titlebar { display: flex; align-items: center; gap: 6px; padding: 6px 12px; background: #0a1328; border-bottom: 1px solid var(--line); font-size: .82rem; color: var(--dim); }
   .titlebar i { width: 11px; height: 11px; border-radius: 50%; background: #2a3c68; }
   .titlebar span { margin-left: 12px; margin-right: auto; }
+  .titlebar span:has(+ .skipanim) { margin-right: 0; }
   .run { font: 600 .78rem "Bricolage Grotesque", system-ui, sans-serif; color: #03152b; background: var(--wave); border: 0; border-radius: 6px; padding: 4px 11px; cursor: pointer; transition: transform .1s, background .15s; }
   .run:hover { background: #6bcaff; }
   .run.press { transform: scale(.93); background: #6bcaff; }
@@ -59,31 +67,32 @@
   @keyframes dots { 0% { content: ""; } 25% { content: "."; } 50% { content: ".."; } 75% { content: "..."; } }
   @keyframes blink { 50% { opacity: 0; } }
   .wbody { display: grid; grid-template-columns: 140px 1fr; }
-  .tree { border-right: 1px solid var(--line); padding: 8px 0; font-size: .78rem; background: #0a1328; }
+  .tree { border-right: 1px solid var(--line); padding: 8px 0; font-size: .85rem; background: #0a1328; }
   .tree p { margin: 0; padding: 2px 12px; color: var(--dim); }
-  .tree .dir { font-size: .7rem; letter-spacing: .04em; color: #6d84b5; padding-bottom: 6px; }
+  .tree .dir { font-size: .78rem; color: #8aa0cf; padding-bottom: 6px; }
   .tree .sub { padding-left: 24px; }
-  .tree .file { display: block; width: 100%; text-align: left; font: inherit; border: 0; background: none; cursor: pointer; padding: 2px 12px; color: var(--dim); }
+  .tree .file { display: block; width: 100%; text-align: left; font: inherit; border: 0; background: none; cursor: pointer; padding: 4px 12px; min-height: 26px; color: var(--dim); }
   .tree .file.sub { padding-left: 24px; }
+  .tree .file[aria-current="true"] { color: var(--text); }
   .tree .file:hover { color: var(--text); background: #101f40; }
   .tree .on { background: #15264b; color: var(--text); }
   .tabs { display: flex; font-size: .8rem; background: #0a1328; border-bottom: 1px solid var(--line); }
-  .tabs button { font: inherit; border: 0; border-right: 1px solid var(--line); background: none; padding: 5px 14px; color: var(--dim); cursor: pointer; display: flex; gap: 8px; align-items: center; }
+  .tabs button { font: inherit; border: 0; border-right: 1px solid var(--line); background: none; padding: 6px 14px; min-height: 28px; color: var(--dim); cursor: pointer; display: flex; gap: 8px; align-items: center; }
   .tabs button:hover { color: var(--text); }
   .tabs button .x { opacity: 0; font-size: .9em; }
   .tabs button:hover .x, .tabs button.on .x { opacity: .6; }
   .tabs .on { background: #0c1730; color: var(--text); box-shadow: inset 0 2px 0 var(--wave); }
-  .code { margin: 0; padding: 8px 0; font: 12px/1.55 ui-monospace, "SF Mono", Menlo, Consolas, monospace; color: #cfdcf6; overflow: hidden; white-space: pre; min-height: 0; }
-  .code .ln { display: inline-block; width: 38px; padding-right: 14px; text-align: right; color: #4a6192; user-select: none; }
+  .code { margin: 0; padding: 8px 0; font: 13px/1.55 ui-monospace, "SF Mono", Menlo, Consolas, monospace; color: #cfdcf6; overflow: hidden; white-space: pre; min-height: 0; }
+  .code .ln { display: inline-block; width: 38px; padding-right: 14px; text-align: right; color: #7f95c3; user-select: none; }
   .code .pp { color: #c58af9; } .code .st { color: #8bd2a1; } .code .ty { color: #5fc2ff; }
   .code .fn { color: #f2c97d; } .code .nu { color: #ff9d73; } .code .kw { color: #e0759a; }
-  .out { display: flex; justify-content: space-between; gap: 16px; padding: 5px 14px; border-top: 1px solid var(--line); background: #0a1328; font: 12px ui-monospace, Menlo, Consolas, monospace; color: var(--dim); }
+  .out { display: flex; justify-content: space-between; gap: 16px; padding: 6px 14px; border-top: 1px solid var(--line); background: #0a1328; font: 13px ui-monospace, Menlo, Consolas, monospace; color: var(--dim); }
   .out .ok { color: #7ee0a1; }
   .view { display: grid; place-items: center; gap: 10px; align-content: center; min-height: 250px; color: var(--dim); font-size: .8rem; }
   .view canvas { width: 192px; height: 192px; image-rendering: pixelated; border-radius: 6px; background: #0b1733; }
   /* The calculator the program runs on, standing over the window's top right corner. */
   .device { position: absolute; right: 20px; bottom: calc(100% + 4px); width: 210px; background: linear-gradient(165deg, #1d3262, #0b1733 75%); border: 1px solid var(--line); border-radius: 26px 26px 34px 34px; padding: 12px 14px 16px; box-shadow: 0 30px 60px -20px #000, inset 0 1px 0 #ffffff18; transform: rotate(2deg); }
-  .device .model { font-size: .72rem; color: var(--text); padding: 0 4px 7px; }
+  .device .model { font-size: .82rem; color: var(--text); padding: 0 4px 7px; }
   .bezel { background: #050c1c; border-radius: 9px; padding: 8px; box-shadow: inset 0 0 0 1px #223a6e; }
   .bezel canvas { display: block; width: 100%; aspect-ratio: 4 / 3; border-radius: 2px; }
   .dots { display: grid; grid-template-columns: repeat(5, 1fr); gap: 7px; margin-top: 12px; }
@@ -93,7 +102,7 @@
   h2 { font-size: 1.3rem; letter-spacing: -.015em; margin: 0; }
   .head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 10px; border-top: 1px solid var(--line); padding-top: 18px; }
   .seg { display: inline-flex; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 3px; }
-  .seg button { font: inherit; font-size: .85rem; color: var(--dim); background: none; border: 0; padding: 4px 12px; border-radius: 8px; cursor: pointer; }
+  .seg button { font: inherit; font-size: .88rem; color: var(--dim); background: none; border: 0; padding: 6px 14px; min-height: 28px; border-radius: 8px; cursor: pointer; }
   .seg button[aria-pressed="true"] { background: var(--wave); color: #03152b; font-weight: 600; }
   .which { color: var(--dim); font-size: .85rem; margin: 6px 0 0; min-height: 1.5em; }
   .which a { color: var(--wave); }
@@ -103,9 +112,9 @@
   .item h3 { margin: 0; font-size: .95rem; }
   .item.mine h3::after { content: "your system"; margin-left: 10px; font-size: .72rem; font-weight: 400; color: #03152b; background: var(--wave); padding: 2px 8px; border-radius: 99px; vertical-align: .12em; }
   .files { display: flex; flex-wrap: wrap; gap: 8px 10px; }
-  .files a { text-decoration: none; padding: 3px 11px; border: 1px solid var(--line); border-radius: 99px; font-size: .85rem; transition: background .15s, border-color .15s; }
+  .files a { text-decoration: none; padding: 5px 12px; border: 1px solid var(--line); border-radius: 99px; font-size: .85rem; transition: background .15s, border-color .15s; }
   .files a:hover { background: var(--panel); border-color: var(--wave); }
-  .item p { grid-column: 2; margin: 0; color: var(--dim); font-size: .78rem; }
+  .item p { grid-column: 2; margin: 0; color: var(--dim); font-size: .85rem; }
 
   .web { display: grid; grid-template-columns: 1fr auto; gap: 12px 24px; align-items: center; margin: 24px 0 0; padding: 14px 18px; background: var(--panel); border: 1px solid var(--line); border-radius: 18px; }
   .web h2 { font-size: 1.05rem; }
@@ -115,6 +124,8 @@
 
   footer { display: flex; flex-wrap: wrap; gap: 6px 20px; color: var(--dim); font-size: .82rem; padding: 26px 0 24px; }
   footer a { text-underline-offset: 3px; }
+  nav a.link:hover, nav a.link:focus-visible { text-decoration: underline; text-underline-offset: 4px; }
+  @media (forced-colors: active) { .btn, .run, .seg button[aria-pressed="true"], .skip { border: 2px solid ButtonText; forced-color-adjust: none; background: ButtonFace; color: ButtonText; } .files a, .tabs .on { border: 1px solid CanvasText; } }
   footer a:hover { color: var(--text); }
 
   @media (max-width: 800px) {
@@ -133,6 +144,7 @@
 </style>
 </head>
 <body>
+<a class="skip" href="#all">Skip to downloads</a>
 <div class="wrap">
   <nav aria-label="Site">
     <a class="brand" href="./"><img src="web/pwa/icon-192.png" alt="" />TIde</a>
@@ -142,6 +154,7 @@
     <a class="link hide" href="https://github.com/XSamuraiCoder/TIde">Source</a>
   </nav>
 
+  <main id="top">
   <header class="hero">
     <div>
       <h1>Program your calculator on a real computer.</h1>
@@ -154,11 +167,11 @@
     </div>
   </header>
 
-  <div class="shot" role="img" aria-label="TIde with a CE C program open in the editor, and the calculator running it beside it">
+  <div class="shot" role="group" aria-label="A demonstration: TIde with a CE C program open, and the calculator running it">
     <div class="win">
-      <div class="titlebar"><i></i><i></i><i></i><span>waves.c: TIde</span><button class="run" id="run" type="button">▶ Run in calculator</button></div>
+      <div class="titlebar"><i></i><i></i><i></i><span>waves.c: TIde</span><button class="skipanim" id="skipanim" type="button">Skip animation</button><button class="run" id="run" type="button">▶ Run in calculator</button></div>
       <div class="wbody">
-        <div class="tree" role="tree" aria-label="Project files">
+        <div class="tree" role="group" aria-label="Project files">
           <p class="dir">WAVES</p>
           <button type="button" class="file on" data-file="waves.c">waves.c</button>
           <button type="button" class="file" data-file="Makefile">Makefile</button>
@@ -167,8 +180,8 @@
           <button type="button" class="file sub" data-file="icon.png">icon.png</button>
         </div>
         <div class="editor">
-          <div class="tabs" id="tabs" role="tablist"></div>
-<pre class="code" id="code"><span class="ln">1</span><span class="pp">#include</span> <span class="st">&lt;graphx.h&gt;</span>
+          <div class="tabs" id="tabs" role="tablist" aria-label="Open files"></div>
+<pre class="code" id="code" role="tabpanel" tabindex="0" aria-label="File contents"><span class="ln">1</span><span class="pp">#include</span> <span class="st">&lt;graphx.h&gt;</span>
 <span class="ln">2</span><span class="pp">#include</span> <span class="st">&lt;math.h&gt;</span>
 <span class="ln">3</span>
 <span class="ln">4</span><span class="ty">int</span> <span class="fn">main</span>(<span class="ty">void</span>) {
@@ -185,13 +198,13 @@
 <span class="ln">15</span>    <span class="fn">gfx_End</span>();
 <span class="ln">16</span>    <span class="kw">return</span> <span class="nu">0</span>;
 <span class="ln">17</span>}</pre>
-          <div class="out"><span id="build">Built waves.8xp: 2.1 KB</span><span class="ok" id="sent">Sent to the calculator</span></div>
+          <div class="out" role="status"><span id="build">Built waves.8xp: 2.1 KB</span><span class="ok" id="sent">Sent to the calculator</span></div>
         </div>
       </div>
     </div>
     <div class="device">
       <div class="model"><b>TIde CE</b></div>
-      <div class="bezel"><canvas id="screen" width="320" height="240"></canvas></div>
+      <div class="bezel"><canvas id="screen" width="320" height="240" role="img" aria-label="The calculator's screen: three blue waves, drawn by the program"></canvas></div>
       <div class="dots"><i></i><i></i><i></i><i></i><i></i><i class="hot"></i><i></i><i></i><i></i><i></i></div>
     </div>
   </div>
@@ -215,6 +228,8 @@
     </div>
     <a class="btn" href="web/">Open TIde</a>
   </section>
+
+  </main>
 
   <footer>
     <a href="https://github.com/XSamuraiCoder/TIde/releases">All releases</a>
@@ -325,7 +340,7 @@
   const code = $("code"), run = $("run"), build = $("build"), sent = $("sent");
   // The project's files. waves.c is the markup above; the others are written here.
   const FILES = {
-    "waves.c": code.innerHTML.replace(/<span class="ln">\d+<\/span>/g, "").split("\n"),
+    "waves.c": code.innerHTML.replace(/<span class="ln"[^>]*>\d+<\/span>/g, "").split("\n"),
     Makefile: [
       '<span class="kw">NAME</span> = WAVES', '<span class="kw">ICON</span> = src/icon.png', '<span class="kw">DESCRIPTION</span> = <span class="st">"Three waves"</span>',
       '<span class="kw">COMPRESSED</span> = YES', "", '<span class="kw">CFLAGS</span> = -Oz -W -Wall -Wextra', '<span class="kw">CXXFLAGS</span> = -Oz -W -Wall -Wextra', "",
@@ -344,13 +359,20 @@
     for (const name of OPEN) {
       const b = document.createElement("button"); b.type = "button"; b.setAttribute("role", "tab");
       b.className = name === current ? "on" : ""; b.setAttribute("aria-selected", String(name === current));
-      b.append(name);
-      const x = document.createElement("span"); x.className = "x"; x.textContent = "×"; x.title = "Close";
-      x.onclick = (e) => { e.stopPropagation(); close(name); };
-      b.append(x); b.onclick = () => open(name);
+      b.tabIndex = name === current ? 0 : -1; b.setAttribute("aria-controls", "code"); b.textContent = name;
+      b.onclick = () => open(name);
+      b.onkeydown = (e) => {
+        const i = OPEN.indexOf(name), to = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: OPEN.length - 1 }[e.key];
+        if (to === undefined) return;
+        e.preventDefault(); open(OPEN[(to + OPEN.length) % OPEN.length]);
+        tabs.querySelector('[aria-selected="true"]')?.focus();
+      };
       tabs.append(b);
     }
-    for (const f of document.querySelectorAll(".tree .file")) f.classList.toggle("on", f.dataset.file === current);
+    for (const f of document.querySelectorAll(".tree .file")) {
+      const on = f.dataset.file === current;
+      f.classList.toggle("on", on); if (on) f.setAttribute("aria-current", "true"); else f.removeAttribute("aria-current");
+    }
   }
   function paintIcon() {
     // src/icon.png: the program's 16x16 icon, which is what the calculator's menu shows.
@@ -370,7 +392,7 @@
       code.append(paintIcon(), note); lines = [];
     } else {
       code.classList.remove("view");
-      code.innerHTML = FILES[current].map((l, i) => `<span class="l"><span class="ln">${i + 1}</span>${l}</span>`).join("");
+      code.innerHTML = FILES[current].map((l, i) => `<span class="l"><span class="ln" aria-hidden="true">${i + 1}</span>${l}</span>`).join("");
       lines = [...code.querySelectorAll(".l")];
     }
     renderTabs();
@@ -381,16 +403,12 @@
     if (!OPEN.includes(name)) OPEN.push(name);
     current = name; render();
   }
-  function close(name) {
-    const i = OPEN.indexOf(name);
-    if (OPEN.length === 1) return;
-    OPEN.splice(i, 1);
-    if (current === name) current = OPEN[Math.max(0, i - 1)];
-    render();
-  }
   for (const f of document.querySelectorAll(".tree .file")) f.onclick = () => open(f.dataset.file);
+  const skipBtn = $("skipanim");
+  skipBtn.onclick = () => { token++; finishNow(); };
   let finished = false;
   function finishNow() {
+    skipBtn.hidden = true;
     finished = true; run.disabled = false;
     cv.classList.remove("off"); paint(320);
     build.className = ""; build.textContent = "Built waves.8xp: 2.1 KB";
@@ -427,6 +445,7 @@
 
   async function intro() {
     const mine = ++token;
+    skipBtn.hidden = reduced;
     cv.classList.add("off"); paint(0);
     build.textContent = ""; sent.classList.add("off");
     lines.forEach((l) => l.classList.add("hide"));
@@ -440,9 +459,9 @@
     await wait(600);
     if (mine !== token) return;
     await show(mine);
-    finished = true;
+    finished = true; skipBtn.hidden = true;
   }
-  run.onclick = () => { finished = true; show(++token); };
+  run.onclick = () => { finished = true; skipBtn.hidden = true; show(++token); };
   intro();
 })();
 </script>
