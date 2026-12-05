@@ -31,36 +31,76 @@ export function createExtensionsView(opts: {
   const list = $("ext-list"), find = $<HTMLInputElement>("ext-find");
   let naming = false;
 
+  /** The icons of published extensions, by id, for installed ones with the same id. */
+  const icons = new Map<string, string>();
+  const expanded = new Set<string>();
+  const collapsed = new Set<string>();
+
+  /** An extension's icon: its published one, else the first letter of its name on a colour from its id. */
+  function iconFor(id: string, name: string): HTMLElement {
+    const url = icons.get(id);
+    if (url) return el("img", { className: "ext-icon", src: url, alt: "", width: 42, height: 42 });
+    let hue = 0;
+    for (const c of id) hue = (hue * 31 + c.charCodeAt(0)) % 360;
+    const tile = el("span", { className: "ext-icon ext-letter", ariaHidden: "true" }, (name.trim()[0] ?? "?").toUpperCase());
+    tile.style.background = `hsl(${hue} 45% 38%)`;
+    return tile;
+  }
+
+  /** The gear's menu for an installed extension, as in VS Code: switch it off or on, uninstall, its files. */
+  function gearMenu(ext: Extension, at: DOMRect) {
+    const m = ext.manifest;
+    const dir = ext.dir, sep = dir?.includes("\\") ? "\\" : "/";
+    showMenu(at.left, at.bottom + 2, [
+      { label: ext.enabled ? "Disable" : "Enable", run: () => void setExtensionEnabled(ext, !ext.enabled).then(() => opts.say(`${m.name} is ${ext.enabled ? "on" : "off"}.`)) },
+      ...(dir ? [
+        { label: "Uninstall", run: () => void uninstall(ext) },
+        "-" as const,
+        { label: "Edit extension.json", run: () => void opts.openFile(`${dir}${sep}extension.json`) },
+        ...(m.main ? [{ label: `Edit ${m.main}`, run: () => void opts.openFile(`${dir}${sep}${m.main}`) }] : []),
+        { label: "Show in folder", run: () => void opts.reveal(dir) },
+        { label: "Export as .TIdeex…", run: () => void exportPackage(ext) },
+      ] : []),
+      "-" as const,
+      { label: "Copy extension id", run: () => void navigator.clipboard?.writeText(ext.id) },
+    ]);
+  }
+
+  /** One row, as in VS Code: icon, name and version, one line of description, the publisher; a gear or Install on the right. Click to see more. */
+  function row(opts2: {
+    id: string; name: string; version?: string; author?: string; description?: string; off?: boolean;
+    details: string[]; error?: string; action: HTMLElement; menu?: (e: MouseEvent) => void;
+  }): HTMLElement {
+    const open = expanded.has(opts2.id);
+    const node = el("div", { className: `ext${opts2.off ? " off" : ""}${open ? " open" : ""}`, tabIndex: 0, role: "button", ariaExpanded: String(open) },
+      iconFor(opts2.id, opts2.name),
+      el("div", { className: "ext-body" },
+        el("div", { className: "ext-top" },
+          el("span", { className: "ext-name" }, opts2.name, ...(opts2.version ? [el("small", {}, opts2.version)] : [])),
+          opts2.action),
+        ...(opts2.description ? [el("div", { className: "ext-desc" }, opts2.description)] : []),
+        el("div", { className: "ext-pub" }, opts2.author ?? ""),
+        ...(opts2.error ? [el("div", { className: "ext-error" }, opts2.error)] : []),
+        ...(open ? [el("div", { className: "ext-more" }, ...opts2.details.map(d => el("div", {}, d)), el("div", { className: "ext-id" }, opts2.id))] : [])));
+    const toggle = () => { if (expanded.has(opts2.id)) expanded.delete(opts2.id); else expanded.add(opts2.id); render(); };
+    node.addEventListener("click", e => { if (!(e.target as HTMLElement).closest("button")) toggle(); });
+    node.addEventListener("keydown", e => { if ((e.key === "Enter" || e.key === " ") && e.target === node) { e.preventDefault(); toggle(); } });
+    if (opts2.menu) node.addEventListener("contextmenu", e => { e.preventDefault(); e.stopPropagation(); opts2.menu!(e); });
+    return node;
+  }
+
   function card(ext: Extension): HTMLElement {
     const m = ext.manifest;
-    const toggle = el("input", { type: "checkbox", checked: ext.enabled, ariaLabel: `${m.name} on or off` });
-    toggle.addEventListener("change", () => void setExtensionEnabled(ext, toggle.checked)
-      .then(() => opts.say(`${m.name} is ${toggle.checked ? "on" : "off"}.`)));
-    const row = el("div", { className: `ext${ext.enabled ? "" : " off"}`, title: ext.dir ?? "Runs from TIde itself" },
-      el("div", { className: "ext-name" }, m.name, el("small", {}, [m.version && `v${m.version}`, m.author, ext.bundled && "comes with TIde"].filter(Boolean).join(" · "))),
-      el("label", { className: "switch-toggle" }, toggle, el("span")),
-      ...(m.description ? [el("div", { className: "ext-desc" }, m.description)] : []),
-      ...(ext.enabled && ext.added.length ? [el("div", { className: "ext-adds" }, `Adds ${ext.added.join(", ")}.`)] : []),
-      ...(ext.error ? [el("div", { className: "ext-error" }, ext.error)] : []),
-      ...(ext.dir ? [el("div", { className: "ext-actions" }, el("button", { type: "button", onclick: () => void uninstall(ext) }, "Uninstall"))] : []));
-    if (ext.dir) {
-      const dir = ext.dir;
-      const sep = dir.includes("\\") ? "\\" : "/";
-      row.addEventListener("contextmenu", e => {
-        e.preventDefault();
-        e.stopPropagation();
-        showMenu(e.clientX, e.clientY, [
-          { label: "Edit extension.json", run: () => void opts.openFile(`${dir}${sep}extension.json`) },
-          ...(m.main ? [{ label: `Edit ${m.main}`, run: () => void opts.openFile(`${dir}${sep}${m.main}`) }] : []),
-          { label: "Show in folder", run: () => void opts.reveal(dir) },
-          "-",
-          { label: "Export as .TIdeex…", run: () => void exportPackage(ext) },
-          { label: "Uninstall…", run: () => void uninstall(ext) },
-        ]);
-      });
-      row.addEventListener("dblclick", () => void opts.openFile(`${dir}${sep}extension.json`));
-    }
-    return row;
+    const gear = el("button", { type: "button", className: "ext-gear", title: "Manage", ariaLabel: `Manage ${m.name}` }, "⚙");
+    gear.addEventListener("click", () => gearMenu(ext, gear.getBoundingClientRect()));
+    const upgrade = Array.isArray(online) ? online.find(e => e.id === ext.id && newer(e.version, m.version)) : undefined;
+    const action = upgrade ? el("span", { className: "ext-actions" }, updateButton(upgrade), gear) : gear;
+    return row({
+      id: ext.id, name: m.name, version: m.version, author: m.author, description: m.description, off: !ext.enabled,
+      details: [...(ext.enabled && ext.added.length ? [`Adds ${ext.added.join(", ")}.`] : []), ...(ext.enabled ? [] : ["Disabled."]), ...(ext.dir ? [ext.dir] : ["Runs from TIde itself."])],
+      error: ext.error, action,
+      menu: e => gearMenu(ext, new DOMRect(e.clientX, e.clientY, 0, 0)),
+    });
   }
 
   async function uninstall(ext: Extension) {
@@ -87,22 +127,25 @@ export function createExtensionsView(opts: {
     void fetchIndex().then(list => { online = list; render(); }, () => { online = "failed"; render(); });
   }
 
-  /** A card for a published extension that isn't installed (or has a newer version), with an Install button. */
-  function onlineCard(e: IndexedExtension, installedVersion: string | undefined): HTMLElement {
-    const button = el("button", { type: "button" }, installedVersion ? "Update" : "Install");
+  function updateButton(e: IndexedExtension): HTMLElement {
+    const button = el("button", { type: "button", className: "ext-install" }, installedLabel(e));
     button.addEventListener("click", () => {
       button.disabled = true;
       void downloadExtension(e).then(bytes => install({ name: e.file, bytes }))
         .catch(err => opts.say(`Could not get ${e.name}: ${err instanceof Error ? err.message : err}`))
         .finally(() => { button.disabled = false; });
     });
-    return el("div", { className: "ext off" },
-      el("div", { className: "ext-name" },
-        ...(e.icon ? [el("img", { src: `${EXTENSIONS_SITE}${e.icon}`, alt: "", width: 20, height: 20, style: "border-radius:5px;vertical-align:-5px;margin-right:8px" })] : []),
-        e.name, el("small", {}, [e.version && `v${e.version}`, e.author].filter(Boolean).join(" · "))),
-      ...(e.description ? [el("div", { className: "ext-desc" }, e.description)] : []),
-      ...(e.adds.length ? [el("div", { className: "ext-adds" }, `Adds ${e.adds.join(", ")}.`)] : []),
-      el("div", { className: "ext-actions" }, button));
+    return button;
+  }
+  const installedLabel = (e: IndexedExtension) => (extensions().some(x => !x.builtIn && x.id === e.id) ? "Update" : "Install");
+
+  /** A published extension that isn't installed, with an Install button. */
+  function onlineCard(e: IndexedExtension): HTMLElement {
+    return row({
+      id: e.id, name: e.name, version: e.version, author: e.author, description: e.description,
+      details: [...(e.adds.length ? [`Adds ${e.adds.join(", ")}.`] : []), ...(e.runsCode ? ["Runs its own code in TIde."] : [])],
+      action: updateButton(e),
+    });
   }
 
   function nameBox(): HTMLElement {
@@ -170,27 +213,41 @@ export function createExtensionsView(opts: {
     }
   }
 
+  /** A section header with its count that folds the list away, as in VS Code. */
+  function section(key: string, title: string, count: number, body: HTMLElement[]): HTMLElement[] {
+    const closed = collapsed.has(key);
+    const head = el("button", { type: "button", className: "ext-section", ariaExpanded: String(!closed) },
+      el("span", { className: "chev" }, closed ? "▸" : "▾"), title, el("span", { className: "count" }, String(count)));
+    head.addEventListener("click", () => { if (collapsed.has(key)) collapsed.delete(key); else collapsed.add(key); render(); });
+    return [head, ...(closed ? [] : body)];
+  }
+
   function render() {
-    const q = find.value.trim().toLowerCase();
-    const all = extensions().filter(x => !q || `${x.manifest.name} ${x.manifest.description ?? ""} ${x.manifest.author ?? ""}`.toLowerCase().includes(q));
-    const installed = all.filter(x => !x.builtIn), builtIn = all.filter(x => x.builtIn);
+    // @installed, @enabled and @disabled narrow the list, as in VS Code; the rest is words to find.
+    const raw = find.value.trim().toLowerCase();
+    const filters: string[] = raw.match(/@\w+/g) ?? [];
+    const q = raw.replace(/@\w+/g, "").trim();
+    const only = (f: string) => filters.includes(f);
+    const matches = (text: string) => !q || q.split(/\s+/).every(w => text.toLowerCase().includes(w));
     loadOnline();
+    for (const e of Array.isArray(online) ? online : []) if (e.icon && !icons.has(e.id)) icons.set(e.id, `${EXTENSIONS_SITE}${e.icon}`);
+    const all = extensions().filter(x => matches(`${x.manifest.name} ${x.manifest.description ?? ""} ${x.manifest.author ?? ""} ${x.id}`)
+      && (!only("@enabled") || x.enabled) && (!only("@disabled") || !x.enabled));
+    const installed = all.filter(x => !x.builtIn), builtIn = all.filter(x => x.builtIn);
     const have = new Map(extensions().filter(x => !x.builtIn).map(x => [x.id, x.manifest.version]));
-    const available = Array.isArray(online)
-      ? online.filter(e => (!have.has(e.id) || newer(e.version, have.get(e.id))) && (!q || `${e.name} ${e.description}`.toLowerCase().includes(q)))
-      : [];
+    const wantMarket = opts.available && !only("@installed") && !only("@enabled") && !only("@disabled");
+    const market = Array.isArray(online) ? online.filter(e => !have.has(e.id) && matches(`${e.name} ${e.description} ${e.author} ${e.id}`)) : [];
+    const hint = (t: string) => el("p", { className: "hint" }, t);
     list.replaceChildren(
       ...(naming ? [nameBox()] : []),
-      el("h3", {}, "Installed"),
-      ...(installed.length ? installed.map(card) : [el("p", { className: "hint" }, opts.available
-        ? (q ? "None match." : "None. More ▾ → New extension makes one; Install from .TIdeex adds one.")
-        : "Installed extensions load in the desktop app.")]),
-      ...(opts.available ? [el("h3", {}, "Available"),
-        ...(online === "failed" ? [el("p", { className: "hint" }, `Couldn't reach ${EXTENSIONS_SITE}. Check your connection.`)]
-          : online === null ? [el("p", { className: "hint" }, "Loading…")]
-          : available.length ? available.map(e => onlineCard(e, have.get(e.id)))
-          : [el("p", { className: "hint" }, q ? "None match." : "You have every published extension.")])] : []),
-      ...(builtIn.length ? [el("h3", {}, "Comes with TIde"), ...builtIn.map(card)] : []),
+      ...section("installed", "Installed", installed.length, installed.length ? installed.map(card)
+        : [hint(opts.available ? (raw ? "No installed extensions match." : "None yet. Install one below, or More ▾ → New extension.") : "Installed extensions load in the desktop app.")]),
+      ...(wantMarket ? section("market", "Marketplace", market.length,
+        online === "failed" ? [hint(`Couldn't reach ${EXTENSIONS_SITE}. Check your connection.`)]
+          : online === null ? [hint("Loading…")]
+          : market.length ? market.map(onlineCard)
+          : [hint(raw ? "No published extensions match." : "You have every published extension.")]) : []),
+      ...(builtIn.length ? section("builtin", "Comes with TIde", builtIn.length, builtIn.map(card)) : []),
     );
   }
 
