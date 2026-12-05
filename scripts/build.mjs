@@ -80,7 +80,7 @@ const cards = entries.map((e) => `
       <p>${esc(e.description)}</p>
       ${e.adds.length ? `<p class="adds">Adds ${esc(e.adds.join(", "))}.</p>` : ""}
       ${e.runsCode ? `<p class="warn">Runs its own code in TIde.</p>` : ""}
-      <p class="get"><a class="btn" href="${esc(e.file)}" download>Download .TIdeex</a><span>${kb(e.size)} · id ${esc(e.id)}</span></p>
+      <p class="get"><a class="btn" href="tide://extension/${encodeURIComponent(e.id)}" aria-label="Install ${esc(e.name)} in TIde">Install in TIde</a><a class="btn alt" href="${esc(e.file)}" download>Download .TIdeex</a><span>${kb(e.size)} · id ${esc(e.id)}</span></p>
     </article>`).join("\n");
 writeFileSync(join(out, "index.html"), `<!doctype html>
 <html lang="en">
@@ -104,6 +104,7 @@ writeFileSync(join(out, "index.html"), `<!doctype html>
   h1 { font-size: 2rem; letter-spacing: -.02em; margin: 18px 0 6px; }
   .lede { color: var(--dim); margin: 0 0 22px; max-width: 38em; }
   .how { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 12px 16px; margin-bottom: 22px; color: var(--dim); font-size: .9rem; }
+  .how a { color: var(--wave); }
   .how b { color: var(--text); }
   article { border-top: 1px solid var(--line); padding: 16px 0; }
   article h2 { font-size: 1.1rem; margin: 0 0 2px; }
@@ -115,18 +116,28 @@ writeFileSync(join(out, "index.html"), `<!doctype html>
   .get span { font-size: .8rem; }
   .btn { display: inline-block; padding: 5px 14px; border-radius: 8px; background: var(--wave); color: #03152b; font-weight: 600; font-size: .88rem; text-decoration: none; }
   .btn:hover { background: #6bcaff; }
+  .btn.alt { background: transparent; color: var(--text); border: 1px solid var(--line); }
+  .btn.alt:hover { border-color: var(--wave); background: transparent; }
+  .skip { position: absolute; left: 12px; top: -60px; background: var(--wave); color: #03152b; padding: 8px 14px; border-radius: 8px; font-weight: 600; text-decoration: none; }
+  .skip:focus { top: 10px; }
+  article a:not(.btn), .how a, footer a { text-underline-offset: 3px; }
   footer { color: var(--dim); font-size: .82rem; padding: 26px 0 28px; border-top: 1px solid var(--line); }
   footer a { color: var(--dim); }
   :focus-visible { outline: 2px solid var(--wave); outline-offset: 3px; }
 </style>
 </head>
 <body>
+<a class="skip" href="#list">Skip to the extensions</a>
+<a class="skip" href="#list">Skip to the extensions</a>
 <div class="wrap">
-  <nav><a class="brand" href="../"><img src="../web/pwa/icon-192.png" alt="" />TIde</a><a href="../">Download</a><a href="../docs/">Docs</a></nav>
+  <nav aria-label="Site"><a class="brand" href="../"><img src="../web/pwa/icon-192.png" alt="" />TIde</a><a href="../">Download</a><a href="../docs/">Docs</a></nav>
+  <main>
   <h1>Extensions</h1>
   <p class="lede">Add language support, snippets, themes and commands to TIde. They install in the desktop app.</p>
-  <p class="how"><b>To install:</b> in TIde, open the Extensions view and pick one under Available, or download a .TIdeex here and use Extensions → More ▾ → Install from .TIdeex. <a href="index.json" style="color:var(--wave)">index.json</a> lists them for tools.</p>
-${cards}
+  <p class="how"><b>To install:</b> press Install in TIde (it opens TIde and asks), or in TIde open the Extensions view and pick one under Available, or download a .TIdeex here and use Extensions → More ▾ → Install from .TIdeex. <a href="index.json" style="color:var(--wave)">index.json</a> lists them for tools.</p>
+<div id="list">${cards}
+  </div>
+  </main>
   <footer>Made with the <a href="${SITE}docs/">extension API</a>. The source of each is on the <a href="https://github.com/XSamuraiCoder/TIde/tree/extensions">extensions branch</a>.</footer>
 </div>
 </body>
