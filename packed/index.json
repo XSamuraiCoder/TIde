@@ -11,7 +11,7 @@
       "size": 1135,
       "runsCode": false,
       "adds": [
-        "1 themes"
+        "1 theme"
       ]
     },
     {
@@ -25,7 +25,7 @@
       "runsCode": true,
       "adds": [
         "18 snippets",
-        "1 completions",
+        "1 completion",
         "3 hovers"
       ]
     },
@@ -53,7 +53,7 @@
       "size": 3832,
       "runsCode": false,
       "adds": [
-        "1 languages",
+        "1 language",
         "6 snippets",
         "41 completions",
         "40 hovers"

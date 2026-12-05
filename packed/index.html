@@ -7,83 +7,127 @@
 <meta name="description" content="Extensions for TIde, the IDE for TI calculators: language support, snippets, themes and more." />
 <meta name="theme-color" content="#08122a" />
 <link rel="icon" href="../web/pwa/icon-192.png" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&display=swap" />
 <style>
-  :root { color-scheme: dark; --ink: #08122a; --panel: #0e1c3b; --line: #213766; --text: #e8eefc; --dim: #93a8d2; --wave: #38b6ff; }
+  :root { color-scheme: dark; --ink: #08122a; --panel: #0e1c3b; --line: #213766; --text: #e8eefc; --dim: #9db1d9; --wave: #38b6ff; }
   * { box-sizing: border-box; }
-  body { margin: 0; background: var(--ink); color: var(--text); font: 15px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif; }
-  .wrap { max-width: 980px; margin: 0 auto; padding: 0 20px; }
-  nav { display: flex; gap: 18px; align-items: center; padding: 14px 0; }
-  nav a { color: var(--dim); text-decoration: none; font-size: .9rem; }
-  nav a:hover { color: var(--text); }
-  nav .brand { margin-right: auto; color: var(--text); font-weight: 800; font-size: 1.1rem; display: flex; gap: 8px; align-items: center; }
-  nav img { width: 24px; height: 24px; border-radius: 6px; }
-  h1 { font-size: 2rem; letter-spacing: -.02em; margin: 18px 0 6px; }
-  .lede { color: var(--dim); margin: 0 0 22px; max-width: 38em; }
-  .how { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 12px 16px; margin-bottom: 22px; color: var(--dim); font-size: .9rem; }
-  .how a { color: var(--wave); }
-  .how b { color: var(--text); }
-  #list { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 14px; }
-  article { display: flex; flex-direction: column; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px; }
-  article .get { margin-top: auto; padding-top: 12px; flex-wrap: wrap; }
-  article h2 { font-size: 1.1rem; margin: 0 0 2px; }
-  article h2 small { color: var(--dim); font-weight: 400; font-size: .8rem; display: block; margin-top: 2px; }
-  article p { margin: 4px 0; color: var(--dim); }
-  article .adds { font-size: .85rem; }
-  article .warn { font-size: .8rem; color: #e9b872; }
-  .get { display: flex; align-items: center; gap: 10px; margin-top: 10px; }
-  .get span { font-size: .8rem; flex-basis: 100%; }
-  .btn { display: inline-block; padding: 5px 14px; border-radius: 8px; background: var(--wave); color: #03152b; font-weight: 600; font-size: .88rem; text-decoration: none; }
-  .btn:hover { background: #6bcaff; }
-  .btn.alt { background: transparent; color: var(--text); border: 1px solid var(--line); }
-  .btn.alt:hover { border-color: var(--wave); background: transparent; }
+  body { margin: 0; background: radial-gradient(1200px 500px at 85% -10%, #14306a55, transparent 60%), var(--ink); color: var(--text); font: .9375rem/1.55 "Bricolage Grotesque", system-ui, -apple-system, "Segoe UI", sans-serif; }
+  a { color: inherit; }
+  :focus-visible { outline: 2px solid var(--wave); outline-offset: 3px; border-radius: 6px; }
   .skip { position: absolute; left: 12px; top: -60px; background: var(--wave); color: #03152b; padding: 8px 14px; border-radius: 8px; font-weight: 600; text-decoration: none; }
   .skip:focus { top: 10px; }
-  article a:not(.btn), .how a, footer a { text-underline-offset: 3px; }
-  footer { color: var(--dim); font-size: .82rem; padding: 26px 0 28px; border-top: 1px solid var(--line); }
-  footer a { color: var(--dim); }
-  :focus-visible { outline: 2px solid var(--wave); outline-offset: 3px; }
+  .wrap { max-width: 1000px; margin: 0 auto; padding: 0 22px; }
+  nav { display: flex; gap: 20px; align-items: center; padding: 16px 0; }
+  nav a { color: var(--dim); text-decoration: none; font-size: .92rem; }
+  nav a:hover { color: var(--text); text-decoration: underline; text-underline-offset: 4px; }
+  nav .brand { margin-right: auto; color: var(--text); font-weight: 800; font-size: 1.15rem; display: flex; gap: 9px; align-items: center; }
+  nav .brand:hover { text-decoration: none; }
+  nav img { width: 26px; height: 26px; border-radius: 7px; }
+  .hero { position: relative; padding: 34px 0 30px; overflow: hidden; }
+  .hero svg { position: absolute; right: -30px; top: 6px; width: 340px; opacity: .9; pointer-events: none; }
+  h1 { font-size: clamp(2rem, 5vw, 3.1rem); line-height: 1.04; letter-spacing: -.03em; font-weight: 800; margin: 0 0 10px; max-width: 12em; }
+  .lede { color: var(--dim); margin: 0 0 20px; max-width: 34em; }
+  .how { background: #0e1c3bcc; border: 1px solid var(--line); border-radius: 12px; padding: 12px 16px; margin: 0 0 26px; color: var(--dim); font-size: .9rem; max-width: 46em; }
+  .how b { color: var(--text); }
+  .how a { color: var(--wave); text-underline-offset: 3px; }
+  #list { display: grid; grid-template-columns: repeat(auto-fill, minmax(215px, 1fr)); gap: 18px; }
+  article { display: flex; flex-direction: column; background: linear-gradient(180deg, #112245, #0c1936); border: 1px solid var(--line); border-radius: 16px; overflow: hidden; transition: transform .18s, border-color .18s, box-shadow .18s; }
+  article:hover { transform: translateY(-3px); border-color: #3a5fae; box-shadow: 0 18px 40px -22px #000; }
+  .pv { position: relative; background: var(--pbg, #0a1328); border-bottom: 1px solid var(--line); padding: 30px 18px 16px; min-height: 142px; --kw: #e0759a; --fn: #f2c97d; --st: #8bd2a1; --nu: #ff9d73; --op: #5fc2ff; --cm: #6f86b6; --ptext: #cfdcf6; }
+  .pv code { display: block; white-space: pre; font: 12.5px/1.65 ui-monospace, "SF Mono", Menlo, Consolas, monospace; color: var(--ptext); overflow: hidden; }
+  .pv i { font-style: normal; } .pv .kw { color: var(--kw); } .pv .fn { color: var(--fn); } .pv .st { color: var(--st); } .pv .nu { color: var(--nu); } .pv .op { color: var(--op); } .pv .cm { color: var(--cm); }
+  .pv.themed .cm { color: color-mix(in srgb, var(--ptext) 72%, var(--pbg)); }
+  .pv .dots { position: absolute; left: 14px; top: 11px; display: flex; gap: 5px; }
+  .pv .dots b { width: 8px; height: 8px; border-radius: 50%; background: #ffffff26; }
+  .pv .sw { position: absolute; right: 14px; top: 9px; display: flex; gap: 4px; }
+  .pv .sw b { width: 14px; height: 14px; border-radius: 50%; box-shadow: 0 0 0 1px #ffffff2e; }
+  .body { padding: 16px 18px 6px; }
+  h2 { font-size: 1.2rem; letter-spacing: -.01em; margin: 0; }
+  .meta { margin: 2px 0 10px; color: var(--dim); font-size: .82rem; }
+  .desc { margin: 0 0 12px; color: #c3d1ee; font-size: .9rem; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+  .tags { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+  .tags li { font-size: .78rem; color: var(--dim); border: 1px solid var(--line); border-radius: 99px; padding: 2px 10px; }
+  .tags li.code { color: #f0c27f; border-color: #6b5530; }
+  .get { display: flex; gap: 8px; margin: auto 0 0; padding: 14px 18px 18px; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; padding: 8px 16px; min-height: 36px; border-radius: 10px; background: var(--wave); color: #03152b; font-weight: 600; font-size: .9rem; text-decoration: none; transition: background .15s; }
+  .btn:first-child { flex: 1; }
+  .btn:hover { background: #6bcaff; }
+  .btn.alt { background: transparent; color: var(--text); border: 1px solid var(--line); }
+  .btn.alt:hover { border-color: var(--wave); background: #38b6ff1a; }
+  footer { color: var(--dim); font-size: .85rem; padding: 34px 0 30px; }
+  footer a { text-underline-offset: 3px; }
+  @media (max-width: 640px) { .hero svg { display: none; } }
+  @media (prefers-reduced-motion: reduce) { article, .btn { transition: none; } article:hover { transform: none; } }
+  @media (forced-colors: active) { .btn, article { border: 1px solid CanvasText; } }
 </style>
 </head>
 <body>
 <a class="skip" href="#list">Skip to the extensions</a>
-<a class="skip" href="#list">Skip to the extensions</a>
 <div class="wrap">
-  <nav aria-label="Site"><a class="brand" href="../"><img src="../web/pwa/icon-192.png" alt="" />TIde</a><a href="../">Download</a><a href="../docs/">Docs</a></nav>
+  <nav aria-label="Site"><a class="brand" href="../"><img src="../web/pwa/icon-192.png" alt="" />TIde</a><a href="../">Download</a><a href="../docs/">Docs</a><a href="https://github.com/XSamuraiCoder/TIde/tree/extensions">Source</a></nav>
   <main>
-  <h1>Extensions</h1>
-  <p class="lede">Add language support, snippets, themes and commands to TIde. They install in the desktop app.</p>
-  <p class="how"><b>To install:</b> press Install in TIde (it opens TIde and asks), or in TIde open the Extensions view and pick one under Available, or download a .TIdeex here and use Extensions → More ▾ → Install from .TIdeex. <a href="index.json" style="color:var(--wave)">index.json</a> lists them for tools.</p>
-<div id="list">
+  <header class="hero">
+    <svg viewBox="0 0 340 150" aria-hidden="true" fill="none" stroke-linecap="round" stroke-width="16"><path d="M20 38c40-26 70 26 110 0s70-26 110 0 50 8 80-6" stroke="#38b6ff"/><path d="M20 78c40-26 70 26 110 0s70-26 110 0 50 8 80-6" stroke="#1d7fe0"/><path d="M20 118c40-26 70 26 110 0s70-26 110 0 50 8 80-6" stroke="#2447c9"/></svg>
+    <h1>Make TIde fit the way you work.</h1>
+    <p class="lede">Language support, snippets, themes and commands, one click each. Extensions install in the desktop app.</p>
+    <p class="how"><b>To install:</b> press Install in TIde, which opens TIde and asks first. Or in TIde open the Extensions view and pick one under Available. A .TIdeex works through Extensions → More ▾ → Install from .TIdeex, and <a href="index.json">index.json</a> lists them all for tools.</p>
+  </header>
+  <div id="list">
     <article>
-      <h2>Birthday <small>1.3.0</small></h2>
-      <p>A rugged, warm dark theme: deep charcoal backgrounds with brick red, burnt orange, and dusty pink accents.</p>
-      <p class="adds">Adds 1 themes.</p>
-      
-      <p class="get"><a class="btn" href="tide://extension/birthday.theme" aria-label="Install Birthday in TIde">Install in TIde</a><a class="btn alt" href="birthday.theme-1.3.0.TIdeex" download>Download .TIdeex</a><span>1.1 KB · id birthday.theme</span></p>
+      <div class="pv" aria-hidden="true"><span class="dots"><b></b><b></b><b></b></span><code><i class="cm">// a theme</i>
+<i class="kw">if</i> (x &gt; <i class="nu">0</i>) {
+  <i class="kw">return</i> <i class="fn">greet</i>(<i class="st">&quot;hi&quot;</i>);
+}</code></div>
+      <div class="body">
+        <h2>Birthday</h2>
+        <p class="meta">v1.3.0 · 1.1 KB</p>
+        <p class="desc">A rugged, warm dark theme: deep charcoal backgrounds with brick red, burnt orange, and dusty pink accents.</p>
+        <ul class="tags"><li>1 theme</li></ul>
+      </div>
+      <p class="get"><a class="btn" href="tide://extension/birthday.theme" aria-label="Install Birthday in TIde">Install</a><a class="btn alt" href="birthday.theme-1.3.0.TIdeex" download aria-label="Download Birthday as a .TIdeex file">.TIdeex</a></p>
     </article>
 
     <article>
-      <h2>CE Languages <small>1.0.0 · TIde</small></h2>
-      <p>TI-Python support for the TI-84 Evo and CE Python, plus language support for CE TI-BASIC, C, eZ80 assembly and py2ez80.</p>
-      <p class="adds">Adds 18 snippets, 1 completions, 3 hovers.</p>
-      <p class="warn">Runs its own code in TIde.</p>
-      <p class="get"><a class="btn" href="tide://extension/tide.ce-languages" aria-label="Install CE Languages in TIde">Install in TIde</a><a class="btn alt" href="tide.ce-languages-1.0.0.TIdeex" download>Download .TIdeex</a><span>2.4 KB · id tide.ce-languages</span></p>
+      <div class="pv" aria-hidden="true"><span class="dots"><b></b><b></b><b></b></span><code>:<i class="kw">Repeat</i> K
+:<i class="fn">getKey</i><i class="op">→</i>K
+:<i class="fn">Output</i>(4,6,<i class="st">&quot;HELLO&quot;</i>)
+:<i class="kw">End</i></code></div>
+      <div class="body">
+        <h2>CE Languages</h2>
+        <p class="meta">v1.0.0 · TIde · 2.4 KB</p>
+        <p class="desc">TI-Python support for the TI-84 Evo and CE Python, plus language support for CE TI-BASIC, C, eZ80 assembly and py2ez80.</p>
+        <ul class="tags"><li>18 snippets</li><li>1 completion</li><li>3 hovers</li><li class="code">runs its own code</li></ul>
+      </div>
+      <p class="get"><a class="btn" href="tide://extension/tide.ce-languages" aria-label="Install CE Languages in TIde">Install</a><a class="btn alt" href="tide.ce-languages-1.0.0.TIdeex" download aria-label="Download CE Languages as a .TIdeex file">.TIdeex</a></p>
     </article>
 
     <article>
-      <h2>Nspire <small>1.1.0 · TIde</small></h2>
-      <p>TI-Nspire CX support: completions and hover help for Nspire Lua and the Ndless SDK's C/C++ API, and commands to scaffold a Ndless project in the open folder, build it with make, pack .lua/.py scripts into .tns with Luna, and send files to the calculator panel's Nspire.</p>
-      <p class="adds">Adds 50 completions, 18 hovers.</p>
-      <p class="warn">Runs its own code in TIde.</p>
-      <p class="get"><a class="btn" href="tide://extension/tide.nspire" aria-label="Install Nspire in TIde">Install in TIde</a><a class="btn alt" href="tide.nspire-1.1.0.TIdeex" download>Download .TIdeex</a><span>4.9 KB · id tide.nspire</span></p>
+      <div class="pv" aria-hidden="true"><span class="dots"><b></b><b></b><b></b></span><code><i class="kw">function</i> on.<i class="fn">paint</i>(gc)
+  gc:<i class="fn">drawString</i>(<i class="st">&quot;Hello&quot;</i>, <i class="nu">10</i>, <i class="nu">20</i>)
+<i class="kw">end</i></code></div>
+      <div class="body">
+        <h2>Nspire</h2>
+        <p class="meta">v1.1.0 · TIde · 4.9 KB</p>
+        <p class="desc">TI-Nspire CX support: completions and hover help for Nspire Lua and the Ndless SDK's C/C++ API, and commands to scaffold a Ndless project in the open folder, build it with make, pack .lua/.py scripts into .tns with Luna, and send files to the calculator panel's Nspire.</p>
+        <ul class="tags"><li>50 completions</li><li>18 hovers</li><li class="code">runs its own code</li></ul>
+      </div>
+      <p class="get"><a class="btn" href="tide://extension/tide.nspire" aria-label="Install Nspire in TIde">Install</a><a class="btn alt" href="tide.nspire-1.1.0.TIdeex" download aria-label="Download Nspire as a .TIdeex file">.TIdeex</a></p>
     </article>
 
     <article>
-      <h2>Plus Languages <small>1.0.0 · TIde</small></h2>
-      <p>Language support for the TI-83 Plus and 84 Plus: z80 assembly (.z80, with ti83plus.inc's bcalls and addresses), and TI-BASIC patterns for the Plus's 16×8 home screen and 95×63 graph screen.</p>
-      <p class="adds">Adds 1 languages, 6 snippets, 41 completions, 40 hovers.</p>
-      
-      <p class="get"><a class="btn" href="tide://extension/tide.plus-languages" aria-label="Install Plus Languages in TIde">Install in TIde</a><a class="btn alt" href="tide.plus-languages-1.0.0.TIdeex" download>Download .TIdeex</a><span>3.7 KB · id tide.plus-languages</span></p>
+      <div class="pv" aria-hidden="true"><span class="dots"><b></b><b></b><b></b></span><code><i class="cm">; a TI-83 Plus program</i>
+<i class="kw">#include</i> <i class="st">&quot;ion.inc&quot;</i>
+  <i class="fn">bcall</i>(_ClrLCDFull)
+  <i class="kw">ld</i> hl,<i class="nu">msg</i></code></div>
+      <div class="body">
+        <h2>Plus Languages</h2>
+        <p class="meta">v1.0.0 · TIde · 3.7 KB</p>
+        <p class="desc">Language support for the TI-83 Plus and 84 Plus: z80 assembly (.z80, with ti83plus.inc's bcalls and addresses), and TI-BASIC patterns for the Plus's 16×8 home screen and 95×63 graph screen.</p>
+        <ul class="tags"><li>1 language</li><li>6 snippets</li><li>41 completions</li><li>40 hovers</li></ul>
+      </div>
+      <p class="get"><a class="btn" href="tide://extension/tide.plus-languages" aria-label="Install Plus Languages in TIde">Install</a><a class="btn alt" href="tide.plus-languages-1.0.0.TIdeex" download aria-label="Download Plus Languages as a .TIdeex file">.TIdeex</a></p>
     </article>
   </div>
   </main>
