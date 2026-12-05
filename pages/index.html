@@ -39,16 +39,28 @@
   .cta a.plain:hover { color: var(--text); }
   .fine { color: var(--dim); font-size: .85rem; margin: 14px 0 0; max-width: 34em; }
 
-  /* The calculator's screen: the page's one showpiece. */
-  .calc { background: linear-gradient(160deg, #1a2d57, #0c1834); border: 1px solid var(--line); border-radius: 28px 28px 40px 40px; padding: 22px 22px 26px; box-shadow: 0 30px 70px -30px #000; }
-  .lcd { background: var(--lcd); color: var(--lcd-ink); border-radius: 8px; padding: 14px 16px; height: 232px; overflow: hidden; font: 1.45rem/1.12 "VT323", ui-monospace, monospace; box-shadow: inset 0 0 0 3px #0003, inset 0 6px 16px #0003; position: relative; }
-  .lcd::after { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(0deg, transparent 0 2px, #0000000d 2px 3px); pointer-events: none; }
-  .lcd pre { margin: 0; font: inherit; white-space: pre-wrap; }
-  .lcd .caret { display: inline-block; width: .55em; height: 1em; background: var(--lcd-ink); vertical-align: -.12em; animation: blink 1s steps(1) infinite; }
-  .keys { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-top: 18px; }
-  .keys i { height: 14px; border-radius: 7px; background: #263f75; }
-  .keys i:nth-child(-n+5) { background: #1c2f5c; height: 10px; }
-  .keys i.hot { background: var(--wave); }
+  /* A working calculator: the page's one showpiece. */
+  .calc { width: min(100%, 330px); justify-self: center; background: linear-gradient(165deg, #1b2f5c, #0b1733 70%); border: 1px solid var(--line); border-radius: 34px 34px 46px 46px; padding: 18px 18px 24px; box-shadow: 0 34px 70px -28px #000, inset 0 1px 0 #ffffff14; user-select: none; }
+  .calc .model { display: flex; justify-content: space-between; align-items: baseline; font-size: .78rem; color: var(--dim); padding: 0 6px 8px; }
+  .calc .model b { color: var(--text); letter-spacing: .02em; }
+  .bezel { background: #050c1c; border-radius: 12px; padding: 10px; box-shadow: inset 0 0 0 1px #223a6e; }
+  .lcd { background: var(--lcd); color: var(--lcd-ink); border-radius: 4px; height: 212px; padding: 6px 8px; overflow: hidden; font: 1.35rem/1.05 "VT323", ui-monospace, monospace; box-shadow: inset 0 0 0 2px #0003, inset 0 6px 14px #0003; position: relative; display: flex; flex-direction: column; justify-content: flex-end; }
+  .lcd::after { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(0deg, transparent 0 2px, #0000000c 2px 3px); pointer-events: none; }
+  .lcd .in, .lcd .out { white-space: pre; }
+  .lcd .out { text-align: right; }
+  .lcd .caret { display: inline-block; width: .55em; height: .95em; background: var(--lcd-ink); vertical-align: -.1em; animation: blink 1s steps(1) infinite; }
+  .pad { display: grid; grid-template-columns: repeat(5, 1fr); gap: 7px 7px; margin-top: 14px; }
+  .pad button { font: 600 .74rem/1 "Bricolage Grotesque", system-ui, sans-serif; color: var(--text); background: #263f75; border: 0; border-bottom: 3px solid #14244a; border-radius: 8px; height: 30px; padding: 0; cursor: pointer; transition: transform .06s, background .12s; }
+  .pad button:hover { background: #31509b; }
+  .pad button:active { transform: translateY(2px); border-bottom-width: 1px; }
+  .pad button.fn { height: 22px; border-radius: 99px; background: #1a2d58; font-weight: 400; color: var(--dim); }
+  .pad button.num { background: #e3ebfb; color: #0a1630; border-bottom-color: #9fb0d4; font-size: .98rem; height: 34px; }
+  .pad button.num:hover { background: #fff; }
+  .pad button.op { background: #3a5fae; }
+  .pad button.go { background: var(--wave); color: #03152b; border-bottom-color: #1a7fbd; }
+  .pad button.go:hover { background: #6bcaff; }
+  .pad .dpad { grid-column: 4 / 6; grid-row: span 2; display: grid; place-items: center; }
+  .pad .ring { width: 66px; height: 66px; border-radius: 50%; background: radial-gradient(circle at 50% 50%, #0d1a39 0 24%, #263f75 25%); box-shadow: 0 3px 0 #14244a; }
   @keyframes blink { 50% { opacity: 0; } }
 
   h2 { font-size: 1.7rem; letter-spacing: -.015em; margin: 0; }
@@ -107,9 +119,10 @@
       </div>
       <p class="fine" id="fine"></p>
     </div>
-    <div class="calc" aria-hidden="true">
-      <div class="lcd"><pre id="lcd"></pre></div>
-      <div class="keys"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="hot"></i><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="calc" role="group" aria-label="A working calculator: try it">
+      <div class="model"><b>TIde CE</b><span>try it</span></div>
+      <div class="bezel"><div class="lcd" id="lcd" aria-live="polite"></div></div>
+      <div class="pad" id="pad"></div>
     </div>
   </header>
 
@@ -221,22 +234,148 @@
       .then((rel) => { data[key] = rel; if (key === "stable") mainButton(); render(); });
   }
 
-  // The calculator's screen types a short program once, then shows what it prints.
-  const lcd = $("lcd");
-  const program = 'PROGRAM:HELLO\n:ClrHome\n:Disp "HELLO, WORLD"\n:Pause\n';
-  const result = "\n\n      HELLO, WORLD\n\n\n\n\nDone";
-  const caret = '<span class="caret"></span>';
-  if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
-    lcd.textContent = program + "\n" + "Done";
-  } else {
+  // ── The calculator: keys, a small safe expression parser, and a screen that works like the real one's home screen.
+  const KEYS = [
+    // [label, kind, what it types or does]
+    ["y=", "fn"], ["window", "fn"], ["zoom", "fn"], ["trace", "fn"], ["graph", "fn"],
+    ["2nd", "x"], ["mode", "x"], ["del", "do", "del"], ["", "dpad"],
+    ["alpha", "x"], ["math", "x"], ["prgm", "x"],
+    ["√", "key", "√("], ["π", "key", "π"], ["ans", "key", "Ans"], ["clear", "do", "clear"], ["", "x"],
+    ["sin", "key", "sin("], ["cos", "key", "cos("], ["tan", "key", "tan("], ["^", "op", "^"], ["x²", "key", "^2"],
+    ["log", "key", "log("], ["ln", "key", "ln("], ["(", "op", "("], [")", "op", ")"], ["÷", "op", "÷"],
+    ["7", "num", "7"], ["8", "num", "8"], ["9", "num", "9"], ["(−)", "key", "−"], ["×", "op", "×"],
+    ["4", "num", "4"], ["5", "num", "5"], ["6", "num", "6"], [",", "key", ","], ["−", "op", "−"],
+    ["1", "num", "1"], ["2", "num", "2"], ["3", "num", "3"], ["", "x"], ["+", "op", "+"],
+    ["0", "num", "0"], [".", "num", "."], ["", "x"], ["", "x"], ["enter", "go", "enter"],
+  ];
+  const pad = $("pad"), lcd = $("lcd");
+  for (const [label, kind, what] of KEYS) {
+    if (kind === "dpad") { const d = document.createElement("div"); d.className = "dpad"; d.innerHTML = '<div class="ring"></div>'; pad.append(d); continue; }
+    const b = document.createElement("button");
+    b.type = "button"; b.textContent = label;
+    if (kind === "x") { if (!label) { b.style.visibility = "hidden"; b.tabIndex = -1; } else b.title = "Not in this demo"; }
+    b.className = kind === "x" ? "" : kind === "do" ? "" : kind;
+    if (kind === "key" || kind === "num" || kind === "op" || kind === "go" || kind === "do") b.onclick = () => press(what);
+    pad.append(b);
+  }
+
+  const history = []; // [expression, result]
+  let entry = "", ans = 0, demo = true, timers = [];
+  const COLS = 26;
+
+  function format(x) {
+    if (!isFinite(x)) throw new Error("OVERFLOW");
+    if (x === 0) return "0";
+    const abs = Math.abs(x);
+    if (abs >= 1e10 || abs < 1e-3) return Number(x.toPrecision(10)).toExponential().replace("e+", "E").replace("e", "E");
+    return String(Number(x.toPrecision(10)));
+  }
+
+  // Recursive descent: sum → product → unary → power → atom. No eval.
+  function calculate(text) {
+    const src = text.replace(/\s+/g, "");
     let i = 0;
+    const peek = () => src[i];
+    const fail = () => { throw new Error("SYNTAX"); };
+    function sum() {
+      let v = product();
+      while (peek() === "+" || peek() === "−") v = src[i++] === "+" ? v + product() : v - product();
+      return v;
+    }
+    function product() {
+      let v = unary();
+      for (;;) {
+        if (peek() === "×") { i++; v *= unary(); }
+        else if (peek() === "÷") { i++; const d = unary(); if (d === 0) throw new Error("DIVIDE BY 0"); v /= d; }
+        else if (peek() && /[0-9.(πA√a-z]/.test(peek()) && peek() !== ")") v *= unary(); // 2π, 3(4)
+        else return v;
+      }
+    }
+    function unary() { if (peek() === "−") { i++; return -unary(); } if (peek() === "+") fail(); return power(); }
+    function power() { const base = atom(); if (peek() === "^") { i++; return Math.pow(base, unary()); } return base; }
+    function atom() {
+      const rest = src.slice(i);
+      let m;
+      if (peek() === "(") { i++; const v = sum(); if (peek() === ")") i++; return v; }
+      if ((m = /^(?:\d+\.?\d*|\.\d+)/.exec(rest))) { i += m[0].length; return parseFloat(m[0]); }
+      if (rest.startsWith("π")) { i++; return Math.PI; }
+      if (rest.startsWith("Ans")) { i += 3; return ans; }
+      if ((m = /^(sin|cos|tan|log|ln|√)\(/.exec(rest))) {
+        i += m[0].length;
+        const v = sum();
+        if (peek() === ")") i++;
+        const fns = { sin: Math.sin, cos: Math.cos, tan: Math.tan, log: Math.log10, ln: Math.log, "√": Math.sqrt };
+        if ((m[1] === "√" && v < 0) || ((m[1] === "log" || m[1] === "ln") && v <= 0)) throw new Error("DOMAIN");
+        return fns[m[1]](v);
+      }
+      return fail();
+    }
+    const v = sum();
+    if (i < src.length) fail();
+    return v;
+  }
+
+  function draw() {
+    lcd.textContent = "";
+    for (const [expr, res] of history.slice(-6)) {
+      const a = document.createElement("div"); a.className = "in"; a.textContent = expr;
+      const r = document.createElement("div"); r.className = "out"; r.textContent = res;
+      lcd.append(a, r);
+    }
+    const cur = document.createElement("div"); cur.className = "in";
+    cur.textContent = entry.length > COLS - 1 ? "…" + entry.slice(-(COLS - 2)) : entry;
+    cur.insertAdjacentHTML("beforeend", '<span class="caret"></span>');
+    lcd.append(cur);
+  }
+
+  function press(what) {
+    if (demo) { demo = false; timers.forEach(clearTimeout); entry = ""; history.length = 0; }
+    if (what === "del") entry = entry.replace(/(?:Ans|sin\(|cos\(|tan\(|log\(|ln\(|√\(|.)$/, "");
+    else if (what === "clear") { entry = ""; if (!entry && history.length) history.length = 0; }
+    else if (what === "enter") run();
+    else {
+      // After a result, an operator carries on from Ans, as on a real one.
+      if (!entry && history.length && /^[+−×÷^]$/.test(what)) entry = "Ans";
+      entry += what;
+    }
+    draw();
+  }
+
+  function run() {
+    if (!entry) return;
+    let res;
+    try { const v = calculate(entry); ans = v; res = format(v); } catch (e) { res = "ERR:" + (e.message || "SYNTAX"); }
+    history.push([entry, res]);
+    entry = "";
+  }
+
+  // The keyboard works too, once a key on the calculator has focus.
+  const MAP = { "*": "×", "/": "÷", "-": "−", "+": "+", "^": "^", "(": "(", ")": ")", ".": ".", ",": "," };
+  document.querySelector(".calc").addEventListener("keydown", (e) => {
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    let w = null;
+    if (/^[0-9]$/.test(e.key)) w = e.key;
+    else if (MAP[e.key]) w = MAP[e.key];
+    else if (e.key === "Backspace") w = "del";
+    else if (e.key === "Escape") w = "clear";
+    else if (e.key === "=") w = "enter";
+    else if (e.key === "Enter" && !(e.target instanceof HTMLButtonElement)) w = "enter";
+    if (w) { e.preventDefault(); press(w); }
+  });
+
+  // First, it works one out by itself: the golden ratio. Any key takes over.
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const script = "(1+√(5))÷2";
+  if (reduced) { entry = script; run(); draw(); demo = false; }
+  else {
+    draw();
+    let n = 0;
     const type = () => {
-      lcd.textContent = program.slice(0, i);
-      lcd.insertAdjacentHTML("beforeend", caret);
-      if (i++ < program.length) setTimeout(type, 55 + Math.random() * 60);
-      else setTimeout(() => { lcd.textContent = result; lcd.insertAdjacentHTML("beforeend", caret); }, 1400);
+      if (!demo) return;
+      entry = script.slice(0, ++n); draw();
+      timers.push(setTimeout(n < script.length ? type : () => { if (demo) { run(); draw(); } }, n < script.length ? 140 + Math.random() * 90 : 900));
     };
-    setTimeout(type, 500);
+    timers.push(setTimeout(type, 700));
   }
 })();
 </script>
