@@ -1940,8 +1940,8 @@ function settingRows(): Row[] {
   // The web version leaves out what only the desktop app does: updates (see updater above), source
   // control, the TI-Nspire's command-line tools, and the Recycle Bin (a browser deletes for good).
   const desktopOnly = new Set(["Updates", "Source control", "Toolchains"]);
-  // The Android app is a phone IDE: no source control, Ndless or Luna, Recycle Bin or update channel.
-  const phoneHides = new Set(["Ndless SDK folder", "Luna command", "Shift for permanent delete", "Update channel"]);
+  // The Android app is a phone IDE: no source control, Ndless or Luna, or Recycle Bin.
+  const phoneHides = new Set(["Ndless SDK folder", "Luna command", "Shift for permanent delete"]);
   const forWeb = fs.web
     ? rows.filter(
         (r) =>

@@ -1,36 +1,41 @@
-// Updating the Android app without the Play Store: asks GitHub for the newest stable release, and
-// if it's newer than this app, offers its APK. The APK opens in the phone's browser, which downloads
+// Updating the Android app without the Play Store: asks GitHub for the newest stable release (or, on the
+// Nightly channel, the rolling "latest" build), and if it's newer than this app, offers its APK. The APK opens in the phone's browser, which downloads
 // it; opening the download installs it over this app (every release is signed with the same key,
 // see the Android job in build.yml). The desktop app's updater (updater.ts) doesn't exist on Android.
 import { getVersion } from "@tauri-apps/api/app";
 import { ask } from "@tauri-apps/plugin-dialog";
 import { openUrl } from "@tauri-apps/plugin-opener";
+import { settings } from "./settings";
 
 const REPO = "XSamuraiCoder/TIde";
 const SKIP_PREF = "tide-pref-skip-update"; // not "tide:", which the browser store treats as a program
 
 interface Release { tag_name: string; body?: string; assets: { name: string; browser_download_url: string }[] }
 
-/** Whether version `a` is newer than `b` ("2.3.1" > "2.3.0"). */
+/** Whether version `a` is newer than `b`: "2.3.1" > "2.3.0", and 2.4.0 > 2.4.0-120 (a nightly is below its release) > 2.4.0-119. */
 function newer(a: string, b: string): boolean {
-  const x = a.split(".").map((n) => parseInt(n, 10) || 0), y = b.split(".").map((n) => parseInt(n, 10) || 0);
+  const [ma, pa] = a.split("-"), [mb, pb] = b.split("-");
+  const x = ma.split(".").map((n) => parseInt(n, 10) || 0), y = mb.split(".").map((n) => parseInt(n, 10) || 0);
   for (let i = 0; i < Math.max(x.length, y.length); i++) {
     const d = (x[i] ?? 0) - (y[i] ?? 0);
     if (d) return d > 0;
   }
-  return false;
+  if (pa === undefined || pb === undefined) return pa === undefined && pb !== undefined;
+  return (parseInt(pa, 10) || 0) > (parseInt(pb, 10) || 0);
 }
 
 /** Checks for a newer release. On start-up (`quiet`) it says nothing unless one is found and skips a declined version. */
 export async function checkAndroidUpdate(report: (text: string) => void, quiet = false): Promise<void> {
   if (!quiet) report("Checking for updates…");
   try {
-    const res = await fetch(`https://api.github.com/repos/${REPO}/releases/latest`, { headers: { Accept: "application/vnd.github+json" } });
+    const nightly = settings().updateChannel === "nightly";
+    const res = await fetch(`https://api.github.com/repos/${REPO}/releases/${nightly ? "tags/latest" : "latest"}`, { headers: { Accept: "application/vnd.github+json" } });
     if (!res.ok) throw new Error(`GitHub answered ${res.status}`);
     const release = (await res.json()) as Release;
-    const version = release.tag_name.replace(/^v/, "");
-    const current = await getVersion();
     const apk = release.assets.find((a) => a.name.endsWith("_android.apk"));
+    // The rolling release is tagged "latest": its version is in the APK's name (TIde_2.4.0-124_android.apk).
+    const version = nightly ? (apk?.name.match(/^TIde_(.+)_android\.apk$/)?.[1] ?? "0") : release.tag_name.replace(/^v/, "");
+    const current = await getVersion();
     if (!apk || !newer(version, current)) {
       if (!quiet) report(`TIde ${current} is up to date.`);
       return;
