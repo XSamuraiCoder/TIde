@@ -1,0 +1,47 @@
+name: Extensions
+
+# TIde's extensions: the folders in extensions/ are packed into .TIdeex files, and published with their
+# index on GitHub Pages at https://<owner>.github.io/TIde/extensions/ (index.html for people, index.json
+# for TIde's Extensions view). Like the other workflows, it replaces only its own part (extensions/) of
+# the gh-pages branch, so the web versions, docs and download page stay as they are.
+on:
+  push:
+    branches: [extensions]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    name: Pack and publish
+    runs-on: ubuntu-latest
+    # One Pages deploy at a time, with the other workflows' (build.yml's web job, docs.yml).
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Pack the extensions and write the index
+        run: node scripts/build.mjs packed
+      - name: Put them in their place in the site, and commit the site to gh-pages
+        env:
+          REMOTE: https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git
+        run: |
+          set -euo pipefail
+          git clone -q --depth 1 --branch gh-pages "$REMOTE" site 2>/dev/null || mkdir site
+          rm -rf site/.git site/extensions
+          mkdir -p site/extensions
+          cp -a packed/. site/extensions/
+          cd site
+          touch .nojekyll
+          git init -q -b gh-pages
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -q -m "TIde extensions, built from ${GITHUB_SHA::7}"
+          git push -q --force "$REMOTE" gh-pages
+          rm -rf .git

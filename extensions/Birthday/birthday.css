@@ -1,0 +1,10 @@
+/* Birthday theme: rugged, warm touches using TIde's color tokens. */
+:root {
+  accent-color: var(--key);
+  scrollbar-color: var(--scroll) transparent;
+}
+
+::selection {
+  background: var(--key-wash);
+  color: var(--ink);
+}
