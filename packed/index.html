@@ -9,119 +9,183 @@
 <link rel="icon" href="../web/pwa/icon-192.png" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&display=swap" />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..24,400,0..1,0&display=block" />
 <style>
-  :root { color-scheme: dark; --ink: #08122a; --panel: #0e1c3b; --line: #213766; --text: #e8eefc; --dim: #9db1d9; --wave: #38b6ff; }
+  :root { color-scheme: dark; --ink: #0b1226; --bar: #0a1a3c; --panel: #0f1c3a; --line: #1f3463; --text: #e8eefc; --dim: #9db1d9; --wave: #38b6ff; }
   * { box-sizing: border-box; }
-  body { margin: 0; background: radial-gradient(1200px 500px at 85% -10%, #14306a55, transparent 60%), var(--ink); color: var(--text); font: .9375rem/1.55 "Bricolage Grotesque", system-ui, -apple-system, "Segoe UI", sans-serif; }
+  body { margin: 0; background: var(--ink); color: var(--text); font: .9375rem/1.5 "Bricolage Grotesque", system-ui, -apple-system, "Segoe UI", sans-serif; }
   a { color: inherit; }
-  :focus-visible { outline: 2px solid var(--wave); outline-offset: 3px; border-radius: 6px; }
+  :focus-visible { outline: 2px solid var(--wave); outline-offset: 2px; border-radius: 6px; }
+  .ms { font-family: "Material Symbols Outlined"; font-weight: 400; font-style: normal; font-size: 18px; line-height: 1; letter-spacing: normal; text-transform: none; white-space: nowrap; display: inline-block; font-feature-settings: "liga"; -webkit-font-feature-settings: "liga"; -webkit-font-smoothing: antialiased; user-select: none; vertical-align: -4px; }
   .skip { position: absolute; left: 12px; top: -60px; background: var(--wave); color: #03152b; padding: 8px 14px; border-radius: 8px; font-weight: 600; text-decoration: none; }
   .skip:focus { top: 10px; }
-  .wrap { max-width: 1000px; margin: 0 auto; padding: 0 22px; }
-  nav { display: flex; gap: 20px; align-items: center; padding: 16px 0; }
-  nav a { color: var(--dim); text-decoration: none; font-size: .92rem; }
-  nav a:hover { color: var(--text); text-decoration: underline; text-underline-offset: 4px; }
-  nav .brand { margin-right: auto; color: var(--text); font-weight: 800; font-size: 1.15rem; display: flex; gap: 9px; align-items: center; }
+  .wrap { max-width: 1060px; margin: 0 auto; padding: 0 22px; }
+
+  header.top { background: linear-gradient(180deg, #0c2150, var(--bar)); border-bottom: 1px solid var(--line); }
+  nav { display: flex; gap: 20px; align-items: center; padding: 14px 0; }
+  nav a { color: #b6c6e8; text-decoration: none; font-size: .92rem; }
+  nav a:hover { color: #fff; text-decoration: underline; text-underline-offset: 4px; }
+  nav .brand { margin-right: auto; color: #fff; font-weight: 800; font-size: 1.1rem; display: flex; gap: 9px; align-items: center; }
   nav .brand:hover { text-decoration: none; }
   nav img { width: 26px; height: 26px; border-radius: 7px; }
-  .hero { position: relative; padding: 34px 0 30px; overflow: hidden; }
-  .hero svg { position: absolute; right: -30px; top: 6px; width: 340px; opacity: .9; pointer-events: none; }
-  h1 { font-size: clamp(2rem, 5vw, 3.1rem); line-height: 1.04; letter-spacing: -.03em; font-weight: 800; margin: 0 0 10px; max-width: 12em; }
-  .lede { color: var(--dim); margin: 0 0 20px; max-width: 34em; }
-  .how { background: #0e1c3bcc; border: 1px solid var(--line); border-radius: 12px; padding: 12px 16px; margin: 0 0 26px; color: var(--dim); font-size: .9rem; max-width: 46em; }
-  .how b { color: var(--text); }
-  .how a { color: var(--wave); text-underline-offset: 3px; }
-  #list { display: grid; grid-template-columns: repeat(auto-fill, minmax(215px, 1fr)); gap: 18px; }
-  article { display: flex; flex-direction: column; padding: 18px; background: linear-gradient(180deg, #112245, #0c1936); border: 1px solid var(--line); border-radius: 16px; transition: transform .18s, border-color .18s, box-shadow .18s; }
-  article:hover { transform: translateY(-3px); border-color: #3a5fae; box-shadow: 0 18px 40px -22px #000; }
-  .top { display: flex; gap: 14px; align-items: center; margin-bottom: 12px; }
-  .icon { width: 56px; height: 56px; border-radius: 14px; flex: none; box-shadow: 0 8px 20px -8px #000, inset 0 0 0 1px #ffffff22; }
-  h2 { font-size: 1.15rem; letter-spacing: -.01em; margin: 0; }
-  .meta { margin: 2px 0 0; color: var(--dim); font-size: .82rem; }
-  .desc { margin: 0 0 12px; color: #c3d1ee; font-size: .9rem; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+  .hero { padding: 18px 0 30px; }
+  h1 { font-size: clamp(1.7rem, 4vw, 2.4rem); letter-spacing: -.025em; font-weight: 800; margin: 0 0 4px; }
+  .lede { color: var(--dim); margin: 0 0 18px; }
+  .search { position: relative; max-width: 640px; }
+  .search .ms { position: absolute; left: 14px; top: 11px; color: var(--dim); font-size: 22px; }
+  .search input { width: 100%; font: inherit; font-size: 1rem; color: var(--text); background: #07122b; border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px 12px 46px; }
+  .search input::placeholder { color: #7f94c0; }
+  .search input:focus { outline: 2px solid var(--wave); outline-offset: 1px; border-color: transparent; }
+
+  .page { display: grid; grid-template-columns: 220px 1fr; gap: 34px; padding: 26px 0 8px; align-items: start; }
+  .side h2 { font-size: .85rem; color: var(--dim); font-weight: 600; margin: 0 0 8px; }
+  .cats { display: flex; flex-direction: column; gap: 2px; }
+  .cat { display: flex; justify-content: space-between; align-items: center; font: inherit; color: var(--text); background: none; border: 0; border-radius: 8px; padding: 8px 12px; cursor: pointer; text-align: left; min-height: 36px; }
+  .cat span { color: var(--dim); font-size: .85rem; }
+  .cat:hover { background: #12234a; }
+  .cat[aria-pressed="true"] { background: #14305f; box-shadow: inset 3px 0 0 var(--wave); font-weight: 600; }
+  .side .how { margin-top: 22px; color: var(--dim); font-size: .85rem; }
+  .side .how a { color: var(--wave); text-underline-offset: 3px; }
+  .count { color: var(--dim); font-size: .9rem; margin: 0 0 6px; }
+  ul.results { list-style: none; margin: 0; padding: 0; }
+  .row { display: grid; grid-template-columns: 64px 1fr auto; gap: 16px; padding: 18px 8px; border-top: 1px solid var(--line); border-radius: 0; transition: background .15s; }
+  .row:hover { background: #0e1c3d; }
+  .row[hidden] { display: none; }
+  .tile { width: 64px; height: 64px; border-radius: 14px; display: grid; place-items: center; box-shadow: inset 0 0 0 1px #ffffff2a, 0 6px 16px -8px #000; }
+  .tile .ms { font-size: 34px; color: #fff; vertical-align: 0; }
+  .main { min-width: 0; }
+  .main h2 { font-size: 1.1rem; margin: 0; letter-spacing: -.01em; }
+  .by { margin: 1px 0 4px; color: var(--dim); font-size: .85rem; display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+  .by .ms { font-size: 15px; color: var(--wave); vertical-align: -3px; }
+  .by .v:not(:first-child) { margin-left: 10px; }
+  .desc { margin: 0 0 8px; color: #c8d5f0; font-size: .92rem; max-width: 62ch; }
   .tags { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
-  .tags li { display: inline-flex; align-items: center; gap: 5px; font-size: .78rem; color: var(--dim); border: 1px solid var(--line); border-radius: 99px; padding: 2px 10px 2px 8px; }
-  .tags li.code { color: #f0c27f; border-color: #6b5530; }
-  .get { display: flex; gap: 8px; margin: auto 0 0; padding-top: 16px; }
-  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 7px; white-space: nowrap; padding: 8px 14px; min-height: 36px; border-radius: 10px; background: var(--wave); color: #03152b; font-weight: 600; font-size: .9rem; text-decoration: none; transition: background .15s; }
-  .btn:first-child { flex: 1; }
+  .tags li { display: inline-flex; align-items: center; gap: 5px; font-size: .8rem; color: var(--dim); background: #12234a; border-radius: 6px; padding: 2px 9px 2px 6px; }
+  .tags .ms { font-size: 15px; vertical-align: 0; }
+  .tags li.code { color: #f0c27f; background: #3a2e1b; }
+  .act { display: flex; flex-direction: column; align-items: stretch; gap: 8px; min-width: 120px; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 7px 16px; min-height: 36px; border-radius: 8px; background: var(--wave); color: #03152b; font-weight: 600; font-size: .92rem; text-decoration: none; }
   .btn:hover { background: #6bcaff; }
-  .btn.alt { background: transparent; color: var(--text); border: 1px solid var(--line); }
-  .btn.alt:hover { border-color: var(--wave); background: #38b6ff1a; }
-  footer { color: var(--dim); font-size: .85rem; padding: 34px 0 30px; }
+  .btn .ms { font-size: 20px; vertical-align: 0; }
+  .link { display: inline-flex; align-items: center; justify-content: center; gap: 5px; color: var(--dim); font-size: .85rem; text-decoration: none; min-height: 28px; }
+  .link:hover { color: var(--text); text-decoration: underline; text-underline-offset: 3px; }
+  .link .ms { font-size: 17px; vertical-align: 0; }
+  .none { color: var(--dim); padding: 28px 8px; border-top: 1px solid var(--line); }
+  footer { color: var(--dim); font-size: .85rem; padding: 26px 0 30px; border-top: 1px solid var(--line); margin-top: 8px; }
   footer a { text-underline-offset: 3px; }
-  @media (max-width: 640px) { .hero svg { display: none; } }
-  @media (prefers-reduced-motion: reduce) { article, .btn { transition: none; } article:hover { transform: none; } }
-  @media (forced-colors: active) { .btn, article { border: 1px solid CanvasText; } }
+  @media (max-width: 760px) {
+    .page { grid-template-columns: 1fr; gap: 14px; }
+    .cats { flex-direction: row; flex-wrap: wrap; gap: 6px; }
+    .cat { border: 1px solid var(--line); gap: 8px; padding: 4px 12px; min-height: 32px; }
+    .side .how { display: none; }
+    .row { grid-template-columns: 52px 1fr; }
+    .tile { width: 52px; height: 52px; } .tile .ms { font-size: 28px; }
+    .act { grid-column: 2; flex-direction: row; align-items: center; }
+  }
+  @media (prefers-reduced-motion: reduce) { .row { transition: none; } }
+  @media (forced-colors: active) { .btn, .cat[aria-pressed="true"] { border: 2px solid CanvasText; } }
 </style>
 </head>
 <body>
-<a class="skip" href="#list">Skip to the extensions</a>
-<div class="wrap">
+<a class="skip" href="#results">Skip to the extensions</a>
+<header class="top"><div class="wrap">
   <nav aria-label="Site"><a class="brand" href="../"><img src="../web/pwa/icon-192.png" alt="" />TIde</a><a href="../">Download</a><a href="../docs/">Docs</a><a href="https://github.com/XSamuraiCoder/TIde/tree/extensions">Source</a></nav>
-  <main>
-  <header class="hero">
-    <svg viewBox="0 0 340 150" aria-hidden="true" fill="none" stroke-linecap="round" stroke-width="16"><path d="M20 38c40-26 70 26 110 0s70-26 110 0 50 8 80-6" stroke="#38b6ff"/><path d="M20 78c40-26 70 26 110 0s70-26 110 0 50 8 80-6" stroke="#1d7fe0"/><path d="M20 118c40-26 70 26 110 0s70-26 110 0 50 8 80-6" stroke="#2447c9"/></svg>
-    <h1>Make TIde fit the way you work.</h1>
-    <p class="lede">Language support, snippets, themes and commands, one click each. Extensions install in the desktop app.</p>
-    <p class="how"><b>To install:</b> press Install in TIde, which opens TIde and asks first. Or in TIde open the Extensions view and pick one under Available. A .TIdeex works through Extensions → More ▾ → Install from .TIdeex, and <a href="index.json">index.json</a> lists them all for tools.</p>
-  </header>
-  <div id="list">
-    <article>
-      <div class="top">
-        <img class="icon" src="icons/birthday.theme.svg" alt="" width="56" height="56" />
-        <div>
-          <h2>Birthday</h2>
-          <p class="meta">v1.3.0 · 1.1 KB</p>
-        </div>
-      </div>
-      <p class="desc">A rugged, warm dark theme: deep charcoal backgrounds with brick red, burnt orange, and dusty pink accents.</p>
-      <ul class="tags"><li><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2c3 3 5 5 5 7.5A5 5 0 0 1 3 9.5C3 7 5 5 8 2z"/></svg>1 theme</li></ul>
-      <p class="get"><a class="btn" href="tide://extension/birthday.theme" aria-label="Install Birthday in TIde"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2v3M10 2v3M4 5h8v2.500a4 4 0 0 1-8 0zM8 11.500V14"/></svg>Install</a><a class="btn alt" href="birthday.theme-1.3.0.TIdeex" download aria-label="Download Birthday as a .TIdeex file"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2v8M4.500 6.500 8 10l3.500-3.500M3 13.500h10"/></svg>.TIdeex</a></p>
-    </article>
-
-    <article>
-      <div class="top">
-        <img class="icon" src="icons/tide.ce-languages.svg" alt="" width="56" height="56" />
-        <div>
-          <h2>CE Languages</h2>
-          <p class="meta">v1.0.0 · TIde · 2.4 KB</p>
-        </div>
-      </div>
-      <p class="desc">TI-Python support for the TI-84 Evo and CE Python, plus language support for CE TI-BASIC, C, eZ80 assembly and py2ez80.</p>
-      <ul class="tags"><li><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3 2 8l3 5M11 3l3 5-3 5"/></svg>18 snippets</li><li><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4h8M2 8h12M2 12h6"/></svg>1 completion</li><li><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h12v8H8l-3 3v-3H2z"/></svg>3 hovers</li><li class="code"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 1.500 14 4v4c0 3.500-2.500 5.500-6 6.500C4.500 13.500 2 11.500 2 8V4z"/></svg>runs its own code</li></ul>
-      <p class="get"><a class="btn" href="tide://extension/tide.ce-languages" aria-label="Install CE Languages in TIde"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2v3M10 2v3M4 5h8v2.500a4 4 0 0 1-8 0zM8 11.500V14"/></svg>Install</a><a class="btn alt" href="tide.ce-languages-1.0.0.TIdeex" download aria-label="Download CE Languages as a .TIdeex file"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2v8M4.500 6.500 8 10l3.500-3.500M3 13.500h10"/></svg>.TIdeex</a></p>
-    </article>
-
-    <article>
-      <div class="top">
-        <img class="icon" src="icons/tide.nspire.svg" alt="" width="56" height="56" />
-        <div>
-          <h2>Nspire</h2>
-          <p class="meta">v1.1.0 · TIde · 4.9 KB</p>
-        </div>
-      </div>
-      <p class="desc">TI-Nspire CX support: completions and hover help for Nspire Lua and the Ndless SDK's C/C++ API, and commands to scaffold a Ndless project in the open folder, build it with make, pack .lua/.py scripts into .tns with Luna, and send files to the calculator panel's Nspire.</p>
-      <ul class="tags"><li><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4h8M2 8h12M2 12h6"/></svg>50 completions</li><li><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h12v8H8l-3 3v-3H2z"/></svg>18 hovers</li><li class="code"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 1.500 14 4v4c0 3.500-2.500 5.500-6 6.500C4.500 13.500 2 11.500 2 8V4z"/></svg>runs its own code</li></ul>
-      <p class="get"><a class="btn" href="tide://extension/tide.nspire" aria-label="Install Nspire in TIde"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2v3M10 2v3M4 5h8v2.500a4 4 0 0 1-8 0zM8 11.500V14"/></svg>Install</a><a class="btn alt" href="tide.nspire-1.1.0.TIdeex" download aria-label="Download Nspire as a .TIdeex file"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2v8M4.500 6.500 8 10l3.500-3.500M3 13.500h10"/></svg>.TIdeex</a></p>
-    </article>
-
-    <article>
-      <div class="top">
-        <img class="icon" src="icons/tide.plus-languages.svg" alt="" width="56" height="56" />
-        <div>
-          <h2>Plus Languages</h2>
-          <p class="meta">v1.0.0 · TIde · 3.7 KB</p>
-        </div>
-      </div>
-      <p class="desc">Language support for the TI-83 Plus and 84 Plus: z80 assembly (.z80, with ti83plus.inc's bcalls and addresses), and TI-BASIC patterns for the Plus's 16×8 home screen and 95×63 graph screen.</p>
-      <ul class="tags"><li><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="6"/><path d="M2 8h12M8 2c2.5 2.5 2.5 9.500 0 12M8 2c-2.500 2.500-2.500 9.500 0 12"/></svg>1 language</li><li><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3 2 8l3 5M11 3l3 5-3 5"/></svg>6 snippets</li><li><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4h8M2 8h12M2 12h6"/></svg>41 completions</li><li><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h12v8H8l-3 3v-3H2z"/></svg>40 hovers</li></ul>
-      <p class="get"><a class="btn" href="tide://extension/tide.plus-languages" aria-label="Install Plus Languages in TIde"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2v3M10 2v3M4 5h8v2.500a4 4 0 0 1-8 0zM8 11.500V14"/></svg>Install</a><a class="btn alt" href="tide.plus-languages-1.0.0.TIdeex" download aria-label="Download Plus Languages as a .TIdeex file"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2v8M4.500 6.500 8 10l3.500-3.500M3 13.500h10"/></svg>.TIdeex</a></p>
-    </article>
+  <div class="hero">
+    <h1>Extensions</h1>
+    <p class="lede">Language support, snippets and themes for TIde.</p>
+    <div class="search" role="search"><span class="ms" aria-hidden="true">search</span><input id="q" type="search" placeholder="Search extensions" aria-label="Search extensions" autocomplete="off" /></div>
   </div>
+</div></header>
+<div class="wrap">
+  <main class="page">
+    <aside class="side" aria-label="Filter">
+      <h2>Categories</h2>
+      <div class="cats" role="group" aria-label="Categories"><button type="button" class="cat" data-cat="All" aria-pressed="true">All<span>4</span></button><button type="button" class="cat" data-cat="Languages" aria-pressed="false">Languages<span>3</span></button><button type="button" class="cat" data-cat="Themes" aria-pressed="false">Themes<span>1</span></button><button type="button" class="cat" data-cat="Snippets" aria-pressed="false">Snippets<span>2</span></button></div>
+      <p class="how">Install opens TIde and asks first. A downloaded .TIdeex installs from Extensions → More ▾ → Install from .TIdeex. <a href="index.json">index.json</a> lists them for tools.</p>
+    </aside>
+    <section aria-label="Results">
+      <p class="count" id="count" role="status"></p>
+      <ul class="results" id="results">
+      <li class="row" data-cats="Themes" data-text="birthday a rugged, warm dark theme: deep charcoal backgrounds with brick red, burnt orange, and dusty pink accents. birthday.theme  themes">
+        <span class="tile" style="background:linear-gradient(135deg,#ff9a62,#c93a3a)"><span class="ms" aria-hidden="true">cake</span></span>
+        <div class="main">
+          <h2>Birthday</h2>
+          <p class="by"><span class="v">v1.3.0 · 1.1 KB</span></p>
+          <p class="desc">A rugged, warm dark theme: deep charcoal backgrounds with brick red, burnt orange, and dusty pink accents.</p>
+          <ul class="tags"><li><span class="ms" aria-hidden="true">palette</span>1 theme</li></ul>
+        </div>
+        <div class="act">
+          <a class="btn" href="tide://extension/birthday.theme" aria-label="Install Birthday in TIde"><span class="ms" aria-hidden="true">add</span>Install</a>
+          <a class="link" href="birthday.theme-1.3.0.TIdeex" download aria-label="Download Birthday as a .TIdeex file"><span class="ms" aria-hidden="true">download</span>.TIdeex</a>
+        </div>
+      </li>
+
+      <li class="row" data-cats="Languages,Snippets" data-text="ce languages ti-python support for the ti-84 evo and ce python, plus language support for ce ti-basic, c, ez80 assembly and py2ez80. tide.ce-languages tide languages snippets">
+        <span class="tile" style="background:linear-gradient(135deg,#38b6ff,#1f4fd8)"><span class="ms" aria-hidden="true">code</span></span>
+        <div class="main">
+          <h2>CE Languages</h2>
+          <p class="by">TIde <span class="ms" aria-hidden="true">verified</span><span class="v">v1.0.0 · 2.4 KB</span></p>
+          <p class="desc">TI-Python support for the TI-84 Evo and CE Python, plus language support for CE TI-BASIC, C, eZ80 assembly and py2ez80.</p>
+          <ul class="tags"><li><span class="ms" aria-hidden="true">content_cut</span>18 snippets</li><li><span class="ms" aria-hidden="true">lightbulb</span>1 completion</li><li><span class="ms" aria-hidden="true">chat_bubble</span>3 hovers</li><li class="code"><span class="ms" aria-hidden="true">shield</span>runs its own code</li></ul>
+        </div>
+        <div class="act">
+          <a class="btn" href="tide://extension/tide.ce-languages" aria-label="Install CE Languages in TIde"><span class="ms" aria-hidden="true">add</span>Install</a>
+          <a class="link" href="tide.ce-languages-1.0.0.TIdeex" download aria-label="Download CE Languages as a .TIdeex file"><span class="ms" aria-hidden="true">download</span>.TIdeex</a>
+        </div>
+      </li>
+
+      <li class="row" data-cats="Languages" data-text="nspire ti-nspire cx support: completions and hover help for nspire lua and the ndless sdk's c/c++ api, and commands to scaffold a ndless project in the open folder, build it with make, pack .lua/.py scripts into .tns with luna, and send files to the calculator panel's nspire. tide.nspire tide languages">
+        <span class="tile" style="background:linear-gradient(135deg,#a78bfa,#5b3fd1)"><span class="ms" aria-hidden="true">dark_mode</span></span>
+        <div class="main">
+          <h2>Nspire</h2>
+          <p class="by">TIde <span class="ms" aria-hidden="true">verified</span><span class="v">v1.1.0 · 4.9 KB</span></p>
+          <p class="desc">TI-Nspire CX support: completions and hover help for Nspire Lua and the Ndless SDK's C/C++ API, and commands to scaffold a Ndless project in the open folder, build it with make, pack .lua/.py scripts into .tns with Luna, and send files to the calculator panel's Nspire.</p>
+          <ul class="tags"><li><span class="ms" aria-hidden="true">lightbulb</span>50 completions</li><li><span class="ms" aria-hidden="true">chat_bubble</span>18 hovers</li><li class="code"><span class="ms" aria-hidden="true">shield</span>runs its own code</li></ul>
+        </div>
+        <div class="act">
+          <a class="btn" href="tide://extension/tide.nspire" aria-label="Install Nspire in TIde"><span class="ms" aria-hidden="true">add</span>Install</a>
+          <a class="link" href="tide.nspire-1.1.0.TIdeex" download aria-label="Download Nspire as a .TIdeex file"><span class="ms" aria-hidden="true">download</span>.TIdeex</a>
+        </div>
+      </li>
+
+      <li class="row" data-cats="Languages,Snippets" data-text="plus languages language support for the ti-83 plus and 84 plus: z80 assembly (.z80, with ti83plus.inc's bcalls and addresses), and ti-basic patterns for the plus's 16×8 home screen and 95×63 graph screen. tide.plus-languages tide languages snippets">
+        <span class="tile" style="background:linear-gradient(135deg,#2ed3a3,#0b8f7a)"><span class="ms" aria-hidden="true">calculate</span></span>
+        <div class="main">
+          <h2>Plus Languages</h2>
+          <p class="by">TIde <span class="ms" aria-hidden="true">verified</span><span class="v">v1.0.0 · 3.7 KB</span></p>
+          <p class="desc">Language support for the TI-83 Plus and 84 Plus: z80 assembly (.z80, with ti83plus.inc's bcalls and addresses), and TI-BASIC patterns for the Plus's 16×8 home screen and 95×63 graph screen.</p>
+          <ul class="tags"><li><span class="ms" aria-hidden="true">translate</span>1 language</li><li><span class="ms" aria-hidden="true">content_cut</span>6 snippets</li><li><span class="ms" aria-hidden="true">lightbulb</span>41 completions</li><li><span class="ms" aria-hidden="true">chat_bubble</span>40 hovers</li></ul>
+        </div>
+        <div class="act">
+          <a class="btn" href="tide://extension/tide.plus-languages" aria-label="Install Plus Languages in TIde"><span class="ms" aria-hidden="true">add</span>Install</a>
+          <a class="link" href="tide.plus-languages-1.0.0.TIdeex" download aria-label="Download Plus Languages as a .TIdeex file"><span class="ms" aria-hidden="true">download</span>.TIdeex</a>
+        </div>
+      </li>
+      </ul>
+      <p class="none" id="none" hidden>No extensions match. Try fewer words, or pick All.</p>
+    </section>
   </main>
   <footer>Made with the <a href="https://xsamuraicoder.github.io/TIde/docs/">extension API</a>. The source of each is on the <a href="https://github.com/XSamuraiCoder/TIde/tree/extensions">extensions branch</a>.</footer>
 </div>
+<script>
+(() => {
+  const rows = [...document.querySelectorAll(".row")], q = document.getElementById("q");
+  const cats = [...document.querySelectorAll(".cat")];
+  let cat = "All";
+  function apply() {
+    const words = q.value.toLowerCase().split(/\s+/).filter(Boolean);
+    let n = 0;
+    for (const r of rows) {
+      const ok = (cat === "All" || r.dataset.cats.split(",").includes(cat)) && words.every((w) => r.dataset.text.includes(w));
+      r.hidden = !ok; if (ok) n++;
+    }
+    document.getElementById("count").textContent = n + (n === 1 ? " extension" : " extensions");
+    document.getElementById("none").hidden = n > 0;
+  }
+  q.addEventListener("input", apply);
+  for (const b of cats) b.addEventListener("click", () => { cat = b.dataset.cat; cats.forEach((x) => x.setAttribute("aria-pressed", String(x === b))); apply(); });
+  apply();
+})();
+</script>
 </body>
 </html>
