@@ -4,11 +4,11 @@
     {
       "id": "birthday.theme",
       "name": "Birthday",
-      "version": "1.3.0",
-      "author": "",
+      "version": "1.3.1",
+      "author": "TIde",
       "description": "A rugged, warm dark theme: deep charcoal backgrounds with brick red, burnt orange, and dusty pink accents.",
-      "file": "birthday.theme-1.3.0.TIdeex",
-      "size": 1135,
+      "file": "birthday.theme-1.3.1.TIdeex",
+      "size": 1146,
       "runsCode": false,
       "adds": [
         "1 theme"
