@@ -625,9 +625,11 @@ jobs:
           gh release edit latest --repo "$REPO" --title "TIde v$VERSION (latest build)" --notes-file body.md --prerelease
 
           # Anything not uploaded by this run is left over from an older build, latest.json included
-          # (only tagged releases have one) and the last nightly.json, written again below.
+          # (only tagged releases have one). nightly.json stays until the new one replaces it below
+          # (--clobber): a newer push can cancel this run at any step, and a nightly.json deleted first
+          # would leave the Nightly channel with no update to offer.
           gh release view latest --repo "$REPO" --json assets \
-            | jq -r --arg started "$STARTED" '.assets[] | select(.updatedAt < $started or .name == "latest.json" or .name == "nightly.json") | .name' \
+            | jq -r --arg started "$STARTED" '.assets[] | select(.updatedAt < $started or .name == "latest.json") | .name' \
             | while IFS= read -r asset; do
                 [ -z "$asset" ] && continue
                 echo "Removing stale asset: $asset"
