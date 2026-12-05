@@ -1,0 +1,81 @@
+{
+  "format": 1,
+  "extensions": [
+    {
+      "id": "birthday.theme",
+      "name": "Birthday",
+      "version": "1.3.1",
+      "author": "TIde",
+      "description": "A rugged, warm dark theme: deep charcoal backgrounds with brick red, burnt orange, and dusty pink accents.",
+      "file": "birthday.theme-1.3.1.TIdeex",
+      "size": 1146,
+      "runsCode": false,
+      "adds": [
+        "1 theme"
+      ],
+      "icon": "icons/birthday.theme.svg"
+    },
+    {
+      "id": "tide.ce-languages",
+      "name": "CE Languages",
+      "version": "1.0.0",
+      "author": "TIde",
+      "description": "TI-Python support for the TI-84 Evo and CE Python, plus language support for CE TI-BASIC, C, eZ80 assembly and py2ez80.",
+      "file": "tide.ce-languages-1.0.0.TIdeex",
+      "size": 2449,
+      "runsCode": true,
+      "adds": [
+        "18 snippets",
+        "1 completion",
+        "3 hovers"
+      ],
+      "icon": "icons/tide.ce-languages.svg"
+    },
+    {
+      "id": "tide.extension-dev",
+      "name": "Extension Development",
+      "version": "1.0.0",
+      "author": "TIde",
+      "description": "Tools for writing TIde extensions: check the open extension's manifest and files, pack it into a .TIdeex, bump its version, and snippets for the extension API and extension.json.",
+      "file": "tide.extension-dev-1.0.0.TIdeex",
+      "size": 7165,
+      "runsCode": true,
+      "adds": [
+        "24 snippets"
+      ],
+      "icon": "icons/tide.extension-dev.svg"
+    },
+    {
+      "id": "tide.nspire",
+      "name": "Nspire",
+      "version": "1.1.0",
+      "author": "TIde",
+      "description": "TI-Nspire CX support: completions and hover help for Nspire Lua and the Ndless SDK's C/C++ API, and commands to scaffold a Ndless project in the open folder, build it with make, pack .lua/.py scripts into .tns with Luna, and send files to the calculator panel's Nspire.",
+      "file": "tide.nspire-1.1.0.TIdeex",
+      "size": 4982,
+      "runsCode": true,
+      "adds": [
+        "50 completions",
+        "18 hovers"
+      ],
+      "icon": "icons/tide.nspire.svg"
+    },
+    {
+      "id": "tide.plus-languages",
+      "name": "Plus Languages",
+      "version": "1.0.0",
+      "author": "TIde",
+      "description": "Language support for the TI-83 Plus and 84 Plus: z80 assembly (.z80, with ti83plus.inc's bcalls and addresses), and TI-BASIC patterns for the Plus's 16×8 home screen and 95×63 graph screen.",
+      "file": "tide.plus-languages-1.0.0.TIdeex",
+      "size": 3841,
+      "runsCode": false,
+      "adds": [
+        "1 language",
+        "6 snippets",
+        "41 completions",
+        "40 hovers"
+      ],
+      "icon": "icons/tide.plus-languages.svg"
+    }
+  ]
+}

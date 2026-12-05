@@ -1,0 +1,185 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="./">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Components &mdash; tiDE retro</title>
+      <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="_static/retro.css?v=90b6d116" />
+
+  
+      <script src="_static/jquery.js?v=5d32c60e"></script>
+      <script src="_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="_static/documentation_options.js?v=63f7f9dc"></script>
+      <script src="_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="genindex.html" />
+    <link rel="search" title="Search" href="search.html" />
+    <link rel="next" title="Status" href="status.html" />
+    <link rel="prev" title="Project and file templates" href="templates.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="index.html" class="icon icon-home">
+            tiDE (retro)
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Contents</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="getting-started.html">Getting started</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="getting-started.html#download">Download</a></li>
+<li class="toctree-l2"><a class="reference internal" href="getting-started.html#build-from-source">Build from source</a></li>
+<li class="toctree-l2"><a class="reference internal" href="getting-started.html#your-first-program">Your first program</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="using-the-ide.html">Using the IDE</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="using-the-ide.html#windows">Windows</a></li>
+<li class="toctree-l2"><a class="reference internal" href="using-the-ide.html#running-and-debugging">Running and debugging</a></li>
+<li class="toctree-l2"><a class="reference internal" href="using-the-ide.html#add-ins">Add-ins</a></li>
+<li class="toctree-l2"><a class="reference internal" href="using-the-ide.html#reporting-bugs">Reporting bugs</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="templates.html">Project and file templates</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="templates.html#built-in-project-templates">Built-in project templates</a></li>
+<li class="toctree-l2"><a class="reference internal" href="templates.html#template-format">Template format</a></li>
+</ul>
+</li>
+<li class="toctree-l1 current"><a class="current reference internal" href="#">Components</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="#why-net-framework-4-8">Why .NET Framework 4.8</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="status.html">Status</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="index.html">tiDE (retro)</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="index.html" class="icon icon-home" aria-label="Home"></a></li>
+      <li class="breadcrumb-item active">Components</li>
+      <li class="wy-breadcrumbs-aside">
+              <a href="https://github.com/XSamuraiCoder/TIde/blob/retro/docs/components.rst" class="fa fa-github"> Edit on GitHub</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="components">
+<h1>Components<a class="headerlink" href="#components" title="Link to this heading"></a></h1>
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 30.0%" />
+<col style="width: 70.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Path</p></th>
+<th class="head"><p>What it is</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">src/tiDE</span></code></p></td>
+<td><p>The IDE (WinForms)</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">src/Assembler</span></code></p></td>
+<td><p>The z80 assembler and linker (<code class="docutils literal notranslate"><span class="pre">Assembly.exe</span></code>), driven by the <code class="docutils literal notranslate"><span class="pre">z80.tab</span></code> opcode table</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">src/Brazil</span></code></p></td>
+<td><p>The z80 CPU core the emulator uses</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">src/Stetson</span></code></p></td>
+<td><p>The TI-83+ emulator, also a standalone <code class="docutils literal notranslate"><span class="pre">Stetson.exe</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">src/Basic</span></code>, <code class="docutils literal notranslate"><span class="pre">src/Tokenizer</span></code></p></td>
+<td><p>The TI-BASIC and Axe tokenizer</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">src/TI</span> <span class="pre">Developer</span> <span class="pre">API</span></code></p></td>
+<td><p>The project model, packers and signing tools</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">src/WinFormsUI</span></code></p></td>
+<td><p>The vendored docking library (WeifenLuo)</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">src/DCS7Design</span></code></p></td>
+<td><p>The DoorsCS7 GUI designer</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">src/TableFileEditor</span></code>, <code class="docutils literal notranslate"><span class="pre">src/Generate*</span></code></p></td>
+<td><p>Developer tools that generate tables, highlighting and documentation</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">libs</span></code></p></td>
+<td><p>ICSharpCode.TextEditor 3.2, which has no NuGet package</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">legacy/wpf-rewrite-v1.5</span></code></p></td>
+<td><p>An abandoned WPF rewrite, kept for reference</p></td>
+</tr>
+</tbody>
+</table>
+<section id="why-net-framework-4-8">
+<h2>Why .NET Framework 4.8<a class="headerlink" href="#why-net-framework-4-8" title="Link to this heading"></a></h2>
+<p>The assembler’s opcode table, the solution and project files, the keymap and the start-page cache use
+<code class="docutils literal notranslate"><span class="pre">BinaryFormatter</span></code>, which later .NET versions removed. ICSharpCode.TextEditor and the signing tools
+(<code class="docutils literal notranslate"><span class="pre">rabbitsign.exe</span></code>, <code class="docutils literal notranslate"><span class="pre">Build8XU.exe</span></code>, <code class="docutils literal notranslate"><span class="pre">Hex2ROM.exe</span></code>) are .NET Framework binaries. The target is one
+property, <code class="docutils literal notranslate"><span class="pre">TiDETargetFramework</span></code>, in <code class="docutils literal notranslate"><span class="pre">Directory.Build.props</span></code>.</p>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="templates.html" class="btn btn-neutral float-left" title="Project and file templates" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="status.html" class="btn btn-neutral float-right" title="Status" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright tiDE contributors, MIT.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

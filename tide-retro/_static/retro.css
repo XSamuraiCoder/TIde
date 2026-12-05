@@ -1,0 +1,6 @@
+/* A nod to the original tiDE: classic Windows navy side bar. */
+.wy-side-nav-search,
+.wy-nav-top { background-color: #000080; }
+.wy-nav-side { background: #00005a; }
+a, a:visited { color: #000080; }
+kbd { padding: 1px 5px; border: 1px solid #808080; background: #dfdfdf; }
