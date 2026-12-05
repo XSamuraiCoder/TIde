@@ -1,7 +1,7 @@
 // Updating the Android app without the Play Store: asks GitHub for the newest stable release, and
 // if it's newer than this app, offers its APK. The APK opens in the phone's browser, which downloads
 // it; opening the download installs it over this app (every release is signed with the same key,
-// see android.yml). The desktop app's updater (updater.ts) doesn't exist on Android.
+// see the Android job in build.yml). The desktop app's updater (updater.ts) doesn't exist on Android.
 import { getVersion } from "@tauri-apps/api/app";
 import { ask } from "@tauri-apps/plugin-dialog";
 import { openUrl } from "@tauri-apps/plugin-opener";
