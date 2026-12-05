@@ -443,8 +443,18 @@ jobs:
         env:
           VERSION: ${{ needs.prepare.outputs.version }}
         run: |
-          printf '%s\n' 'CODE_SIGNING_ALLOWED = NO' 'CODE_SIGNING_REQUIRED = NO' 'CODE_SIGN_IDENTITY =' 'DEVELOPMENT_TEAM =' > "$RUNNER_TEMP/nosign.xcconfig"
-          export XCODE_XCCONFIG_FILE="$RUNNER_TEMP/nosign.xcconfig"
+          # Xcode asks for a development team whatever the command line says, so the project itself says not to sign.
+          pbx=src-tauri/gen/apple/tide.xcodeproj/project.pbxproj
+          python3 - "$pbx" <<'PY'
+          import re, sys
+          path = sys.argv[1]
+          text = open(path).read()
+          text = re.sub(r"buildSettings = \{", 'buildSettings = {\n\t\t\t\tCODE_SIGNING_ALLOWED = NO;\n\t\t\t\tCODE_SIGNING_REQUIRED = NO;\n\t\t\t\tCODE_SIGN_IDENTITY = "";', text)
+          text = text.replace("CODE_SIGN_STYLE = Automatic;", "CODE_SIGN_STYLE = Manual;")
+          text = re.sub(r"^\s*DEVELOPMENT_TEAM = .*\n", "", text, flags=re.M)
+          open(path, "w").write(text)
+          PY
+          grep -c CODE_SIGNING_ALLOWED "$pbx"
           # Exporting the archive needs a signing identity, so this step's own export is expected to fail; the archive it leaves is used.
           npm run tauri ios build -- --ci --config src-tauri/tauri.ci.conf.json || echo "::notice::tauri ios build stopped (expected: no signing). Looking for the archive."
           find src-tauri/gen/apple -name '*.xcarchive' -maxdepth 6 || true
