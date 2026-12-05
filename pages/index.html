@@ -45,7 +45,20 @@
   .titlebar { display: flex; align-items: center; gap: 7px; padding: 10px 14px; background: #0a1328; border-bottom: 1px solid var(--line); font-size: .82rem; color: var(--dim); }
   .titlebar i { width: 11px; height: 11px; border-radius: 50%; background: #2a3c68; }
   .titlebar span { margin-left: 12px; margin-right: auto; }
-  .run { font-weight: 600; font-size: .78rem; color: #03152b; background: var(--wave); border-radius: 6px; padding: 3px 10px; }
+  .run { font: 600 .78rem "Bricolage Grotesque", system-ui, sans-serif; color: #03152b; background: var(--wave); border: 0; border-radius: 6px; padding: 4px 11px; cursor: pointer; transition: transform .1s, background .15s; }
+  .run:hover { background: #6bcaff; }
+  .run.press { transform: scale(.93); background: #6bcaff; }
+  .run:disabled { cursor: progress; opacity: .8; }
+  .code .l { display: block; min-height: 1.65em; }
+  .code .l.hide { visibility: hidden; }
+  .code .l.cur::after { content: ""; display: inline-block; width: 7px; height: 1.1em; background: var(--wave); vertical-align: -.2em; margin-left: 2px; animation: blink 1s steps(1) infinite; }
+  .out .wait::after { content: ""; display: inline-block; width: 1.2em; text-align: left; animation: dots 1.2s steps(4) infinite; }
+  .out #sent { transition: opacity .3s; }
+  .out #sent.off { opacity: 0; }
+  .bezel canvas { transition: filter .4s; }
+  .bezel canvas.off { filter: brightness(.25); }
+  @keyframes dots { 0% { content: ""; } 25% { content: "."; } 50% { content: ".."; } 75% { content: "..."; } }
+  @keyframes blink { 50% { opacity: 0; } }
   .wbody { display: grid; grid-template-columns: 170px 1fr; }
   .tree { border-right: 1px solid var(--line); padding: 12px 0; font-size: .82rem; background: #0a1328; }
   .tree p { margin: 0; padding: 3px 16px; color: var(--dim); }
@@ -135,7 +148,7 @@
 
   <div class="shot" role="img" aria-label="TIde with a CE C program open in the editor, and the calculator running it beside it">
     <div class="win">
-      <div class="titlebar"><i></i><i></i><i></i><span>waves.c: TIde</span><b class="run">▶ Run in calculator</b></div>
+      <div class="titlebar"><i></i><i></i><i></i><span>waves.c: TIde</span><button class="run" id="run" type="button">▶ Run in calculator</button></div>
       <div class="wbody">
         <div class="tree">
           <p class="dir">WAVES</p>
@@ -147,7 +160,7 @@
         </div>
         <div class="editor">
           <div class="tabs"><span class="on">waves.c</span><span>Makefile</span></div>
-<pre class="code"><span class="ln">1</span><span class="pp">#include</span> <span class="st">&lt;graphx.h&gt;</span>
+<pre class="code" id="code"><span class="ln">1</span><span class="pp">#include</span> <span class="st">&lt;graphx.h&gt;</span>
 <span class="ln">2</span><span class="pp">#include</span> <span class="st">&lt;math.h&gt;</span>
 <span class="ln">3</span>
 <span class="ln">4</span><span class="ty">int</span> <span class="fn">main</span>(<span class="ty">void</span>) {
@@ -164,7 +177,7 @@
 <span class="ln">15</span>    <span class="fn">gfx_End</span>();
 <span class="ln">16</span>    <span class="kw">return</span> <span class="nu">0</span>;
 <span class="ln">17</span>}</pre>
-          <div class="out"><span>Built waves.8xp: 2.1 KB</span><span class="ok">Sent to the calculator</span></div>
+          <div class="out"><span id="build">Built waves.8xp: 2.1 KB</span><span class="ok" id="sent">Sent to the calculator</span></div>
         </div>
       </div>
     </div>
@@ -297,13 +310,58 @@
       g.stroke();
     });
   }
-  if (matchMedia("(prefers-reduced-motion: reduce)").matches) paint(320);
-  else {
-    paint(0);
-    let x = 0;
-    const draw = () => { paint(x += 5); if (x < 300) requestAnimationFrame(draw); };
-    setTimeout(() => requestAnimationFrame(draw), 900);
+  // The picture plays once on load, and again from "Run in calculator": the code is typed, it builds,
+  // sends, and the calculator's screen comes on and draws the waves.
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const wait = (ms) => new Promise((r) => setTimeout(r, reduced ? 0 : ms));
+  const code = $("code"), run = $("run"), build = $("build"), sent = $("sent");
+  code.innerHTML = code.innerHTML.split("\n").map((l) => `<span class="l">${l}</span>`).join("");
+  const lines = [...code.querySelectorAll(".l")];
+  let token = 0;
+
+  async function show(mine) {
+    run.disabled = true;
+    run.classList.add("press"); await wait(160); run.classList.remove("press");
+    cv.classList.add("off"); paint(0);
+    sent.classList.add("off");
+    build.className = "wait"; build.textContent = "Building waves.8xp";
+    await wait(900); if (mine !== token) return;
+    build.className = ""; build.textContent = "Built waves.8xp: 2.1 KB";
+    await wait(350); if (mine !== token) return;
+    sent.classList.remove("off"); sent.className = "ok wait"; sent.textContent = "Sending to the calculator";
+    await wait(900); if (mine !== token) return;
+    sent.className = "ok"; sent.textContent = "Sent to the calculator";
+    await wait(250); if (mine !== token) return;
+    cv.classList.remove("off");
+    if (reduced) paint(320);
+    else {
+      let x = 0;
+      await new Promise((done) => {
+        const step = () => { if (mine !== token) return done(); paint(x += 5); x < 300 ? requestAnimationFrame(step) : done(); };
+        requestAnimationFrame(step);
+      });
+    }
+    run.disabled = false;
   }
+
+  async function intro() {
+    const mine = ++token;
+    cv.classList.add("off"); paint(0);
+    build.textContent = ""; sent.classList.add("off");
+    lines.forEach((l) => l.classList.add("hide"));
+    await wait(500);
+    for (let i = 0; i < lines.length; i++) {
+      if (mine !== token) return;
+      lines[i].classList.remove("hide");
+      lines.forEach((l, j) => l.classList.toggle("cur", j === i));
+      await wait(lines[i].textContent.trim() ? 130 : 40);
+    }
+    lines.forEach((l) => l.classList.remove("cur"));
+    await wait(600);
+    await show(mine);
+  }
+  run.onclick = () => show(++token);
+  intro();
 })();
 </script>
 </body>
