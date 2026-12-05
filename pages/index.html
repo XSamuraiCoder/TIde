@@ -44,11 +44,20 @@
   .calc .model { display: flex; justify-content: space-between; align-items: baseline; font-size: .78rem; color: var(--dim); padding: 0 6px 8px; }
   .calc .model b { color: var(--text); letter-spacing: .02em; }
   .bezel { background: #050c1c; border-radius: 12px; padding: 10px; box-shadow: inset 0 0 0 1px #223a6e; }
-  .lcd { background: var(--lcd); color: var(--lcd-ink); border-radius: 4px; height: 212px; padding: 6px 8px; overflow: hidden; font: 1.35rem/1.05 "VT323", ui-monospace, monospace; box-shadow: inset 0 0 0 2px #0003, inset 0 6px 14px #0003; position: relative; display: flex; flex-direction: column; justify-content: flex-end; }
-  .lcd::after { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(0deg, transparent 0 2px, #0000000c 2px 3px); pointer-events: none; }
+  /* The screen follows the CE's own home screen: a grey status bar, entries with their results at the right, dotted rules. */
+  .lcd { background: #fff; color: #000; border-radius: 3px; aspect-ratio: 4 / 3; overflow: hidden; font: 1.12rem/1.18 "VT323", ui-monospace, monospace; box-shadow: inset 0 0 0 1px #0004; position: relative; display: flex; flex-direction: column; }
+  .lcd .bar { flex: none; display: flex; justify-content: space-between; align-items: center; background: #4e5651; color: #fff; padding: 0 6px; height: 12.5%; font-size: .98rem; white-space: nowrap; overflow: hidden; }
+  .lcd .bat { width: 9px; height: 15px; border: 1px solid #ccc; border-radius: 2px; background: linear-gradient(#2fb344, #2fb344) bottom / 100% 82% no-repeat, #888; flex: none; }
+  .lcd .body { flex: 1; min-height: 0; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end; padding: 2px 5px 3px; }
   .lcd .in, .lcd .out { white-space: pre; }
-  .lcd .out { text-align: right; }
-  .lcd .caret { display: inline-block; width: .55em; height: .95em; background: var(--lcd-ink); vertical-align: -.1em; animation: blink 1s steps(1) infinite; }
+  .lcd .out { text-align: right; border-bottom: 2px dotted #000; padding-bottom: 2px; margin-bottom: 1px; }
+  .lcd .caret { display: inline-block; width: .5em; height: .9em; background: #000; vertical-align: -.1em; animation: blink 1s steps(1) infinite; }
+  .lcd .caret.up::before { content: "↑"; color: #fff; font-size: .9em; line-height: .9; display: block; text-align: center; }
+  .lcd .err { padding: 3px 5px; }
+  .lcd .err h4 { margin: 0; display: inline-block; background: #000; color: #fff; font: inherit; padding: 0 5px; margin-left: 24%; }
+  .lcd .err p { margin: 0; white-space: pre-wrap; }
+  .lcd .err .rule { border-top: 2px solid #000; margin: 4px -5px; }
+  .lcd .err mark { background: #000; color: #fff; }
   .pad { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px 8px; margin-top: 14px; }
   .k { display: flex; flex-direction: column; align-items: stretch; min-width: 0; }
   .k .legend { height: 11px; font: 600 .56rem/11px "Bricolage Grotesque", system-ui, sans-serif; color: #6fb7ff; text-align: left; white-space: nowrap; overflow: hidden; }
@@ -272,7 +281,7 @@
 
   const history = []; // [expression, result]
   let entry = "", ans = 0, demo = true, timers = [];
-  const COLS = 26;
+  const COLS = 24;
 
   function format(x) {
     if (!isFinite(x)) throw new Error("OVERFLOW");
@@ -328,24 +337,46 @@
     return v;
   }
 
+  // What the calculator writes for a symbol: * and / for × and ÷, a plain hyphen for −.
+  const shown = (t) => t.replace(/×/g, "*").replace(/÷/g, "/").replace(/−/g, "-");
+  let error = null; // an ERROR screen is showing: its name
+
   function draw() {
     lcd.textContent = "";
-    for (const [expr, res] of history.slice(-6)) {
-      const a = document.createElement("div"); a.className = "in"; a.textContent = expr;
-      const r = document.createElement("div"); r.className = "out"; r.textContent = res;
-      lcd.append(a, r);
+    const bar = document.createElement("div"); bar.className = "bar";
+    const mode = document.createElement("span"); mode.textContent = "NORMAL FLOAT AUTO REAL RADIAN MP";
+    const bat = document.createElement("span"); bat.className = "bat";
+    bar.append(mode, bat);
+    const body = document.createElement("div");
+    if (error) {
+      body.className = "err";
+      const h = document.createElement("h4"); h.textContent = "ERROR: " + error;
+      const menu = document.createElement("p"); menu.innerHTML = "<mark>1:</mark>Quit\n2:Goto";
+      const rule = document.createElement("div"); rule.className = "rule";
+      const help = document.createElement("p");
+      help.textContent = { SYNTAX: "Check all arguments\n  entered.", "DIVIDE BY 0": "Dividing by zero isn't\n  defined.", DOMAIN: "An argument is outside\n  the function's range.", OVERFLOW: "The result is too large." }[error] || "";
+      body.append(h, menu, rule, help);
+    } else {
+      body.className = "body";
+      for (const [expr, res] of history.slice(-6)) {
+        const a = document.createElement("div"); a.className = "in"; a.textContent = shown(expr);
+        const r = document.createElement("div"); r.className = "out"; r.textContent = res;
+        body.append(a, r);
+      }
+      const cur = document.createElement("div"); cur.className = "in";
+      const text = shown(entry);
+      cur.textContent = text.length > COLS - 1 ? "…" + text.slice(-(COLS - 2)) : text;
+      cur.insertAdjacentHTML("beforeend", `<span class="caret${second ? " up" : ""}"></span>`);
+      body.append(cur);
     }
-    if (second) { const st = document.createElement("div"); st.className = "in"; st.textContent = "2nd"; lcd.prepend(st); }
-    const cur = document.createElement("div"); cur.className = "in";
-    cur.textContent = entry.length > COLS - 1 ? "…" + entry.slice(-(COLS - 2)) : entry;
-    cur.insertAdjacentHTML("beforeend", '<span class="caret"></span>');
-    lcd.append(cur);
+    lcd.append(bar, body);
   }
 
   function press(what, secWhat) {
     if (demo) { demo = false; timers.forEach(clearTimeout); entry = ""; history.length = 0; }
     if (what === "2nd") { second = !second; secondBtn.setAttribute("aria-pressed", String(second)); draw(); return; }
     if (what === "alpha") return;
+    if (error) { if (what === "enter" || what === "1" || what === "clear") { error = null; entry = ""; draw(); } return; }
     if (second && secWhat) what = secWhat;
     if (second) { second = false; secondBtn.setAttribute("aria-pressed", "false"); }
     if (what === "del") entry = entry.replace(/(?:Ans|sin⁻¹\(|cos⁻¹\(|tan⁻¹\(|sin\(|cos\(|tan\(|log\(|ln\(|√\(|.)$/, "");
@@ -362,7 +393,7 @@
   function run() {
     if (!entry) return;
     let res;
-    try { const v = calculate(entry); ans = v; res = format(v); } catch (e) { res = "ERR:" + (e.message || "SYNTAX"); }
+    try { const v = calculate(entry); ans = v; res = format(v); } catch (e) { error = e.message || "SYNTAX"; return; }
     history.push([entry, res]);
     entry = "";
   }
