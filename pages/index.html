@@ -51,7 +51,6 @@
   .run:disabled { cursor: progress; opacity: .8; }
   .code .l { display: block; min-height: 1.55em; }
   .code .l.hide { visibility: hidden; }
-  .code .l.cur::after { content: ""; display: inline-block; width: 7px; height: 1.1em; background: var(--wave); vertical-align: -.2em; margin-left: 2px; animation: blink 1s steps(1) infinite; }
   .out .wait::after { content: ""; display: inline-block; width: 1.2em; text-align: left; animation: dots 1.2s steps(4) infinite; }
   .out #sent { transition: opacity .3s; }
   .out #sent.off { opacity: 0; }
@@ -63,10 +62,16 @@
   .tree { border-right: 1px solid var(--line); padding: 8px 0; font-size: .78rem; background: #0a1328; }
   .tree p { margin: 0; padding: 2px 12px; color: var(--dim); }
   .tree .dir { font-size: .7rem; letter-spacing: .04em; color: #6d84b5; padding-bottom: 6px; }
-  .tree .sub { padding-left: 28px; }
+  .tree .sub { padding-left: 24px; }
+  .tree .file { display: block; width: 100%; text-align: left; font: inherit; border: 0; background: none; cursor: pointer; padding: 2px 12px; color: var(--dim); }
+  .tree .file.sub { padding-left: 24px; }
+  .tree .file:hover { color: var(--text); background: #101f40; }
   .tree .on { background: #15264b; color: var(--text); }
   .tabs { display: flex; font-size: .8rem; background: #0a1328; border-bottom: 1px solid var(--line); }
-  .tabs span { padding: 5px 14px; color: var(--dim); border-right: 1px solid var(--line); }
+  .tabs button { font: inherit; border: 0; border-right: 1px solid var(--line); background: none; padding: 5px 14px; color: var(--dim); cursor: pointer; display: flex; gap: 8px; align-items: center; }
+  .tabs button:hover { color: var(--text); }
+  .tabs button .x { opacity: 0; font-size: .9em; }
+  .tabs button:hover .x, .tabs button.on .x { opacity: .6; }
   .tabs .on { background: #0c1730; color: var(--text); box-shadow: inset 0 2px 0 var(--wave); }
   .code { margin: 0; padding: 8px 0; font: 12px/1.55 ui-monospace, "SF Mono", Menlo, Consolas, monospace; color: #cfdcf6; overflow: hidden; white-space: pre; min-height: 0; }
   .code .ln { display: inline-block; width: 38px; padding-right: 14px; text-align: right; color: #4a6192; user-select: none; }
@@ -74,6 +79,8 @@
   .code .fn { color: #f2c97d; } .code .nu { color: #ff9d73; } .code .kw { color: #e0759a; }
   .out { display: flex; justify-content: space-between; gap: 16px; padding: 5px 14px; border-top: 1px solid var(--line); background: #0a1328; font: 12px ui-monospace, Menlo, Consolas, monospace; color: var(--dim); }
   .out .ok { color: #7ee0a1; }
+  .view { display: grid; place-items: center; gap: 10px; align-content: center; min-height: 250px; color: var(--dim); font-size: .8rem; }
+  .view canvas { width: 192px; height: 192px; image-rendering: pixelated; border-radius: 6px; background: #0b1733; }
   /* The calculator the program runs on, standing over the window's top right corner. */
   .device { position: absolute; right: 20px; bottom: calc(100% + 4px); width: 210px; background: linear-gradient(165deg, #1d3262, #0b1733 75%); border: 1px solid var(--line); border-radius: 26px 26px 34px 34px; padding: 12px 14px 16px; box-shadow: 0 30px 60px -20px #000, inset 0 1px 0 #ffffff18; transform: rotate(2deg); }
   .device .model { font-size: .72rem; color: var(--text); padding: 0 4px 7px; }
@@ -150,16 +157,16 @@
     <div class="win">
       <div class="titlebar"><i></i><i></i><i></i><span>waves.c: TIde</span><button class="run" id="run" type="button">▶ Run in calculator</button></div>
       <div class="wbody">
-        <div class="tree">
+        <div class="tree" role="tree" aria-label="Project files">
           <p class="dir">WAVES</p>
-          <p class="file on">waves.c</p>
-          <p class="file">Makefile</p>
-          <p class="file">tide.json</p>
+          <button type="button" class="file on" data-file="waves.c">waves.c</button>
+          <button type="button" class="file" data-file="Makefile">Makefile</button>
+          <button type="button" class="file" data-file="tide.json">tide.json</button>
           <p class="dir sub">src</p>
-          <p class="file sub">icon.png</p>
+          <button type="button" class="file sub" data-file="icon.png">icon.png</button>
         </div>
         <div class="editor">
-          <div class="tabs"><span class="on">waves.c</span><span>Makefile</span></div>
+          <div class="tabs" id="tabs" role="tablist"></div>
 <pre class="code" id="code"><span class="ln">1</span><span class="pp">#include</span> <span class="st">&lt;graphx.h&gt;</span>
 <span class="ln">2</span><span class="pp">#include</span> <span class="st">&lt;math.h&gt;</span>
 <span class="ln">3</span>
@@ -315,8 +322,81 @@
   const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const wait = (ms) => new Promise((r) => setTimeout(r, reduced ? 0 : ms));
   const code = $("code"), run = $("run"), build = $("build"), sent = $("sent");
-  code.innerHTML = code.innerHTML.split("\n").map((l) => `<span class="l">${l}</span>`).join("");
-  const lines = [...code.querySelectorAll(".l")];
+  // The project's files. waves.c is the markup above; the others are written here.
+  const FILES = {
+    "waves.c": code.innerHTML.replace(/<span class="ln">\d+<\/span>/g, "").split("\n"),
+    Makefile: [
+      '<span class="kw">NAME</span> = WAVES', '<span class="kw">ICON</span> = src/icon.png', '<span class="kw">DESCRIPTION</span> = <span class="st">"Three waves"</span>',
+      '<span class="kw">COMPRESSED</span> = YES', "", '<span class="kw">CFLAGS</span> = -Oz -W -Wall -Wextra', '<span class="kw">CXXFLAGS</span> = -Oz -W -Wall -Wextra', "",
+      '<span class="pp">include</span> $(<span class="fn">shell</span> cedev-config --makefile)',
+    ],
+    "tide.json": [
+      "{", '  <span class="ty">"calculator"</span>: <span class="st">"ce"</span>,', '  <span class="ty">"language"</span>: <span class="st">"c"</span>,', '  <span class="ty">"build"</span>: <span class="st">"make"</span>', "}",
+    ],
+  };
+  const OPEN = ["waves.c", "Makefile"];
+  let current = "waves.c", lines = [];
+  const tabs = $("tabs");
+
+  function renderTabs() {
+    tabs.textContent = "";
+    for (const name of OPEN) {
+      const b = document.createElement("button"); b.type = "button"; b.setAttribute("role", "tab");
+      b.className = name === current ? "on" : ""; b.setAttribute("aria-selected", String(name === current));
+      b.append(name);
+      const x = document.createElement("span"); x.className = "x"; x.textContent = "×"; x.title = "Close";
+      x.onclick = (e) => { e.stopPropagation(); close(name); };
+      b.append(x); b.onclick = () => open(name);
+      tabs.append(b);
+    }
+    for (const f of document.querySelectorAll(".tree .file")) f.classList.toggle("on", f.dataset.file === current);
+  }
+  function paintIcon() {
+    // src/icon.png: the program's 16x16 icon, which is what the calculator's menu shows.
+    const c = document.createElement("canvas"); c.width = c.height = 16;
+    const x = c.getContext("2d"); x.fillStyle = "#0b1733"; x.fillRect(0, 0, 16, 16);
+    [["#38b6ff", 3], ["#1d7fe0", 7], ["#2447c9", 11]].forEach(([col, row]) => {
+      x.fillStyle = col;
+      for (let i = 1; i < 15; i++) x.fillRect(i, row + Math.round(Math.sin(i / 2.4) * 1), 1, 2);
+    });
+    return c;
+  }
+  function render() {
+    code.textContent = "";
+    if (current === "icon.png") {
+      code.classList.add("view");
+      const note = document.createElement("span"); note.textContent = "icon.png · 16 × 16";
+      code.append(paintIcon(), note); lines = [];
+    } else {
+      code.classList.remove("view");
+      code.innerHTML = FILES[current].map((l, i) => `<span class="l"><span class="ln">${i + 1}</span>${l}</span>`).join("");
+      lines = [...code.querySelectorAll(".l")];
+    }
+    renderTabs();
+  }
+  function open(name) {
+    // Looking at a file ends the opening show: the calculator and the status show where it was heading.
+    if (token && !finished) { token++; finishNow(); }
+    if (!OPEN.includes(name)) OPEN.push(name);
+    current = name; render();
+  }
+  function close(name) {
+    const i = OPEN.indexOf(name);
+    if (OPEN.length === 1) return;
+    OPEN.splice(i, 1);
+    if (current === name) current = OPEN[Math.max(0, i - 1)];
+    render();
+  }
+  for (const f of document.querySelectorAll(".tree .file")) f.onclick = () => open(f.dataset.file);
+  let finished = false;
+  function finishNow() {
+    finished = true; run.disabled = false;
+    cv.classList.remove("off"); paint(320);
+    build.className = ""; build.textContent = "Built waves.8xp: 2.1 KB";
+    sent.className = "ok"; sent.textContent = "Sent to the calculator";
+    lines.forEach((l) => l.classList.remove("hide"));
+  }
+  render();
   let token = 0;
 
   async function show(mine) {
@@ -353,14 +433,15 @@
     for (let i = 0; i < lines.length; i++) {
       if (mine !== token) return;
       lines[i].classList.remove("hide");
-      lines.forEach((l, j) => l.classList.toggle("cur", j === i));
       await wait(lines[i].textContent.trim() ? 130 : 40);
     }
-    lines.forEach((l) => l.classList.remove("cur"));
+    if (mine !== token) return;
     await wait(600);
+    if (mine !== token) return;
     await show(mine);
+    finished = true;
   }
-  run.onclick = () => show(++token);
+  run.onclick = () => { finished = true; show(++token); };
   intro();
 })();
 </script>
