@@ -98,9 +98,9 @@ writeFileSync(join(out, "index.json"), JSON.stringify({ format: 1, extensions: e
 const M = (name) => `<span class="ms" aria-hidden="true">${name}</span>`;
 const TAG_ICON = { snippets: "content_cut", completions: "lightbulb", hovers: "chat_bubble", themes: "palette", languages: "translate" };
 const TILE = { // each extension's tile: a Material glyph on a gradient
-  "tide.ce-languages": ["code", "#1f6feb", "#1f6feb"],
-  "tide.plus-languages": ["calculate", "#2a8f6a", "#2a8f6a"],
-  "tide.nspire": ["dark_mode", "#6b4fbb", "#6b4fbb"],
+  "tide.ce-languages": ["code", "#2563eb", "#2563eb"],
+  "tide.plus-languages": ["calculate", "#0284c7", "#0284c7"],
+  "tide.nspire": ["dark_mode", "#1e40af", "#1e40af"],
   "birthday.theme": ["cake", "#b5452c", "#b5452c"],
 };
 const tagKind = (a) => a.replace(/^\d+ /, "").replace(/s$/, "") + "s";
@@ -119,7 +119,7 @@ const rows = entries.map((e) => {
         <span class="tile" style="background:${from}">${M(glyph)}</span>
         <div class="main">
           <h2>${esc(e.name)}</h2>
-          <p class="by">${e.author ? `${esc(e.author)} ${e.author === "TIde" ? M("verified") : ""}` : ""}<span class="v">v${esc(e.version)} · ${kb(e.size)}</span></p>
+          <p class="by">${e.author ? `${esc(e.author)} ${e.author === "TIde" ? M("verified") : ""}` : ""}<span class="v">v${esc(e.version)}</span></p>
           <p class="desc">${esc(e.description)}</p>
           <ul class="tags">${e.adds.map((a) => `<li>${M(TAG_ICON[tagKind(a)] ?? "extension")}${esc(a)}</li>`).join("")}${e.runsCode ? `<li class="code">${M("shield")}runs its own code</li>` : ""}</ul>
         </div>
@@ -141,77 +141,76 @@ writeFileSync(join(out, "index.html"), `<!doctype html>
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>TIde extensions</title>
 <meta name="description" content="Extensions for TIde, the IDE for TI calculators: language support, snippets, themes and more." />
-<meta name="theme-color" content="#252526" />
+<meta name="theme-color" content="#0c1934" />
 <link rel="icon" href="../web/pwa/icon-192.png" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..24,400,0..1,0&display=block" />
 <style>
-  :root { color-scheme: dark; --bg: #1e1e1e; --side: #252526; --bar: #333333; --line: #3c3c3c; --text: #cccccc; --dim: #9d9d9d; --link: #3794ff; --btn: #0e639c; --btn-hover: #1177bb; --focus: #007fd4; }
+  :root { color-scheme: dark; /* TIde Dark: the app's own colors (src/style.css) */ --navy: #071027; --panel: #0c1934; --paper: #0f1f3f; --body: #172b52; --lcd: #13264b; --ink: #e3e9f3; --muted: #8b9cbb; --rule: #213a68; --key: #38bdf8; --key-wash: #133a63; --warn: #f5a524; }
   * { box-sizing: border-box; }
-  body { margin: 0; background: var(--bg); color: var(--text); font: 13px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, "Helvetica Neue", Arial, sans-serif; }
-  a { color: var(--link); }
-  :focus-visible { outline: 1px solid var(--focus); outline-offset: 1px; }
+  body { margin: 0; background: var(--paper); color: var(--ink); font: 13px/1.5 "Inter Variable", Inter, system-ui, -apple-system, "Segoe UI", sans-serif; }
+  a { color: var(--key); }
+  :focus-visible { outline: 1px solid var(--key); outline-offset: 1px; }
   .ms { font-family: "Material Symbols Outlined"; font-weight: 400; font-style: normal; font-size: 16px; line-height: 1; letter-spacing: normal; text-transform: none; white-space: nowrap; display: inline-block; font-feature-settings: "liga"; -webkit-font-feature-settings: "liga"; -webkit-font-smoothing: antialiased; user-select: none; vertical-align: -3px; }
-  .skip { position: absolute; left: 8px; top: -50px; background: var(--btn); color: #fff; padding: 6px 12px; text-decoration: none; }
+  .skip { position: absolute; left: 8px; top: -50px; background: var(--key); color: var(--navy); padding: 6px 12px; text-decoration: none; }
   .skip:focus { top: 8px; }
   .wrap { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
 
-  header.top { background: var(--side); border-bottom: 1px solid var(--line); }
+  header.top { background: var(--panel); border-bottom: 1px solid var(--rule); }
   nav { display: flex; gap: 22px; align-items: center; height: 44px; }
-  nav a { color: var(--text); text-decoration: none; }
-  nav a:hover { color: #fff; text-decoration: underline; }
+  nav a { color: var(--ink); text-decoration: none; }
+  nav a:hover { color: var(--key); text-decoration: underline; }
   nav .brand { margin-right: auto; font-weight: 600; font-size: 14px; display: flex; gap: 8px; align-items: center; }
   nav .brand:hover { text-decoration: none; }
   nav img { width: 20px; height: 20px; }
   .hero { padding: 16px 0 18px; }
-  h1 { font-size: 20px; font-weight: 400; margin: 0 0 10px; color: #fff; }
+  h1 { font-size: 20px; font-weight: 400; margin: 0 0 10px; color: var(--ink); }
   .search { position: relative; max-width: 560px; }
-  .search .ms { position: absolute; left: 9px; top: 7px; color: var(--dim); font-size: 18px; }
-  .search input { width: 100%; font: inherit; color: var(--text); background: #3c3c3c; border: 1px solid transparent; border-radius: 2px; padding: 7px 10px 7px 34px; }
-  .search input::placeholder { color: #8c8c8c; }
-  .search input:focus { outline: none; border-color: var(--focus); }
+  .search .ms { position: absolute; left: 9px; top: 7px; color: var(--muted); font-size: 18px; }
+  .search input { width: 100%; font: inherit; color: var(--ink); background: var(--navy); border: 1px solid var(--rule); border-radius: 2px; padding: 7px 10px 7px 34px; }
+  .search input::placeholder { color: var(--muted); }
+  .search input:focus { outline: none; border-color: var(--key); }
 
   .page { display: grid; grid-template-columns: 200px 1fr; gap: 32px; padding: 20px 0 8px; align-items: start; }
-  .side h2 { font-size: 11px; font-weight: 400; color: var(--dim); text-transform: none; margin: 0 0 6px; }
+  .side h2 { font-size: 11px; font-weight: 400; color: var(--muted); margin: 0 0 6px; }
   .cats { display: flex; flex-direction: column; }
-  .cat { display: flex; justify-content: space-between; font: inherit; color: var(--text); background: none; border: 0; border-left: 2px solid transparent; padding: 5px 10px; cursor: pointer; text-align: left; }
-  .cat span { color: var(--dim); }
-  .cat:hover { background: #2a2d2e; }
-  .cat[aria-pressed="true"] { background: #37373d; border-left-color: var(--focus); color: #fff; }
-  .side .how { margin-top: 18px; color: var(--dim); font-size: 12px; }
-  .count { color: var(--dim); margin: 0 0 8px; }
+  .cat { display: flex; justify-content: space-between; font: inherit; color: var(--ink); background: none; border: 0; border-left: 2px solid transparent; padding: 5px 10px; cursor: pointer; text-align: left; }
+  .cat span { color: var(--muted); }
+  .cat:hover { background: var(--body); }
+  .cat[aria-pressed="true"] { background: var(--key-wash); border-left-color: var(--key); }
+  .count { color: var(--muted); margin: 0 0 8px; }
   ul.results { list-style: none; margin: 0; padding: 0; }
-  .row { display: grid; grid-template-columns: 48px 1fr auto; gap: 14px; padding: 14px 8px; border-top: 1px solid var(--line); }
-  .row:hover { background: #2a2d2e; }
+  .row { display: grid; grid-template-columns: 48px 1fr auto; gap: 14px; padding: 14px 8px; border-top: 1px solid var(--rule); }
+  .row:hover { background: var(--lcd); }
   .row[hidden] { display: none; }
   .tile { width: 48px; height: 48px; display: grid; place-items: center; border-radius: 2px; }
   .tile .ms { font-size: 28px; color: #fff; vertical-align: 0; }
   .main { min-width: 0; }
-  .main h2 { font-size: 14px; font-weight: 600; margin: 0; color: #fff; }
-  .by { margin: 0 0 3px; color: var(--dim); font-size: 12px; }
-  .by .ms { font-size: 14px; color: var(--link); vertical-align: -2px; }
+  .main h2 { font-size: 14px; font-weight: 600; margin: 0; }
+  .by { margin: 0 0 3px; color: var(--muted); font-size: 12px; }
+  .by .ms { font-size: 14px; color: var(--key); vertical-align: -2px; }
   .by .v::before { content: "·"; margin: 0 6px; }
   .by .v:first-child::before { content: none; }
   .desc { margin: 0 0 6px; max-width: 68ch; }
-  .tags { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 2px 16px; color: var(--dim); font-size: 12px; }
+  .tags { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 2px 16px; color: var(--muted); font-size: 12px; }
   .tags li { display: inline-flex; align-items: center; gap: 4px; }
   .tags .ms { font-size: 14px; vertical-align: 0; }
-  .tags li.code { color: #cca700; }
+  .tags li.code { color: var(--warn); }
   .act { display: flex; flex-direction: column; align-items: stretch; gap: 6px; min-width: 96px; }
-  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 4px; padding: 4px 14px; min-height: 26px; background: var(--btn); color: #fff; border-radius: 2px; text-decoration: none; }
-  .btn:hover { background: var(--btn-hover); }
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 4px; padding: 4px 14px; min-height: 26px; background: var(--key); color: var(--navy); font-weight: 600; border-radius: 2px; text-decoration: none; }
+  .btn:hover { background: #7dd3fc; }
   .btn .ms { font-size: 16px; vertical-align: 0; }
-  .link { display: inline-flex; align-items: center; justify-content: center; gap: 4px; color: var(--link); text-decoration: none; min-height: 24px; }
+  .link { display: inline-flex; align-items: center; justify-content: center; gap: 4px; color: var(--key); text-decoration: none; min-height: 24px; }
   .link:hover { text-decoration: underline; }
   .link .ms { font-size: 15px; vertical-align: 0; }
-  .none { color: var(--dim); padding: 20px 8px; border-top: 1px solid var(--line); }
-  footer { color: var(--dim); font-size: 12px; padding: 18px 0 24px; border-top: 1px solid var(--line); margin-top: 8px; }
+  .none { color: var(--muted); padding: 20px 8px; border-top: 1px solid var(--rule); }
+  footer { height: 24px; }
   @media (max-width: 760px) {
     .page { grid-template-columns: 1fr; gap: 12px; }
     .cats { flex-direction: row; flex-wrap: wrap; gap: 4px; }
-    .cat { border: 1px solid var(--line); gap: 8px; }
-    .cat[aria-pressed="true"] { border-color: var(--focus); }
+    .cat { border: 1px solid var(--rule); gap: 8px; }
+    .cat[aria-pressed="true"] { border-color: var(--key); }
     .side .how { display: none; }
     .row { grid-template-columns: 40px 1fr; }
     .tile { width: 40px; height: 40px; } .tile .ms { font-size: 24px; }
@@ -234,16 +233,15 @@ writeFileSync(join(out, "index.html"), `<!doctype html>
     <aside class="side" aria-label="Filter">
       <h2>Categories</h2>
       <div class="cats" role="group" aria-label="Categories">${filters}</div>
-      <p class="how">Install opens TIde and asks first. A downloaded .TIdeex installs from Extensions → More ▾ → Install from .TIdeex. <a href="index.json">index.json</a> lists them for tools.</p>
     </aside>
     <section aria-label="Results">
       <p class="count" id="count" role="status"></p>
       <ul class="results" id="results">${rows}
       </ul>
-      <p class="none" id="none" hidden>No extensions match. Try fewer words, or pick All.</p>
+      <p class="none" id="none" hidden>No matches.</p>
     </section>
   </main>
-  <footer>Made with the <a href="${SITE}docs/">extension API</a>. The source of each is on the <a href="https://github.com/XSamuraiCoder/TIde/tree/extensions">extensions branch</a>.</footer>
+  <footer></footer>
 </div>
 <script>
 (() => {
