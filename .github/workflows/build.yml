@@ -401,6 +401,79 @@ jobs:
           cp TIde-android.apk "TIde_${VERSION}_android.apk"
           gh release upload "$RELEASE" "TIde_${VERSION}_android.apk" --repo "$REPO" --clobber
 
+  ios:
+    name: iOS (IPA)
+    needs: prepare
+    # A web version tag builds no apps.
+    if: needs.prepare.outputs.web != 'true'
+    # An unsigned IPA is new: until it's proven, a failure here doesn't keep the release from finishing.
+    continue-on-error: true
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-apple-ios
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+
+      - run: npm ci
+
+      - name: Set this build's version
+        env:
+          VERSION: ${{ needs.prepare.outputs.version }}
+        run: printf '{"version":"%s"}' "$VERSION" > src-tauri/tauri.ci.conf.json
+
+      - name: Generate the Xcode project (src-tauri/gen/apple)
+        run: npm run tauri ios init -- --ci
+
+      # There's no Apple developer account to sign with, so Xcode is told not to: the app is archived
+      # unsigned, and packed into an IPA by hand below. Sideloading tools (AltStore, Sideloadly,
+      # TrollStore) sign it with the owner's own Apple ID when it's installed.
+      - name: Build the unsigned archive
+        env:
+          VERSION: ${{ needs.prepare.outputs.version }}
+        run: |
+          printf '%s\n' 'CODE_SIGNING_ALLOWED = NO' 'CODE_SIGNING_REQUIRED = NO' 'CODE_SIGN_IDENTITY =' 'DEVELOPMENT_TEAM =' > "$RUNNER_TEMP/nosign.xcconfig"
+          export XCODE_XCCONFIG_FILE="$RUNNER_TEMP/nosign.xcconfig"
+          # Exporting the archive needs a signing identity, so this step's own export is expected to fail; the archive it leaves is used.
+          npm run tauri ios build -- --ci --config src-tauri/tauri.ci.conf.json || echo "::notice::tauri ios build stopped (expected: no signing). Looking for the archive."
+          find src-tauri/gen/apple -name '*.xcarchive' -maxdepth 6 || true
+
+      - name: Pack the IPA
+        env:
+          VERSION: ${{ needs.prepare.outputs.version }}
+        run: |
+          set -euo pipefail
+          archive="$(find src-tauri/gen/apple -name '*.xcarchive' -maxdepth 6 | head -n 1)"
+          [ -n "$archive" ] || { echo "::error::No iOS archive was built."; exit 1; }
+          app="$(find "$archive/Products/Applications" -maxdepth 1 -name '*.app' | head -n 1)"
+          [ -n "$app" ] || { echo "::error::The archive has no app."; exit 1; }
+          rm -rf ipa && mkdir -p ipa/Payload
+          cp -R "$app" ipa/Payload/
+          (cd ipa && zip -qry "../TIde_${VERSION}_ios_unsigned.ipa" Payload)
+          ls -l "TIde_${VERSION}_ios_unsigned.ipa"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: TIde-ios
+          path: TIde_*_ios_unsigned.ipa
+
+      - name: Upload the IPA to the release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          RELEASE: ${{ needs.prepare.outputs.release }}
+          VERSION: ${{ needs.prepare.outputs.version }}
+        run: gh release upload "$RELEASE" "TIde_${VERSION}_ios_unsigned.ipa" --repo "$REPO" --clobber
+
   web:
     name: Web version (GitHub Pages)
     # TIde's web version, on GitHub Pages (Settings > Pages > Deploy from branch: gh-pages), in two places:
@@ -473,7 +546,7 @@ jobs:
   finish:
     name: Finish release
     # Runs only if every platform built, so a failed build keeps that platform's old installers.
-    needs: [prepare, build, android]
+    needs: [prepare, build, android, ios]
     runs-on: ubuntu-latest
 
     steps:
