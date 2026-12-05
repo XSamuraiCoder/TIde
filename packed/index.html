@@ -5,85 +5,83 @@
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>TIde extensions</title>
 <meta name="description" content="Extensions for TIde, the IDE for TI calculators: language support, snippets, themes and more." />
-<meta name="theme-color" content="#08122a" />
+<meta name="theme-color" content="#252526" />
 <link rel="icon" href="../web/pwa/icon-192.png" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..24,400,0..1,0&display=block" />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..24,400,0..1,0&display=block" />
 <style>
-  :root { color-scheme: dark; --ink: #0b1226; --bar: #0a1a3c; --panel: #0f1c3a; --line: #1f3463; --text: #e8eefc; --dim: #9db1d9; --wave: #38b6ff; }
+  :root { color-scheme: dark; --bg: #1e1e1e; --side: #252526; --bar: #333333; --line: #3c3c3c; --text: #cccccc; --dim: #9d9d9d; --link: #3794ff; --btn: #0e639c; --btn-hover: #1177bb; --focus: #007fd4; }
   * { box-sizing: border-box; }
-  body { margin: 0; background: var(--ink); color: var(--text); font: .9375rem/1.5 "Bricolage Grotesque", system-ui, -apple-system, "Segoe UI", sans-serif; }
-  a { color: inherit; }
-  :focus-visible { outline: 2px solid var(--wave); outline-offset: 2px; border-radius: 6px; }
-  .ms { font-family: "Material Symbols Outlined"; font-weight: 400; font-style: normal; font-size: 18px; line-height: 1; letter-spacing: normal; text-transform: none; white-space: nowrap; display: inline-block; font-feature-settings: "liga"; -webkit-font-feature-settings: "liga"; -webkit-font-smoothing: antialiased; user-select: none; vertical-align: -4px; }
-  .skip { position: absolute; left: 12px; top: -60px; background: var(--wave); color: #03152b; padding: 8px 14px; border-radius: 8px; font-weight: 600; text-decoration: none; }
-  .skip:focus { top: 10px; }
-  .wrap { max-width: 1060px; margin: 0 auto; padding: 0 22px; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 13px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, "Helvetica Neue", Arial, sans-serif; }
+  a { color: var(--link); }
+  :focus-visible { outline: 1px solid var(--focus); outline-offset: 1px; }
+  .ms { font-family: "Material Symbols Outlined"; font-weight: 400; font-style: normal; font-size: 16px; line-height: 1; letter-spacing: normal; text-transform: none; white-space: nowrap; display: inline-block; font-feature-settings: "liga"; -webkit-font-feature-settings: "liga"; -webkit-font-smoothing: antialiased; user-select: none; vertical-align: -3px; }
+  .skip { position: absolute; left: 8px; top: -50px; background: var(--btn); color: #fff; padding: 6px 12px; text-decoration: none; }
+  .skip:focus { top: 8px; }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
 
-  header.top { background: linear-gradient(180deg, #0c2150, var(--bar)); border-bottom: 1px solid var(--line); }
-  nav { display: flex; gap: 20px; align-items: center; padding: 14px 0; }
-  nav a { color: #b6c6e8; text-decoration: none; font-size: .92rem; }
-  nav a:hover { color: #fff; text-decoration: underline; text-underline-offset: 4px; }
-  nav .brand { margin-right: auto; color: #fff; font-weight: 800; font-size: 1.1rem; display: flex; gap: 9px; align-items: center; }
+  header.top { background: var(--side); border-bottom: 1px solid var(--line); }
+  nav { display: flex; gap: 22px; align-items: center; height: 44px; }
+  nav a { color: var(--text); text-decoration: none; }
+  nav a:hover { color: #fff; text-decoration: underline; }
+  nav .brand { margin-right: auto; font-weight: 600; font-size: 14px; display: flex; gap: 8px; align-items: center; }
   nav .brand:hover { text-decoration: none; }
-  nav img { width: 26px; height: 26px; border-radius: 7px; }
-  .hero { padding: 18px 0 30px; }
-  h1 { font-size: clamp(1.7rem, 4vw, 2.4rem); letter-spacing: -.025em; font-weight: 800; margin: 0 0 4px; }
-  .lede { color: var(--dim); margin: 0 0 18px; }
-  .search { position: relative; max-width: 640px; }
-  .search .ms { position: absolute; left: 14px; top: 11px; color: var(--dim); font-size: 22px; }
-  .search input { width: 100%; font: inherit; font-size: 1rem; color: var(--text); background: #07122b; border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px 12px 46px; }
-  .search input::placeholder { color: #7f94c0; }
-  .search input:focus { outline: 2px solid var(--wave); outline-offset: 1px; border-color: transparent; }
+  nav img { width: 20px; height: 20px; }
+  .hero { padding: 16px 0 18px; }
+  h1 { font-size: 20px; font-weight: 400; margin: 0 0 10px; color: #fff; }
+  .search { position: relative; max-width: 560px; }
+  .search .ms { position: absolute; left: 9px; top: 7px; color: var(--dim); font-size: 18px; }
+  .search input { width: 100%; font: inherit; color: var(--text); background: #3c3c3c; border: 1px solid transparent; border-radius: 2px; padding: 7px 10px 7px 34px; }
+  .search input::placeholder { color: #8c8c8c; }
+  .search input:focus { outline: none; border-color: var(--focus); }
 
-  .page { display: grid; grid-template-columns: 220px 1fr; gap: 34px; padding: 26px 0 8px; align-items: start; }
-  .side h2 { font-size: .85rem; color: var(--dim); font-weight: 600; margin: 0 0 8px; }
-  .cats { display: flex; flex-direction: column; gap: 2px; }
-  .cat { display: flex; justify-content: space-between; align-items: center; font: inherit; color: var(--text); background: none; border: 0; border-radius: 8px; padding: 8px 12px; cursor: pointer; text-align: left; min-height: 36px; }
-  .cat span { color: var(--dim); font-size: .85rem; }
-  .cat:hover { background: #12234a; }
-  .cat[aria-pressed="true"] { background: #14305f; box-shadow: inset 3px 0 0 var(--wave); font-weight: 600; }
-  .side .how { margin-top: 22px; color: var(--dim); font-size: .85rem; }
-  .side .how a { color: var(--wave); text-underline-offset: 3px; }
-  .count { color: var(--dim); font-size: .9rem; margin: 0 0 6px; }
+  .page { display: grid; grid-template-columns: 200px 1fr; gap: 32px; padding: 20px 0 8px; align-items: start; }
+  .side h2 { font-size: 11px; font-weight: 400; color: var(--dim); text-transform: none; margin: 0 0 6px; }
+  .cats { display: flex; flex-direction: column; }
+  .cat { display: flex; justify-content: space-between; font: inherit; color: var(--text); background: none; border: 0; border-left: 2px solid transparent; padding: 5px 10px; cursor: pointer; text-align: left; }
+  .cat span { color: var(--dim); }
+  .cat:hover { background: #2a2d2e; }
+  .cat[aria-pressed="true"] { background: #37373d; border-left-color: var(--focus); color: #fff; }
+  .side .how { margin-top: 18px; color: var(--dim); font-size: 12px; }
+  .count { color: var(--dim); margin: 0 0 8px; }
   ul.results { list-style: none; margin: 0; padding: 0; }
-  .row { display: grid; grid-template-columns: 64px 1fr auto; gap: 16px; padding: 18px 8px; border-top: 1px solid var(--line); border-radius: 0; transition: background .15s; }
-  .row:hover { background: #0e1c3d; }
+  .row { display: grid; grid-template-columns: 48px 1fr auto; gap: 14px; padding: 14px 8px; border-top: 1px solid var(--line); }
+  .row:hover { background: #2a2d2e; }
   .row[hidden] { display: none; }
-  .tile { width: 64px; height: 64px; border-radius: 14px; display: grid; place-items: center; box-shadow: inset 0 0 0 1px #ffffff2a, 0 6px 16px -8px #000; }
-  .tile .ms { font-size: 34px; color: #fff; vertical-align: 0; }
+  .tile { width: 48px; height: 48px; display: grid; place-items: center; border-radius: 2px; }
+  .tile .ms { font-size: 28px; color: #fff; vertical-align: 0; }
   .main { min-width: 0; }
-  .main h2 { font-size: 1.1rem; margin: 0; letter-spacing: -.01em; }
-  .by { margin: 1px 0 4px; color: var(--dim); font-size: .85rem; display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
-  .by .ms { font-size: 15px; color: var(--wave); vertical-align: -3px; }
-  .by .v:not(:first-child) { margin-left: 10px; }
-  .desc { margin: 0 0 8px; color: #c8d5f0; font-size: .92rem; max-width: 62ch; }
-  .tags { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
-  .tags li { display: inline-flex; align-items: center; gap: 5px; font-size: .8rem; color: var(--dim); background: #12234a; border-radius: 6px; padding: 2px 9px 2px 6px; }
-  .tags .ms { font-size: 15px; vertical-align: 0; }
-  .tags li.code { color: #f0c27f; background: #3a2e1b; }
-  .act { display: flex; flex-direction: column; align-items: stretch; gap: 8px; min-width: 120px; }
-  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 7px 16px; min-height: 36px; border-radius: 8px; background: var(--wave); color: #03152b; font-weight: 600; font-size: .92rem; text-decoration: none; }
-  .btn:hover { background: #6bcaff; }
-  .btn .ms { font-size: 20px; vertical-align: 0; }
-  .link { display: inline-flex; align-items: center; justify-content: center; gap: 5px; color: var(--dim); font-size: .85rem; text-decoration: none; min-height: 28px; }
-  .link:hover { color: var(--text); text-decoration: underline; text-underline-offset: 3px; }
-  .link .ms { font-size: 17px; vertical-align: 0; }
-  .none { color: var(--dim); padding: 28px 8px; border-top: 1px solid var(--line); }
-  footer { color: var(--dim); font-size: .85rem; padding: 26px 0 30px; border-top: 1px solid var(--line); margin-top: 8px; }
-  footer a { text-underline-offset: 3px; }
+  .main h2 { font-size: 14px; font-weight: 600; margin: 0; color: #fff; }
+  .by { margin: 0 0 3px; color: var(--dim); font-size: 12px; }
+  .by .ms { font-size: 14px; color: var(--link); vertical-align: -2px; }
+  .by .v::before { content: "·"; margin: 0 6px; }
+  .by .v:first-child::before { content: none; }
+  .desc { margin: 0 0 6px; max-width: 68ch; }
+  .tags { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 2px 16px; color: var(--dim); font-size: 12px; }
+  .tags li { display: inline-flex; align-items: center; gap: 4px; }
+  .tags .ms { font-size: 14px; vertical-align: 0; }
+  .tags li.code { color: #cca700; }
+  .act { display: flex; flex-direction: column; align-items: stretch; gap: 6px; min-width: 96px; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 4px; padding: 4px 14px; min-height: 26px; background: var(--btn); color: #fff; border-radius: 2px; text-decoration: none; }
+  .btn:hover { background: var(--btn-hover); }
+  .btn .ms { font-size: 16px; vertical-align: 0; }
+  .link { display: inline-flex; align-items: center; justify-content: center; gap: 4px; color: var(--link); text-decoration: none; min-height: 24px; }
+  .link:hover { text-decoration: underline; }
+  .link .ms { font-size: 15px; vertical-align: 0; }
+  .none { color: var(--dim); padding: 20px 8px; border-top: 1px solid var(--line); }
+  footer { color: var(--dim); font-size: 12px; padding: 18px 0 24px; border-top: 1px solid var(--line); margin-top: 8px; }
   @media (max-width: 760px) {
-    .page { grid-template-columns: 1fr; gap: 14px; }
-    .cats { flex-direction: row; flex-wrap: wrap; gap: 6px; }
-    .cat { border: 1px solid var(--line); gap: 8px; padding: 4px 12px; min-height: 32px; }
+    .page { grid-template-columns: 1fr; gap: 12px; }
+    .cats { flex-direction: row; flex-wrap: wrap; gap: 4px; }
+    .cat { border: 1px solid var(--line); gap: 8px; }
+    .cat[aria-pressed="true"] { border-color: var(--focus); }
     .side .how { display: none; }
-    .row { grid-template-columns: 52px 1fr; }
-    .tile { width: 52px; height: 52px; } .tile .ms { font-size: 28px; }
+    .row { grid-template-columns: 40px 1fr; }
+    .tile { width: 40px; height: 40px; } .tile .ms { font-size: 24px; }
     .act { grid-column: 2; flex-direction: row; align-items: center; }
   }
-  @media (prefers-reduced-motion: reduce) { .row { transition: none; } }
-  @media (forced-colors: active) { .btn, .cat[aria-pressed="true"] { border: 2px solid CanvasText; } }
+  @media (forced-colors: active) { .btn, .cat[aria-pressed="true"] { border: 1px solid CanvasText; } }
 </style>
 </head>
 <body>
@@ -91,8 +89,7 @@
 <header class="top"><div class="wrap">
   <nav aria-label="Site"><a class="brand" href="../"><img src="../web/pwa/icon-192.png" alt="" />TIde</a><a href="../">Download</a><a href="../docs/">Docs</a><a href="https://github.com/XSamuraiCoder/TIde/tree/extensions">Source</a></nav>
   <div class="hero">
-    <h1>Extensions</h1>
-    <p class="lede">Language support, snippets and themes for TIde.</p>
+    <h1>Extensions for TIde</h1>
     <div class="search" role="search"><span class="ms" aria-hidden="true">search</span><input id="q" type="search" placeholder="Search extensions" aria-label="Search extensions" autocomplete="off" /></div>
   </div>
 </div></header>
@@ -107,7 +104,7 @@
       <p class="count" id="count" role="status"></p>
       <ul class="results" id="results">
       <li class="row" data-cats="Themes" data-text="birthday a rugged, warm dark theme: deep charcoal backgrounds with brick red, burnt orange, and dusty pink accents. birthday.theme  themes">
-        <span class="tile" style="background:linear-gradient(135deg,#ff9a62,#c93a3a)"><span class="ms" aria-hidden="true">cake</span></span>
+        <span class="tile" style="background:#b5452c"><span class="ms" aria-hidden="true">cake</span></span>
         <div class="main">
           <h2>Birthday</h2>
           <p class="by"><span class="v">v1.3.0 · 1.1 KB</span></p>
@@ -121,7 +118,7 @@
       </li>
 
       <li class="row" data-cats="Languages,Snippets" data-text="ce languages ti-python support for the ti-84 evo and ce python, plus language support for ce ti-basic, c, ez80 assembly and py2ez80. tide.ce-languages tide languages snippets">
-        <span class="tile" style="background:linear-gradient(135deg,#38b6ff,#1f4fd8)"><span class="ms" aria-hidden="true">code</span></span>
+        <span class="tile" style="background:#1f6feb"><span class="ms" aria-hidden="true">code</span></span>
         <div class="main">
           <h2>CE Languages</h2>
           <p class="by">TIde <span class="ms" aria-hidden="true">verified</span><span class="v">v1.0.0 · 2.4 KB</span></p>
@@ -135,7 +132,7 @@
       </li>
 
       <li class="row" data-cats="Languages" data-text="nspire ti-nspire cx support: completions and hover help for nspire lua and the ndless sdk's c/c++ api, and commands to scaffold a ndless project in the open folder, build it with make, pack .lua/.py scripts into .tns with luna, and send files to the calculator panel's nspire. tide.nspire tide languages">
-        <span class="tile" style="background:linear-gradient(135deg,#a78bfa,#5b3fd1)"><span class="ms" aria-hidden="true">dark_mode</span></span>
+        <span class="tile" style="background:#6b4fbb"><span class="ms" aria-hidden="true">dark_mode</span></span>
         <div class="main">
           <h2>Nspire</h2>
           <p class="by">TIde <span class="ms" aria-hidden="true">verified</span><span class="v">v1.1.0 · 4.9 KB</span></p>
@@ -149,7 +146,7 @@
       </li>
 
       <li class="row" data-cats="Languages,Snippets" data-text="plus languages language support for the ti-83 plus and 84 plus: z80 assembly (.z80, with ti83plus.inc's bcalls and addresses), and ti-basic patterns for the plus's 16×8 home screen and 95×63 graph screen. tide.plus-languages tide languages snippets">
-        <span class="tile" style="background:linear-gradient(135deg,#2ed3a3,#0b8f7a)"><span class="ms" aria-hidden="true">calculate</span></span>
+        <span class="tile" style="background:#2a8f6a"><span class="ms" aria-hidden="true">calculate</span></span>
         <div class="main">
           <h2>Plus Languages</h2>
           <p class="by">TIde <span class="ms" aria-hidden="true">verified</span><span class="v">v1.0.0 · 3.7 KB</span></p>
