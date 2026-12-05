@@ -1,8 +1,9 @@
 // The Extensions view in the side bar: every extension with its switch, what it adds and any error,
 // plus New extension, the extensions folder and Reload in its menu.
-import { availableExtensions, createExtension, extensions, extensionsFolder, installBundled, installPackage, onExtensionsChange, packageExtension, readPackage, reloadExtensions,
-  setExtensionEnabled, uninstallExtension, type BundledExtension, type Extension } from "./extensions";
+import { createExtension, extensions, extensionsFolder, installPackage, onExtensionsChange, packageExtension, readPackage, reloadExtensions,
+  setExtensionEnabled, uninstallExtension, type Extension } from "./extensions";
 import { showMenu } from "./menu";
+import { downloadExtension, fetchIndex, EXTENSIONS_SITE, type IndexedExtension } from "./extension-index";
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 const fileName = (path: string) => path.split(/[\\/]/).pop() ?? path;
@@ -64,7 +65,7 @@ export function createExtensionsView(opts: {
 
   async function uninstall(ext: Extension) {
     const m = ext.manifest;
-    const again = ext.bundled ? " It comes with TIde, so you can install it again from Available." : "";
+    const again = Array.isArray(online) && online.some(e => e.id === ext.id) ? " You can install it again from Available." : "";
     if (!confirm(`Uninstall ${m.name}?${opts.desktop ? " Its folder goes to the Recycle Bin." : ""}${again}`)) return;
     try {
       await uninstallExtension(ext);
@@ -74,20 +75,31 @@ export function createExtensionsView(opts: {
     }
   }
 
-  /** A card for a bundled extension that isn't installed, with an Install button. */
-  function availableCard(b: BundledExtension): HTMLElement {
-    const m = b.manifest;
-    const button = el("button", { type: "button" }, "Install");
+  /** The extensions published on the site, once loaded (null: loading; "failed": couldn't). */
+  let online: IndexedExtension[] | null | "failed" = null;
+  const newer = (a: string, b = "0") => {
+    const pa = a.split(".").map((n) => parseInt(n, 10) || 0), pb = b.split(".").map((n) => parseInt(n, 10) || 0);
+    for (let i = 0; i < Math.max(pa.length, pb.length); i++) if ((pa[i] ?? 0) !== (pb[i] ?? 0)) return (pa[i] ?? 0) > (pb[i] ?? 0);
+    return false;
+  };
+  function loadOnline() {
+    if (!opts.available || online) return;
+    void fetchIndex().then(list => { online = list; render(); }, () => { online = "failed"; render(); });
+  }
+
+  /** A card for a published extension that isn't installed (or has a newer version), with an Install button. */
+  function onlineCard(e: IndexedExtension, installedVersion: string | undefined): HTMLElement {
+    const button = el("button", { type: "button" }, installedVersion ? "Update" : "Install");
     button.addEventListener("click", () => {
       button.disabled = true;
-      void installBundled(b.id).then(() => opts.say(`Installed ${m.name}.`), err => {
-        button.disabled = false;
-        opts.say(`Could not install ${m.name}: ${err instanceof Error ? err.message : err}`);
-      });
+      void downloadExtension(e).then(bytes => install({ name: e.file, bytes }))
+        .catch(err => opts.say(`Could not get ${e.name}: ${err instanceof Error ? err.message : err}`))
+        .finally(() => { button.disabled = false; });
     });
     return el("div", { className: "ext off" },
-      el("div", { className: "ext-name" }, m.name, el("small", {}, [m.version && `v${m.version}`, "comes with TIde"].filter(Boolean).join(" · "))),
-      ...(m.description ? [el("div", { className: "ext-desc" }, m.description)] : []),
+      el("div", { className: "ext-name" }, e.name, el("small", {}, [e.version && `v${e.version}`, e.author].filter(Boolean).join(" · "))),
+      ...(e.description ? [el("div", { className: "ext-desc" }, e.description)] : []),
+      ...(e.adds.length ? [el("div", { className: "ext-adds" }, `Adds ${e.adds.join(", ")}.`)] : []),
       el("div", { className: "ext-actions" }, button));
   }
 
@@ -160,14 +172,22 @@ export function createExtensionsView(opts: {
     const q = find.value.trim().toLowerCase();
     const all = extensions().filter(x => !q || `${x.manifest.name} ${x.manifest.description ?? ""} ${x.manifest.author ?? ""}`.toLowerCase().includes(q));
     const installed = all.filter(x => !x.builtIn), builtIn = all.filter(x => x.builtIn);
-    const available = availableExtensions().filter(b => !q || `${b.manifest.name} ${b.manifest.description ?? ""}`.toLowerCase().includes(q));
+    loadOnline();
+    const have = new Map(extensions().filter(x => !x.builtIn).map(x => [x.id, x.manifest.version]));
+    const available = Array.isArray(online)
+      ? online.filter(e => (!have.has(e.id) || newer(e.version, have.get(e.id))) && (!q || `${e.name} ${e.description}`.toLowerCase().includes(q)))
+      : [];
     list.replaceChildren(
       ...(naming ? [nameBox()] : []),
       el("h3", {}, "Installed"),
       ...(installed.length ? installed.map(card) : [el("p", { className: "hint" }, opts.available
         ? (q ? "None match." : "None. More ▾ → New extension makes one; Install from .TIdeex adds one.")
         : "Installed extensions load in the desktop app.")]),
-      ...(available.length ? [el("h3", {}, "Available"), ...available.map(availableCard)] : []),
+      ...(opts.available ? [el("h3", {}, "Available"),
+        ...(online === "failed" ? [el("p", { className: "hint" }, `Couldn't reach ${EXTENSIONS_SITE}. Check your connection.`)]
+          : online === null ? [el("p", { className: "hint" }, "Loading…")]
+          : available.length ? available.map(e => onlineCard(e, have.get(e.id)))
+          : [el("p", { className: "hint" }, q ? "None match." : "You have every published extension.")])] : []),
       ...(builtIn.length ? [el("h3", {}, "Comes with TIde"), ...builtIn.map(card)] : []),
     );
   }

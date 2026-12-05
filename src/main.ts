@@ -89,7 +89,6 @@ import {
   type BundledExtension,
   type CommandContext,
   type ExtensionHost,
-  type ExtensionManifest,
   type ExtensionSideView,
   type SideViewHandle,
 } from "./extensions";
@@ -5818,28 +5817,9 @@ function addExtensionPane(view: ExtensionSideView): SideViewHandle {
   };
 }
 
-// The extensions that come with TIde: the folders in extensions/, built into the app as text.
-const BUNDLED: BundledExtension[] = (() => {
-  const files = import.meta.glob("/extensions/*/*", {
-    query: "?raw",
-    import: "default",
-    eager: true,
-  }) as Record<string, string>;
-  const byId = new Map<string, Record<string, string>>();
-  for (const [path, text] of Object.entries(files)) {
-    const [, , id, name] = path.split("/");
-    if (!byId.has(id)) byId.set(id, {});
-    byId.get(id)![name] = text;
-  }
-  return [...byId].flatMap(([folder, own]) => {
-    const manifest = JSON.parse(
-      own["extension.json"] ?? "null",
-    ) as ExtensionManifest | null;
-    return manifest
-      ? [{ id: manifest.id ?? folder, manifest, files: own }]
-      : [];
-  });
-})();
+// No extension comes inside TIde: they're installed from the Extensions view (Available lists the ones
+// published at xsamuraicoder.github.io/TIde/extensions/, built from the extensions branch).
+const BUNDLED: BundledExtension[] = [];
 const extensionsReady = loadExtensions(extensionHost, BUNDLED);
 // .TIdeex files install when TIde is opened with one (double-click, or Open with), or one is dropped on
 // the window. They wait for the installed extensions to load, so a newer version is seen as one.
