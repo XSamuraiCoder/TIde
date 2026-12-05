@@ -20,7 +20,9 @@ permissions:
 
 concurrency:
   group: build-${{ github.ref }}
-  cancel-in-progress: false # every commit finishes and publishes, in order
+  # A newer push to main cancels the older build still running (its release would be replaced at once anyway);
+  # a version tag always finishes.
+  cancel-in-progress: ${{ !startsWith(github.ref, 'refs/tags/') }}
 
 jobs:
   prepare:
@@ -569,8 +571,22 @@ jobs:
           git tag -f latest "$SHA"
           git push -f origin refs/tags/latest
 
-          printf '%s\n\n---\nTIde %s, a nightly build of main, from commit %s. Installed apps on the Nightly update channel (Settings → Updates) update to it; the Stable channel updates from tagged releases.\n' \
-            "$(cat RELEASE_NOTES.md)" "$VERSION" "$SHA" > body.md
+          bash .github/changelog.sh "$SHA" > changes.md
+          {
+            echo "## TIde $VERSION (nightly)"
+            echo
+            echo "A nightly build of main, from commit ${SHA::7}. Installed apps on the Nightly update channel (Settings → Updates) update to it; the Stable channel updates from tagged releases."
+            echo
+            cat changes.md
+            echo
+            echo "### Downloads"
+            echo
+            echo "- Windows: the .exe or .msi installer"
+            echo "- macOS: the .dmg (Apple Silicon: aarch64, Intel: x64)"
+            echo "- Linux: the .deb, .rpm or .AppImage"
+            echo "- Android: \`TIde_${VERSION}_android.apk\` (install it; the app updates itself from releases after that)"
+            echo "- iOS: \`TIde_${VERSION}_ios_unsigned.ipa\` (unsigned: sideload it with AltStore or Sideloadly)"
+          } > body.md
           gh release edit latest --repo "$REPO" --title "TIde v$VERSION (latest build)" --notes-file body.md --prerelease
 
           # Anything not uploaded by this run is left over from an older build, latest.json included
@@ -586,7 +602,7 @@ jobs:
           # nightly.json: what the Nightly channel installs, this build. Its notes are the commit's.
           mkdir -p sigs
           gh release download latest --repo "$REPO" --pattern "*_${VERSION}_*.sig" --dir sigs
-          { echo "Nightly build $VERSION, from commit ${SHA::7}:"; echo; git log -1 --format='%s%n%n%b' "$SHA"; } > nightly-notes.md
+          { echo "Nightly build $VERSION, from commit ${SHA::7}:"; echo; cat changes.md; } > nightly-notes.md
           node .github/update-manifest.cjs sigs latest "$VERSION" nightly-notes.md nightly.json
           gh release upload latest nightly.json --repo "$REPO" --clobber
 
@@ -601,7 +617,9 @@ jobs:
         run: |
           set -euo pipefail
           # The release text is RELEASE_NOTES.md, which the app also shows when it offers the update.
-          printf '%s\n\n---\nTIde %s, built from commit %s.\n' "$(cat RELEASE_NOTES.md)" "$VERSION" "$SHA" > body.md
+          # then what changed since the release before it, from the commits.
+          bash .github/changelog.sh "$SHA" > changes.md
+          printf '%s\n\n%s\n\n---\nTIde %s, built from commit %s.\n' "$(cat RELEASE_NOTES.md)" "$(cat changes.md)" "$VERSION" "$SHA" > body.md
 
           # latest.json tells installed apps about this version: one signed download per platform,
           # from this release.
