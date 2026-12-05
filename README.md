@@ -12,6 +12,7 @@ TIde's Extensions view (Available).
 | `extensions/plus-languages` | The TI-83 Plus and TI-84 Plus family's languages |
 | `extensions/nspire` | TI-Nspire CX: Lua and the Ndless SDK |
 | `extensions/Birthday` | The Birthday theme |
+| `extensions/extension-dev` | Writing extensions: check, pack as .TIdeex, bump version, API snippets |
 
 ## Changing one
 

@@ -32,6 +32,20 @@
       "icon": "icons/tide.ce-languages.svg"
     },
     {
+      "id": "tide.extension-dev",
+      "name": "Extension Development",
+      "version": "1.0.0",
+      "author": "TIde",
+      "description": "Tools for writing TIde extensions: check the open extension's manifest and files, pack it into a .TIdeex, bump its version, and snippets for the extension API and extension.json.",
+      "file": "tide.extension-dev-1.0.0.TIdeex",
+      "size": 7180,
+      "runsCode": true,
+      "adds": [
+        "24 snippets"
+      ],
+      "icon": "icons/tide.extension-dev.svg"
+    },
+    {
       "id": "tide.nspire",
       "name": "Nspire",
       "version": "1.1.0",

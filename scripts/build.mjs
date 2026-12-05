@@ -102,6 +102,7 @@ const TILE = { // each extension's tile: a Material glyph on a gradient
   "tide.plus-languages": ["calculate", "#0284c7", "#0284c7"],
   "tide.nspire": ["dark_mode", "#1e40af", "#1e40af"],
   "birthday.theme": ["cake", "#b5452c", "#b5452c"],
+  "tide.extension-dev": ["construction", "#475569", "#475569"],
 };
 const tagKind = (a) => a.replace(/^\d+ /, "").replace(/s$/, "") + "s";
 const CATEGORIES = (e) => [
