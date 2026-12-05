@@ -12,7 +12,8 @@
       "runsCode": false,
       "adds": [
         "1 theme"
-      ]
+      ],
+      "icon": "icons/birthday.theme.svg"
     },
     {
       "id": "tide.ce-languages",
@@ -27,7 +28,8 @@
         "18 snippets",
         "1 completion",
         "3 hovers"
-      ]
+      ],
+      "icon": "icons/tide.ce-languages.svg"
     },
     {
       "id": "tide.nspire",
@@ -41,7 +43,8 @@
       "adds": [
         "50 completions",
         "18 hovers"
-      ]
+      ],
+      "icon": "icons/tide.nspire.svg"
     },
     {
       "id": "tide.plus-languages",
@@ -57,7 +60,8 @@
         "6 snippets",
         "41 completions",
         "40 hovers"
-      ]
+      ],
+      "icon": "icons/tide.plus-languages.svg"
     }
   ]
 }

@@ -71,43 +71,55 @@ for (const folder of readdirSync("extensions", { withFileTypes: true }).filter((
   const adds = Object.entries(manifest.contributes ?? {}).filter(([, v]) => Array.isArray(v) && v.length).map(([k, v]) => `${v.length} ${v.length === 1 ? k.replace(/s$/, "").replace(/^(completion|hover|snippet|theme|language)$/, "$1") : k}`);
   entries.push({ id, name: manifest.name, version: manifest.version ?? "", author: manifest.author ?? "", description: manifest.description ?? "", file, size: bytes.length, runsCode: !!manifest.main, adds });
 }
-writeFileSync(join(out, "index.json"), JSON.stringify({ format: 1, extensions: entries }, null, 2) + "\n");
 
 const kb = (n) => (n < 1024 ? `${n} B` : `${(n / 1024).toFixed(n < 10240 ? 1 : 0)} KB`);
 
-// A small picture of what each extension is about: a few lines in its language, or in its theme's colors.
-// {kw:text} marks a token; the classes are coloured below (a theme sets the colours itself).
-const SAMPLES = {
-  "tide.ce-languages": [":{kw:Repeat} K", ":{fn:getKey}{op:→}K", ":{fn:Output}(4,6,{st:\"HELLO\"})", ":{kw:End}"],
-  "tide.plus-languages": ["{cm:; a TI-83 Plus program}", "{kw:#include} {st:\"ion.inc\"}", "  {fn:bcall}(_ClrLCDFull)", "  {kw:ld} hl,{nu:msg}"],
-  "tide.nspire": ["{kw:function} on.{fn:paint}(gc)", "  gc:{fn:drawString}({st:\"Hello\"}, {nu:10}, {nu:20})", "{kw:end}"],
-  "birthday.theme": ["{cm:// a theme}", "{kw:if} (x > {nu:0}) {", "  {kw:return} {fn:greet}({st:\"hi\"});", "}"],
+// An icon for each extension: a gradient tile with a white glyph, as an SVG (64 × 64).
+const GLYPHS = {
+  // < / >
+  "tide.ce-languages": { from: "#38b6ff", to: "#1f4fd8", glyph: `<path d="M26 22 14 32l12 10M38 22l12 10-12 10" /><path d="M35 19 29 45" />` },
+  // a plus above lines of code
+  "tide.plus-languages": { from: "#2ed3a3", to: "#0b8f7a", glyph: `<path d="M32 14v16M24 22h16" /><path d="M16 38h32M16 46h22" />` },
+  // Lua's moon and its satellite
+  "tide.nspire": { from: "#a78bfa", to: "#5b3fd1", glyph: `<circle cx="30" cy="34" r="13" /><circle cx="44" cy="20" r="4" fill="#fff" stroke="none" />` },
+  // a cake with a candle
+  "birthday.theme": { from: "#ff9a62", to: "#c93a3a", glyph: `<path d="M15 52V36a3 3 0 0 1 3-3h28a3 3 0 0 1 3 3v16M15 52h34" /><path d="M15 43c4.500 4 8.500 4 12.500 0s8.500-4 12.500 0 6 2 9 0" /><path d="M32 33V25" /><path d="M32 12c3.500 3.500 3.500 7 0 9.500-3.500-2.500-3.500-6 0-9.500z" fill="#fff" stroke="none" />` },
 };
-const themeOf = (id) => {
-  const m = JSON.parse(readFileSync(join("extensions", readdirSync("extensions").find((f) => JSON.parse(readFileSync(join("extensions", f, "extension.json"), "utf8")).id === id), "extension.json"), "utf8"));
-  return m.contributes?.themes?.[0];
+const FALLBACK = { from: "#64748b", to: "#334155", glyph: `<path d="M24 20h8v-4a4 4 0 1 1 8 0v4h8v10h-4a4 4 0 1 0 0 8h4v10H24V38h4a4 4 0 1 0 0-8h-4z" />` };
+const iconSvg = (id) => {
+  const g = GLYPHS[id] ?? FALLBACK;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${g.from}"/><stop offset="1" stop-color="${g.to}"/></linearGradient></defs><rect width="64" height="64" rx="15" fill="url(#g)"/><g fill="none" stroke="#fff" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round">${g.glyph}</g></svg>\n`;
 };
-const token = (line) => esc(line).replace(/\{(kw|fn|st|nu|op|cm):([^}]*)\}/g, (_, c, t) => `<i class="${c}">${t}</i>`);
-function preview(e) {
-  const lines = SAMPLES[e.id] ?? [`{cm:// ${e.name}}`];
-  const theme = e.adds.some((a) => a.endsWith("themes")) ? themeOf(e.id) : null;
-  const style = theme
-    ? ` style="--pbg:${theme.colors.body};--ptext:${theme.syntax?.text ?? theme.colors.ink};--kw:${theme.syntax?.keyword};--fn:${theme.syntax?.function};--st:${theme.syntax?.string};--nu:${theme.syntax?.number};--cm:${theme.syntax?.comment};--op:${theme.syntax?.operator}"`
-    : "";
-  const swatch = theme ? `<span class="sw">${["key", "warn", "wave-bot", "ok", "ink"].map((k) => `<b style="background:${theme.colors[k]}"></b>`).join("")}</span>` : "";
-  return `<div class="pv${theme ? " themed" : ""}"${style} aria-hidden="true"><span class="dots"><b></b><b></b><b></b></span>${swatch}<code>${lines.map(token).join("\n")}</code></div>`;
-}
+mkdirSync(join(out, "icons"));
+for (const e of entries) { e.icon = `icons/${e.id}.svg`; writeFileSync(join(out, e.icon), iconSvg(e.id)); }
+writeFileSync(join(out, "index.json"), JSON.stringify({ format: 1, extensions: entries }, null, 2) + "\n");
+
+// Small icons for the tags and buttons (16 × 16, drawn in the text's colour).
+const I = (d) => `<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+const TAG_ICONS = {
+  snippets: I(`<path d="M5 3 2 8l3 5M11 3l3 5-3 5"/>`),
+  completions: I(`<path d="M2 4h8M2 8h12M2 12h6"/>`),
+  hovers: I(`<path d="M2 3h12v8H8l-3 3v-3H2z"/>`),
+  themes: I(`<path d="M8 2c3 3 5 5 5 7.5A5 5 0 0 1 3 9.5C3 7 5 5 8 2z"/>`),
+  languages: I(`<circle cx="8" cy="8" r="6"/><path d="M2 8h12M8 2c2.5 2.5 2.5 9.500 0 12M8 2c-2.500 2.500-2.500 9.500 0 12"/>`),
+  code: I(`<path d="M8 1.500 14 4v4c0 3.500-2.500 5.500-6 6.500C4.500 13.500 2 11.500 2 8V4z"/>`),
+};
+const tagKind = (a) => a.replace(/^\d+ /, "").replace(/s$/, "") + "s";
+const ICON_PLUG = I(`<path d="M6 2v3M10 2v3M4 5h8v2.500a4 4 0 0 1-8 0zM8 11.500V14"/>`);
+const ICON_DOWN = I(`<path d="M8 2v8M4.500 6.500 8 10l3.500-3.500M3 13.500h10"/>`);
 
 const cards = entries.map((e) => `
     <article>
-      ${preview(e)}
-      <div class="body">
-        <h2>${esc(e.name)}</h2>
-        <p class="meta">v${esc(e.version)}${e.author ? ` · ${esc(e.author)}` : ""} · ${kb(e.size)}</p>
-        <p class="desc">${esc(e.description)}</p>
-        <ul class="tags">${e.adds.map((a) => `<li>${esc(a)}</li>`).join("")}${e.runsCode ? `<li class="code">runs its own code</li>` : ""}</ul>
+      <div class="top">
+        <img class="icon" src="${esc(e.icon)}" alt="" width="56" height="56" />
+        <div>
+          <h2>${esc(e.name)}</h2>
+          <p class="meta">v${esc(e.version)}${e.author ? ` · ${esc(e.author)}` : ""} · ${kb(e.size)}</p>
+        </div>
       </div>
-      <p class="get"><a class="btn" href="tide://extension/${encodeURIComponent(e.id)}" aria-label="Install ${esc(e.name)} in TIde">Install</a><a class="btn alt" href="${esc(e.file)}" download aria-label="Download ${esc(e.name)} as a .TIdeex file">.TIdeex</a></p>
+      <p class="desc">${esc(e.description)}</p>
+      <ul class="tags">${e.adds.map((a) => `<li>${TAG_ICONS[tagKind(a)] ?? ""}${esc(a)}</li>`).join("")}${e.runsCode ? `<li class="code">${TAG_ICONS.code}runs its own code</li>` : ""}</ul>
+      <p class="get"><a class="btn" href="tide://extension/${encodeURIComponent(e.id)}" aria-label="Install ${esc(e.name)} in TIde">${ICON_PLUG}Install</a><a class="btn alt" href="${esc(e.file)}" download aria-label="Download ${esc(e.name)} as a .TIdeex file">${ICON_DOWN}.TIdeex</a></p>
     </article>`).join("\n");
 writeFileSync(join(out, "index.html"), `<!doctype html>
 <html lang="en">
@@ -144,25 +156,18 @@ writeFileSync(join(out, "index.html"), `<!doctype html>
   .how b { color: var(--text); }
   .how a { color: var(--wave); text-underline-offset: 3px; }
   #list { display: grid; grid-template-columns: repeat(auto-fill, minmax(215px, 1fr)); gap: 18px; }
-  article { display: flex; flex-direction: column; background: linear-gradient(180deg, #112245, #0c1936); border: 1px solid var(--line); border-radius: 16px; overflow: hidden; transition: transform .18s, border-color .18s, box-shadow .18s; }
+  article { display: flex; flex-direction: column; padding: 18px; background: linear-gradient(180deg, #112245, #0c1936); border: 1px solid var(--line); border-radius: 16px; transition: transform .18s, border-color .18s, box-shadow .18s; }
   article:hover { transform: translateY(-3px); border-color: #3a5fae; box-shadow: 0 18px 40px -22px #000; }
-  .pv { position: relative; background: var(--pbg, #0a1328); border-bottom: 1px solid var(--line); padding: 30px 18px 16px; min-height: 142px; --kw: #e0759a; --fn: #f2c97d; --st: #8bd2a1; --nu: #ff9d73; --op: #5fc2ff; --cm: #6f86b6; --ptext: #cfdcf6; }
-  .pv code { display: block; white-space: pre; font: 12.5px/1.65 ui-monospace, "SF Mono", Menlo, Consolas, monospace; color: var(--ptext); overflow: hidden; }
-  .pv i { font-style: normal; } .pv .kw { color: var(--kw); } .pv .fn { color: var(--fn); } .pv .st { color: var(--st); } .pv .nu { color: var(--nu); } .pv .op { color: var(--op); } .pv .cm { color: var(--cm); }
-  .pv.themed .cm { color: color-mix(in srgb, var(--ptext) 72%, var(--pbg)); }
-  .pv .dots { position: absolute; left: 14px; top: 11px; display: flex; gap: 5px; }
-  .pv .dots b { width: 8px; height: 8px; border-radius: 50%; background: #ffffff26; }
-  .pv .sw { position: absolute; right: 14px; top: 9px; display: flex; gap: 4px; }
-  .pv .sw b { width: 14px; height: 14px; border-radius: 50%; box-shadow: 0 0 0 1px #ffffff2e; }
-  .body { padding: 16px 18px 6px; }
-  h2 { font-size: 1.2rem; letter-spacing: -.01em; margin: 0; }
-  .meta { margin: 2px 0 10px; color: var(--dim); font-size: .82rem; }
+  .top { display: flex; gap: 14px; align-items: center; margin-bottom: 12px; }
+  .icon { width: 56px; height: 56px; border-radius: 14px; flex: none; box-shadow: 0 8px 20px -8px #000, inset 0 0 0 1px #ffffff22; }
+  h2 { font-size: 1.15rem; letter-spacing: -.01em; margin: 0; }
+  .meta { margin: 2px 0 0; color: var(--dim); font-size: .82rem; }
   .desc { margin: 0 0 12px; color: #c3d1ee; font-size: .9rem; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
   .tags { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
-  .tags li { font-size: .78rem; color: var(--dim); border: 1px solid var(--line); border-radius: 99px; padding: 2px 10px; }
+  .tags li { display: inline-flex; align-items: center; gap: 5px; font-size: .78rem; color: var(--dim); border: 1px solid var(--line); border-radius: 99px; padding: 2px 10px 2px 8px; }
   .tags li.code { color: #f0c27f; border-color: #6b5530; }
-  .get { display: flex; gap: 8px; margin: auto 0 0; padding: 14px 18px 18px; }
-  .btn { display: inline-flex; align-items: center; justify-content: center; padding: 8px 16px; min-height: 36px; border-radius: 10px; background: var(--wave); color: #03152b; font-weight: 600; font-size: .9rem; text-decoration: none; transition: background .15s; }
+  .get { display: flex; gap: 8px; margin: auto 0 0; padding-top: 16px; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 7px; white-space: nowrap; padding: 8px 14px; min-height: 36px; border-radius: 10px; background: var(--wave); color: #03152b; font-weight: 600; font-size: .9rem; text-decoration: none; transition: background .15s; }
   .btn:first-child { flex: 1; }
   .btn:hover { background: #6bcaff; }
   .btn.alt { background: transparent; color: var(--text); border: 1px solid var(--line); }
