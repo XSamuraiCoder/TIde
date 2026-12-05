@@ -97,7 +97,9 @@ export function createExtensionsView(opts: {
         .finally(() => { button.disabled = false; });
     });
     return el("div", { className: "ext off" },
-      el("div", { className: "ext-name" }, e.name, el("small", {}, [e.version && `v${e.version}`, e.author].filter(Boolean).join(" · "))),
+      el("div", { className: "ext-name" },
+        ...(e.icon ? [el("img", { src: `${EXTENSIONS_SITE}${e.icon}`, alt: "", width: 20, height: 20, style: "border-radius:5px;vertical-align:-5px;margin-right:8px" })] : []),
+        e.name, el("small", {}, [e.version && `v${e.version}`, e.author].filter(Boolean).join(" · "))),
       ...(e.description ? [el("div", { className: "ext-desc" }, e.description)] : []),
       ...(e.adds.length ? [el("div", { className: "ext-adds" }, `Adds ${e.adds.join(", ")}.`)] : []),
       el("div", { className: "ext-actions" }, button));

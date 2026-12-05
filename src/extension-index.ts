@@ -11,6 +11,8 @@ export interface IndexedExtension {
   /** The .TIdeex's name, next to index.json. */
   file: string;
   size: number;
+  /** Its icon, next to index.json (an SVG). */
+  icon?: string;
   runsCode: boolean;
   adds: string[];
 }
