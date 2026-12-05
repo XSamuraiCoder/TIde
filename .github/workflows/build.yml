@@ -470,13 +470,13 @@ jobs:
           [ -n "$app" ] || { echo "::error::The archive has no app."; exit 1; }
           rm -rf ipa && mkdir -p ipa/Payload
           cp -R "$app" ipa/Payload/
-          (cd ipa && zip -qry "../TIde_${VERSION}_ios_unsigned.ipa" Payload)
-          ls -l "TIde_${VERSION}_ios_unsigned.ipa"
+          (cd ipa && zip -qry "../TIde_${VERSION}_ios.ipa" Payload)
+          ls -l "TIde_${VERSION}_ios.ipa"
 
       - uses: actions/upload-artifact@v4
         with:
           name: TIde-ios
-          path: TIde_*_ios_unsigned.ipa
+          path: TIde_*_ios.ipa
 
       - name: Upload the IPA to the release
         env:
@@ -484,14 +484,15 @@ jobs:
           REPO: ${{ github.repository }}
           RELEASE: ${{ needs.prepare.outputs.release }}
           VERSION: ${{ needs.prepare.outputs.version }}
-        run: gh release upload "$RELEASE" "TIde_${VERSION}_ios_unsigned.ipa" --repo "$REPO" --clobber
+        run: gh release upload "$RELEASE" "TIde_${VERSION}_ios.ipa" --repo "$REPO" --clobber
 
   web:
     name: Web version (GitHub Pages)
     # TIde's web version, on GitHub Pages (Settings > Pages > Deploy from branch: gh-pages), in two places:
-    # - stable, at https://<owner>.github.io/TIde/, from each stable release (and web version tag);
+    # - stable, at https://<owner>.github.io/TIde/web/, from each stable release (and web version tag);
     # - nightly, at https://<owner>.github.io/TIde/nightly/, from every push to main;
-    # and the docs at https://<owner>.github.io/TIde/docs/, from main (docs.yml).
+    # and the docs at https://<owner>.github.io/TIde/docs/, from main (docs.yml); the site's root
+    # https://<owner>.github.io/TIde/ is the download page (pages/index.html).
     # The gh-pages branch holds the whole site, both builds, JavaScript and WebAssembly included,
     # as one commit: each deploy replaces only its own part (nightly/, docs/, or everything else)
     # and force-pushes, so old builds' large files don't pile up. Pages then publishes the branch's tree.
@@ -518,27 +519,51 @@ jobs:
           if [ ! -s toolchain/clang/dist/clang.wasm ] || [ ! -s toolchain/clang/dist/clang.js ]; then
             echo "::warning::toolchain/clang/dist has no clang.js and clang.wasm, so the web version can't compile C."
           fi
+      # The site: / is the download page (pages/), /web/ the stable web version, /nightly/ the nightly one,
+      # /docs/ the docs (docs.yml).
       - name: Build the web version
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          if [ "$CHANNEL" = nightly ]; then export TIDE_WEB_BASE=/TIde/nightly/; fi
-          npm run build:web
+          if [ "$CHANNEL" = stable ]; then
+            TIDE_WEB_BASE=/TIde/web/ npm run build:web
+          else
+            TIDE_WEB_BASE=/TIde/nightly/ npm run build:web
+            mv dist-web dist-nightly
+            # Until the first stable release since the site moved, /web/ would be empty: fill it from this build.
+            if ! gh api "repos/${{ github.repository }}/contents/web?ref=gh-pages" >/dev/null 2>&1; then
+              echo "No /web/ in the site yet: building it too."
+              TIDE_WEB_BASE=/TIde/web/ npm run build:web
+            fi
+          fi
       - name: Put this build in its place in the site, and commit the site to gh-pages
         env:
           VERSION: ${{ needs.prepare.outputs.version }}
           REMOTE: https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git
         run: |
           set -euo pipefail
-          # The site as it is: both builds. (None yet, the first time.)
+          # The site as it is. (None yet, the first time.)
           git clone -q --depth 1 --branch gh-pages "$REMOTE" site 2>/dev/null || mkdir site
           rm -rf site/.git
+          # tide-retro/ is the retro branch's docs (its own workflow): left alone.
+          # The download page and the file that clears the old web version's offline copy, from the root
+          # (where the web version used to be), come with every deploy; so does the search console's file.
+          find site -mindepth 1 -maxdepth 1 ! -name nightly ! -name docs ! -name web ! -name tide-retro -exec rm -rf {} +
+          cp -a pages/. site/
+          cp dist-web/google*.html site/ 2>/dev/null || cp public/google*.html site/
           if [ "$CHANNEL" = stable ]; then
-            # Everything but nightly/ and docs/ (the docs workflow's) is the stable build's.
-            find site -mindepth 1 -maxdepth 1 ! -name nightly ! -name docs -exec rm -rf {} +
-            cp -a dist-web/. site/
+            rm -rf site/web
+            mkdir -p site/web
+            cp -a dist-web/. site/web/
           else
             rm -rf site/nightly
             mkdir -p site/nightly
-            cp -a dist-web/. site/nightly/
+            cp -a dist-nightly/. site/nightly/
+            # The stable version's first copy at /web/, built above.
+            if [ -d dist-web ] && [ ! -d site/web ]; then
+              mkdir -p site/web
+              cp -a dist-web/. site/web/
+            fi
           fi
           cd site
           # GitHub refuses files over 100 MB; one that big is left out, with a warning, rather than failing the push.
@@ -595,7 +620,7 @@ jobs:
             echo "- macOS: the .dmg (Apple Silicon: aarch64, Intel: x64)"
             echo "- Linux: the .deb, .rpm or .AppImage"
             echo "- Android: \`TIde_${VERSION}_android.apk\` (install it; the app updates itself from releases after that)"
-            echo "- iOS: \`TIde_${VERSION}_ios_unsigned.ipa\` (unsigned: sideload it with AltStore or Sideloadly)"
+            echo "- iOS: \`TIde_${VERSION}_ios.ipa\` (unsigned: sideload it with AltStore or Sideloadly)"
           } > body.md
           gh release edit latest --repo "$REPO" --title "TIde v$VERSION (latest build)" --notes-file body.md --prerelease
 

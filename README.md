@@ -6,7 +6,7 @@ A desktop and web IDE for TI calculators, built with Tauri and the Monaco editor
 
 ## Installation
 
-Download TIde from the [latest release](https://github.com/XSamuraiCoder/TIde/releases/latest), or use it in your browser at [xsamuraicoder.github.io/TIde](https://xsamuraicoder.github.io/TIde/). In the file names below, `<version>` is the release's version, such as `2.0.1`.
+Download TIde from the [latest release](https://github.com/XSamuraiCoder/TIde/releases/latest), or get every download at [xsamuraicoder.github.io/TIde](https://xsamuraicoder.github.io/TIde/), or use it in your browser at [xsamuraicoder.github.io/TIde/web](https://xsamuraicoder.github.io/TIde/web/). In the file names below, `<version>` is the release's version, such as `2.0.1`.
 
 ### macOS
 
@@ -36,7 +36,7 @@ The `.app.zip` files (`TIde_<version>_aarch64.app.zip`, `TIde_<version>_x64.app.
 
 ### In the browser
 
-The web version needs nothing installed: open [xsamuraicoder.github.io/TIde](https://xsamuraicoder.github.io/TIde/). To keep it as an app of its own, which opens from your apps and works offline, use your browser's menu: Chrome and Edge install it, Safari adds it to the Dock (or, on iPhone and iPad, Share → Add to Home Screen). Firefox can't install sites as apps. The web version leaves out what only the desktop app does: the terminal, source control, the CEmu app and updates.
+The web version needs nothing installed: open [xsamuraicoder.github.io/TIde/web](https://xsamuraicoder.github.io/TIde/web/). To keep it as an app of its own, which opens from your apps and works offline, use your browser's menu: Chrome and Edge install it, Safari adds it to the Dock (or, on iPhone and iPad, Share → Add to Home Screen). Firefox can't install sites as apps. The web version leaves out what only the desktop app does: the terminal, source control, the CEmu app and updates.
 
 ### Updates and nightlies
 

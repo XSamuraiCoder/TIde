@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>TIde: an IDE for TI calculators</title>
+<meta name="description" content="Download TIde, a free IDE for TI calculators: TI-BASIC, C, assembly, Python and Lua, with built-in emulators. For Windows, macOS, Linux, Android and iOS, or use it in your browser." />
+<meta name="theme-color" content="#0f1f3f" />
+<link rel="icon" href="web/pwa/icon-192.png" />
+<style>
+  :root { color-scheme: dark; --bg: #0b1730; --panel: #12254a; --line: #24407a; --text: #e6eefc; --dim: #9db3d8; --accent: #38b6ff; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 860px; margin: 0 auto; padding: 40px 20px 60px; }
+  header { text-align: center; margin-bottom: 28px; }
+  header img { width: 96px; height: 96px; border-radius: 22px; }
+  h1 { margin: 12px 0 4px; font-size: 2.2rem; }
+  header p { margin: 0 auto; max-width: 560px; color: var(--dim); }
+  .row { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin: 22px 0 6px; }
+  a.btn { display: inline-block; padding: 10px 18px; border-radius: 10px; background: var(--accent); color: #04162e; font-weight: 600; text-decoration: none; }
+  a.btn.alt { background: transparent; color: var(--text); border: 1px solid var(--line); }
+  a.btn:hover { filter: brightness(1.1); }
+  h2 { font-size: 1.15rem; margin: 34px 0 4px; display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; }
+  h2 small { color: var(--dim); font-weight: 400; font-size: .85rem; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 12px; margin-top: 12px; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; }
+  .card.mine { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+  .card h3 { margin: 0 0 6px; font-size: 1rem; }
+  .card a { display: block; color: var(--accent); text-decoration: none; padding: 3px 0; word-break: break-all; font-size: .92rem; }
+  .card a:hover { text-decoration: underline; }
+  .card p { margin: 6px 0 0; color: var(--dim); font-size: .82rem; }
+  .note { color: var(--dim); font-size: .9rem; margin: 8px 0 0; }
+  footer { margin-top: 44px; text-align: center; color: var(--dim); font-size: .9rem; }
+  footer a { color: var(--dim); }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <img src="web/pwa/icon-512.png" alt="" />
+    <h1>TIde</h1>
+    <p>A free IDE for TI calculators: TI-BASIC, C, assembly, Python and Lua, with every calculator emulated.</p>
+    <div class="row">
+      <a class="btn" href="web/">Open in your browser</a>
+      <a class="btn alt" href="docs/">Documentation</a>
+      <a class="btn alt" href="https://github.com/XSamuraiCoder/TIde">Source</a>
+    </div>
+  </header>
+
+  <h2 id="stable-title">Latest release <small></small></h2>
+  <div class="grid" id="stable"><p class="note">Loading downloads…</p></div>
+
+  <h2 id="nightly-title">Nightly build <small></small></h2>
+  <p class="note">Built from every change to main. It's newer, and less tested. <a href="nightly/" style="color:var(--accent)">Nightly web version</a></p>
+  <div class="grid" id="nightly"></div>
+
+  <footer>
+    <a href="https://github.com/XSamuraiCoder/TIde/releases">All releases</a> ·
+    <a href="https://github.com/XSamuraiCoder/TIde/blob/main/RELEASE_NOTES.md">Release notes</a> ·
+    <a href="https://github.com/XSamuraiCoder/TIde/blob/main/ROADMAP.md">Roadmap</a>
+  </footer>
+</main>
+<script>
+(() => {
+  const ua = navigator.userAgent;
+  const mine = /Android/i.test(ua) ? "android" : /iPhone|iPad|iPod/i.test(ua) ? "ios"
+    : /Windows/i.test(ua) ? "windows" : /Mac/i.test(ua) ? "macos" : /Linux|X11/i.test(ua) ? "linux" : "";
+  const API = "https://api.github.com/repos/XSamuraiCoder/TIde/releases/";
+  // Each platform's downloads: [label, file name pattern, a note]. Signature and updater files are left out.
+  const PLATFORMS = [
+    ["windows", "Windows", [["Installer (.exe)", /_x64-setup\.exe$/], ["Installer (.msi)", /_x64_en-US\.msi$/], ["Portable (.exe)", /_x64-portable\.exe$/]]],
+    ["macos", "macOS", [["Apple Silicon (.dmg)", /_aarch64\.dmg$/], ["Intel (.dmg)", /_x64\.dmg$/]]],
+    ["linux", "Linux", [["AppImage", /\.AppImage$/], ["Debian/Ubuntu (.deb)", /\.deb$/], ["Fedora/RHEL (.rpm)", /\.rpm$/], ["Archive (.tar.gz)", /_amd64\.tar\.gz$/]]],
+    ["android", "Android", [["APK", /_android\.apk$/]], "Allow installs from this source when asked. The app updates itself from releases."],
+    ["ios", "iOS", [["IPA (unsigned)", /_ios(_unsigned)?\.ipa$/]], "Unsigned: install it with AltStore or Sideloadly, which sign it with your Apple ID."],
+  ];
+  async function show(id, path, titleId, name) {
+    const box = document.getElementById(id);
+    try {
+      const res = await fetch(API + path);
+      if (!res.ok) throw new Error(res.status);
+      const rel = await res.json();
+      document.querySelector(`#${titleId} small`).textContent = `${rel.name || rel.tag_name} · ${new Date(rel.published_at || rel.created_at).toLocaleDateString()}`;
+      box.textContent = "";
+      const cards = [];
+      for (const [key, title, files, note] of PLATFORMS) {
+        const found = files.map(([label, re]) => [label, (rel.assets || []).find((a) => re.test(a.name))]).filter(([, a]) => a);
+        if (!found.length) continue;
+        const card = document.createElement("div");
+        card.className = "card" + (key === mine ? " mine" : "");
+        const h = document.createElement("h3"); h.textContent = title; card.append(h);
+        for (const [label, asset] of found) {
+          const a = document.createElement("a"); a.href = asset.browser_download_url; a.textContent = label; card.append(a);
+        }
+        if (note) { const p = document.createElement("p"); p.textContent = note; card.append(p); }
+        cards.push([key === mine, card]);
+      }
+      cards.sort((a, b) => b[0] - a[0]).forEach(([, c]) => box.append(c));
+      if (!cards.length) box.textContent = "No downloads in this release yet.";
+    } catch {
+      box.textContent = "";
+      const p = document.createElement("p"); p.className = "note";
+      const a = document.createElement("a"); a.href = "https://github.com/XSamuraiCoder/TIde/releases"; a.textContent = "GitHub's releases page";
+      p.append("Couldn't load the downloads. They're on ", a, "."); box.append(p);
+    }
+  }
+  show("stable", "latest", "stable-title");
+  show("nightly", "tags/latest", "nightly-title");
+})();
+</script>
+</body>
+</html>

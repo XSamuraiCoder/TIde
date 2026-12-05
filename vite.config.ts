@@ -44,10 +44,10 @@ function pwa(base: string): Plugin {
 
 // https://vite.dev/config/
 export default defineConfig(({ mode }) => ({
-  // The web version is served from GitHub Pages: the stable one at /TIde/, the nightly at
+  // The web version is served from GitHub Pages: the stable one at /TIde/web/, the nightly at
   // /TIde/nightly/ (the build workflow sets TIDE_WEB_BASE for it); the desktop app from the root.
-  base: mode === "web" ? (process.env.TIDE_WEB_BASE || "/TIde/") : "/",
-  plugins: mode === "web" ? [pwa(process.env.TIDE_WEB_BASE || "/TIde/")] : [],
+  base: mode === "web" ? (process.env.TIDE_WEB_BASE || "/TIde/web/") : "/",
+  plugins: mode === "web" ? [pwa(process.env.TIDE_WEB_BASE || "/TIde/web/")] : [],
   build: mode === "web" ? { outDir: "dist-web" } : {},
   // Vite options tailored for Tauri development and only applied in `tauri dev` or `tauri build`
   //
