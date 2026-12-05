@@ -49,18 +49,26 @@
   .lcd .in, .lcd .out { white-space: pre; }
   .lcd .out { text-align: right; }
   .lcd .caret { display: inline-block; width: .55em; height: .95em; background: var(--lcd-ink); vertical-align: -.1em; animation: blink 1s steps(1) infinite; }
-  .pad { display: grid; grid-template-columns: repeat(5, 1fr); gap: 7px 7px; margin-top: 14px; }
-  .pad button { font: 600 .74rem/1 "Bricolage Grotesque", system-ui, sans-serif; color: var(--text); background: #263f75; border: 0; border-bottom: 3px solid #14244a; border-radius: 8px; height: 30px; padding: 0; cursor: pointer; transition: transform .06s, background .12s; }
-  .pad button:hover { background: #31509b; }
-  .pad button:active { transform: translateY(2px); border-bottom-width: 1px; }
-  .pad button.fn { height: 22px; border-radius: 99px; background: #1a2d58; font-weight: 400; color: var(--dim); }
-  .pad button.num { background: #e3ebfb; color: #0a1630; border-bottom-color: #9fb0d4; font-size: .98rem; height: 34px; }
-  .pad button.num:hover { background: #fff; }
-  .pad button.op { background: #3a5fae; }
-  .pad button.go { background: var(--wave); color: #03152b; border-bottom-color: #1a7fbd; }
-  .pad button.go:hover { background: #6bcaff; }
-  .pad .dpad { grid-column: 4 / 6; grid-row: span 2; display: grid; place-items: center; }
-  .pad .ring { width: 66px; height: 66px; border-radius: 50%; background: radial-gradient(circle at 50% 50%, #0d1a39 0 24%, #263f75 25%); box-shadow: 0 3px 0 #14244a; }
+  .pad { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px 8px; margin-top: 14px; }
+  .k { display: flex; flex-direction: column; align-items: stretch; min-width: 0; }
+  .k .legend { height: 11px; font: 600 .56rem/11px "Bricolage Grotesque", system-ui, sans-serif; color: #6fb7ff; text-align: left; white-space: nowrap; overflow: hidden; }
+  .k button { font: 600 .74rem/1 "Bricolage Grotesque", system-ui, sans-serif; color: var(--text); background: #2c3b5e; border: 0; border-bottom: 3px solid #121c35; border-radius: 7px; height: 28px; padding: 0; cursor: pointer; transition: transform .06s, background .12s; }
+  .k button:hover { background: #3a4d79; }
+  .k button:active { transform: translateY(2px); border-bottom-width: 1px; }
+  .k.fn button { height: 20px; border-radius: 99px; background: #25314f; font-weight: 400; color: var(--dim); font-size: .66rem; }
+  .k.sec button { background: #2d6fd0; border-bottom-color: #153b78; }
+  .k.sec button[aria-pressed="true"] { background: #6bb2ff; color: #03152b; }
+  .k.alpha button { background: #2f9a58; border-bottom-color: #175530; }
+  .k.num button { background: #eef2fb; color: #0a1630; border-bottom-color: #9aa8c6; font-size: .98rem; height: 31px; }
+  .k.num button:hover { background: #fff; }
+  .k.op button { background: #46557a; border-bottom-color: #1c2641; font-size: .92rem; }
+  .k.go button { background: #1f6fb8; border-bottom-color: #0e3a66; }
+  .k.go button:hover { background: #2b86d8; }
+  .k.off button { opacity: .8; }
+  .k.gap { visibility: hidden; }
+  .dpad { grid-column: 4 / 6; grid-row: span 2; display: grid; place-items: center; }
+  .ring { width: 70px; height: 70px; border-radius: 50%; background: radial-gradient(circle at 50% 50%, #0b1630 0 22%, #3a4d79 23%); box-shadow: 0 3px 0 #121c35; }
+  .status { position: absolute; top: 2px; left: 8px; font-size: 1rem; z-index: 1; }
   @keyframes blink { 50% { opacity: 0; } }
 
   h2 { font-size: 1.7rem; letter-spacing: -.015em; margin: 0; }
@@ -235,28 +243,31 @@
   }
 
   // ── The calculator: keys, a small safe expression parser, and a screen that works like the real one's home screen.
+  // The real layout: [label, kind, types, second legend, what 2nd types]. kind: fn, sec, alpha, num, op, go, key, off (drawn only).
   const KEYS = [
-    // [label, kind, what it types or does]
     ["y=", "fn"], ["window", "fn"], ["zoom", "fn"], ["trace", "fn"], ["graph", "fn"],
-    ["2nd", "x"], ["mode", "x"], ["del", "do", "del"], ["", "dpad"],
-    ["alpha", "x"], ["math", "x"], ["prgm", "x"],
-    ["√", "key", "√("], ["π", "key", "π"], ["ans", "key", "Ans"], ["clear", "do", "clear"], ["", "x"],
-    ["sin", "key", "sin("], ["cos", "key", "cos("], ["tan", "key", "tan("], ["^", "op", "^"], ["x²", "key", "^2"],
-    ["log", "key", "log("], ["ln", "key", "ln("], ["(", "op", "("], [")", "op", ")"], ["÷", "op", "÷"],
-    ["7", "num", "7"], ["8", "num", "8"], ["9", "num", "9"], ["(−)", "key", "−"], ["×", "op", "×"],
-    ["4", "num", "4"], ["5", "num", "5"], ["6", "num", "6"], [",", "key", ","], ["−", "op", "−"],
-    ["1", "num", "1"], ["2", "num", "2"], ["3", "num", "3"], ["", "x"], ["+", "op", "+"],
-    ["0", "num", "0"], [".", "num", "."], ["", "x"], ["", "x"], ["enter", "go", "enter"],
+    ["2nd", "sec", "2nd"], ["mode", "off"], ["del", "key", "del"], ["", "dpad"],
+    ["alpha", "alpha", "alpha"], ["x,t,θ,n", "off"], ["stat", "off"],
+    ["math", "off"], ["apps", "off"], ["prgm", "off"], ["vars", "off"], ["clear", "key", "clear"],
+    ["x⁻¹", "key", "^(−1)"], ["sin", "key", "sin(", "sin⁻¹", "sin⁻¹("], ["cos", "key", "cos(", "cos⁻¹", "cos⁻¹("], ["tan", "key", "tan(", "tan⁻¹", "tan⁻¹("], ["^", "key", "^", "π", "π"],
+    ["x²", "key", "^2", "√", "√("], [",", "key", ","], ["(", "key", "("], [")", "key", ")"], ["÷", "op", "÷", "e", "e"],
+    ["log", "key", "log(", "10ˣ", "10^("], ["7", "num", "7"], ["8", "num", "8"], ["9", "num", "9"], ["×", "op", "×"],
+    ["ln", "key", "ln(", "eˣ", "e^("], ["4", "num", "4"], ["5", "num", "5"], ["6", "num", "6"], ["−", "op", "−"],
+    ["sto→", "off"], ["1", "num", "1"], ["2", "num", "2"], ["3", "num", "3"], ["+", "op", "+"],
+    ["on", "off"], ["0", "num", "0"], [".", "num", "."], ["(−)", "num", "−", "ans", "Ans"], ["enter", "go", "enter"],
   ];
   const pad = $("pad"), lcd = $("lcd");
-  for (const [label, kind, what] of KEYS) {
+  let second = false, secondBtn = null;
+  for (const [label, kind, what, legend, secWhat] of KEYS) {
     if (kind === "dpad") { const d = document.createElement("div"); d.className = "dpad"; d.innerHTML = '<div class="ring"></div>'; pad.append(d); continue; }
-    const b = document.createElement("button");
-    b.type = "button"; b.textContent = label;
-    if (kind === "x") { if (!label) { b.style.visibility = "hidden"; b.tabIndex = -1; } else b.title = "Not in this demo"; }
-    b.className = kind === "x" ? "" : kind === "do" ? "" : kind;
-    if (kind === "key" || kind === "num" || kind === "op" || kind === "go" || kind === "do") b.onclick = () => press(what);
-    pad.append(b);
+    const cell = document.createElement("div"); cell.className = "k " + kind;
+    const lg = document.createElement("span"); lg.className = "legend"; lg.textContent = legend || "";
+    const b = document.createElement("button"); b.type = "button"; b.textContent = label;
+    if (kind === "off" || kind === "fn") b.title = "Not in this demo";
+    if (kind === "sec") { secondBtn = b; b.setAttribute("aria-pressed", "false"); }
+    if (what) b.onclick = () => press(what, secWhat);
+    cell.append(...(kind === "fn" ? [b] : [lg, b]));
+    pad.append(cell);
   }
 
   const history = []; // [expression, result]
@@ -287,7 +298,7 @@
       for (;;) {
         if (peek() === "×") { i++; v *= unary(); }
         else if (peek() === "÷") { i++; const d = unary(); if (d === 0) throw new Error("DIVIDE BY 0"); v /= d; }
-        else if (peek() && /[0-9.(πA√a-z]/.test(peek()) && peek() !== ")") v *= unary(); // 2π, 3(4)
+        else if (peek() && /[0-9.(πAe√a-z]/.test(peek()) && peek() !== ")") v *= unary(); // 2π, 3(4)
         else return v;
       }
     }
@@ -299,13 +310,15 @@
       if (peek() === "(") { i++; const v = sum(); if (peek() === ")") i++; return v; }
       if ((m = /^(?:\d+\.?\d*|\.\d+)/.exec(rest))) { i += m[0].length; return parseFloat(m[0]); }
       if (rest.startsWith("π")) { i++; return Math.PI; }
+      if (rest.startsWith("e") && !rest.startsWith("e^(") ) { i++; return Math.E; }
+      if (rest.startsWith("e^(")) { i++; return Math.E; }
       if (rest.startsWith("Ans")) { i += 3; return ans; }
-      if ((m = /^(sin|cos|tan|log|ln|√)\(/.exec(rest))) {
+      if ((m = /^(sin⁻¹|cos⁻¹|tan⁻¹|sin|cos|tan|log|ln|√)\(/.exec(rest))) {
         i += m[0].length;
         const v = sum();
         if (peek() === ")") i++;
-        const fns = { sin: Math.sin, cos: Math.cos, tan: Math.tan, log: Math.log10, ln: Math.log, "√": Math.sqrt };
-        if ((m[1] === "√" && v < 0) || ((m[1] === "log" || m[1] === "ln") && v <= 0)) throw new Error("DOMAIN");
+        const fns = { "sin⁻¹": Math.asin, "cos⁻¹": Math.acos, "tan⁻¹": Math.atan, sin: Math.sin, cos: Math.cos, tan: Math.tan, log: Math.log10, ln: Math.log, "√": Math.sqrt };
+        if (((m[1] === "sin⁻¹" || m[1] === "cos⁻¹") && Math.abs(v) > 1) || (m[1] === "√" && v < 0) || ((m[1] === "log" || m[1] === "ln") && v <= 0)) throw new Error("DOMAIN");
         return fns[m[1]](v);
       }
       return fail();
@@ -322,16 +335,21 @@
       const r = document.createElement("div"); r.className = "out"; r.textContent = res;
       lcd.append(a, r);
     }
+    if (second) { const st = document.createElement("div"); st.className = "in"; st.textContent = "2nd"; lcd.prepend(st); }
     const cur = document.createElement("div"); cur.className = "in";
     cur.textContent = entry.length > COLS - 1 ? "…" + entry.slice(-(COLS - 2)) : entry;
     cur.insertAdjacentHTML("beforeend", '<span class="caret"></span>');
     lcd.append(cur);
   }
 
-  function press(what) {
+  function press(what, secWhat) {
     if (demo) { demo = false; timers.forEach(clearTimeout); entry = ""; history.length = 0; }
-    if (what === "del") entry = entry.replace(/(?:Ans|sin\(|cos\(|tan\(|log\(|ln\(|√\(|.)$/, "");
-    else if (what === "clear") { entry = ""; if (!entry && history.length) history.length = 0; }
+    if (what === "2nd") { second = !second; secondBtn.setAttribute("aria-pressed", String(second)); draw(); return; }
+    if (what === "alpha") return;
+    if (second && secWhat) what = secWhat;
+    if (second) { second = false; secondBtn.setAttribute("aria-pressed", "false"); }
+    if (what === "del") entry = entry.replace(/(?:Ans|sin⁻¹\(|cos⁻¹\(|tan⁻¹\(|sin\(|cos\(|tan\(|log\(|ln\(|√\(|.)$/, "");
+    else if (what === "clear") { entry = ""; if (history.length) history.length = 0; }
     else if (what === "enter") run();
     else {
       // After a result, an operator carries on from Ans, as on a real one.
