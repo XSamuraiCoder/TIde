@@ -70,14 +70,22 @@ export async function checkAndroidUpdate(report: (text: string) => void, quiet =
       report(picked.id === "file" ? `Downloading TIde ${version}: open the file in AltStore, Sideloadly or LiveContainer.` : `Opening ${picked.label} to install TIde ${version}. If it doesn't open, install ${picked.label} first, or choose "Download the file".`);
       return;
     }
-    const yes = await ask(`TIde ${version} is available (you have ${current}). Download it now? Open the download when it finishes to install it over this app.`, {
+    const yes = await ask(`TIde ${version} is available (you have ${current}). Download and install it now? It keeps your projects.`, {
       title: "Update TIde",
       okLabel: "Download",
       cancelLabel: "Not now",
     });
     if (yes) {
-      await openUrl(apk.browser_download_url);
-      report(`Downloading TIde ${version}: open it from your notifications or Downloads to install.`);
+      // The app's own installer (MainActivity, see build.yml) downloads it and opens Android's installer; a
+      // browser download is the fallback.
+      const updater = (window as unknown as { TideUpdater?: { install(url: string): void } }).TideUpdater;
+      if (updater) {
+        updater.install(apk.browser_download_url);
+        report(`Downloading TIde ${version}: Android will ask to install it.`);
+      } else {
+        await openUrl(apk.browser_download_url);
+        report(`Downloading TIde ${version}: open it from your notifications or Downloads to install.`);
+      }
     } else {
       try { localStorage.setItem(SKIP_PREF, version); } catch { /* storage unavailable */ }
     }

@@ -336,12 +336,66 @@ jobs:
           cat > "$kt" <<KOTLIN
           package $pkg
 
+          import android.content.Intent
+          import android.net.Uri
           import android.os.Build
           import android.os.Bundle
+          import android.provider.Settings
           import android.view.View
           import android.view.WindowInsets
+          import android.webkit.JavascriptInterface
+          import android.webkit.WebView
+          import android.widget.Toast
+          import androidx.core.content.FileProvider
+          import java.io.File
+          import java.net.HttpURLConnection
+          import java.net.URL
+
+          // The page's update check hands the new APK's address to window.TideUpdater.install: it downloads the
+          // file to the app's cache and opens Android's installer on it, which installs it over this app.
+          class Updater(private val activity: MainActivity) {
+            @JavascriptInterface
+            fun install(address: String) {
+              if (!address.startsWith("https://github.com/XSamuraiCoder/TIde/releases/")) return
+              Thread {
+                try {
+                  toast("Downloading the update…")
+                  val dir = File(activity.cacheDir, "update")
+                  dir.mkdirs()
+                  val file = File(dir, "TIde.apk")
+                  val conn = URL(address).openConnection() as HttpURLConnection
+                  conn.connectTimeout = 20000
+                  conn.readTimeout = 60000
+                  conn.inputStream.use { input -> file.outputStream().use { input.copyTo(it) } }
+                  activity.runOnUiThread { open(file) }
+                } catch (e: Exception) {
+                  toast("Couldn't download the update: " + e.message)
+                }
+              }.start()
+            }
+
+            private fun open(file: File) {
+              if (Build.VERSION.SDK_INT >= 26 && !activity.packageManager.canRequestPackageInstalls()) {
+                toast("Allow installs from TIde, then update again")
+                activity.startActivity(Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:" + activity.packageName)))
+                return
+              }
+              val uri = FileProvider.getUriForFile(activity, activity.packageName + ".fileprovider", file)
+              activity.startActivity(
+                Intent(Intent.ACTION_VIEW)
+                  .setDataAndType(uri, "application/vnd.android.package-archive")
+                  .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)
+              )
+            }
+
+            private fun toast(text: String) = activity.runOnUiThread { Toast.makeText(activity, text, Toast.LENGTH_LONG).show() }
+          }
 
           class MainActivity : TauriActivity() {
+            override fun onWebViewCreate(webView: WebView) {
+              webView.addJavascriptInterface(Updater(this), "TideUpdater")
+            }
+
             override fun onCreate(savedInstanceState: Bundle?) {
               super.onCreate(savedInstanceState)
               // Once the window has its view: window.insetsController is null (and crashes) before that.
@@ -367,6 +421,10 @@ jobs:
           }
           KOTLIN
           cat "$kt"
+          # Installing the update needs this permission.
+          manifest="$(find src-tauri/gen/android/app/src/main -name AndroidManifest.xml | head -n 1)"
+          sed -i 's|<uses-permission android:name="android.permission.INTERNET" />|&\n    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />|' "$manifest"
+          grep -n "REQUEST_INSTALL_PACKAGES" "$manifest"
 
       - name: Build the APK for ${{ matrix.target }}
         run: npm run tauri android build -- --apk --target ${{ matrix.target }} --ci --config src-tauri/tauri.ci.conf.json
