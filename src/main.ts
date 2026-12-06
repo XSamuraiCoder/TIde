@@ -5520,7 +5520,7 @@ function helpMenu(): MenuItem[] {
     "-",
     { label: "Release notes", run: () => openLink(`${REPO}/releases`) },
     { label: "Report a problem…", run: () => openLink(`${REPO}/issues/new`) },
-    ...(PHONE_APP ? ["-" as const, { label: "Check JIT speed", run: () => void checkJit(true) }] : []),
+    ...(PHONE_APP ? ["-" as const, { label: "Check JIT speed", run: () => void checkJit(true) }, { label: "Try the update dialog", run: () => void import("./android-update").then((m) => m.checkAndroidUpdate(setMessage, false, true)) }] : []),
     ...(fs.desktop
       ? [
           "-" as const,
