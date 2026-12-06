@@ -164,3 +164,30 @@ function stack() {
     bottom += t.offsetHeight + 8;
   }
 }
+
+/** On a phone, a `<select>` opens the system's own picker, which looks different on every phone and can't be
+ * styled or read the same way. Open TIde's own list instead and put the choice back in the select. */
+export function useHtmlDropdowns(): void {
+  const open = async (select: HTMLSelectElement) => {
+    if (select.disabled || select.multiple) return;
+    const items = [...select.options].filter((o) => !o.hidden).map((o) => ({ label: o.textContent ?? o.value, value: o.value, detail: o.disabled ? "Unavailable" : undefined }));
+    const label = select.getAttribute("aria-label") || select.labels?.[0]?.textContent?.trim() || undefined;
+    const chosen = await pick(items, { title: label, placeholder: "Type to filter" });
+    if (chosen === undefined || chosen === select.value) { select.focus(); return; }
+    select.value = String(chosen);
+    select.dispatchEvent(new Event("input", { bubbles: true }));
+    select.dispatchEvent(new Event("change", { bubbles: true }));
+    select.focus();
+  };
+  document.addEventListener("pointerdown", (e) => {
+    const select = (e.target as Element | null)?.closest?.("select");
+    if (select instanceof HTMLSelectElement && !select.closest("dialog.phone-menu")) {
+      e.preventDefault(); // stops the system picker
+      void open(select);
+    }
+  }, true);
+  document.addEventListener("keydown", (e) => {
+    const select = e.target instanceof HTMLSelectElement ? e.target : null;
+    if (select && (e.key === " " || e.key === "Enter" || e.key === "ArrowDown" || e.key === "ArrowUp")) { e.preventDefault(); void open(select); }
+  }, true);
+}
