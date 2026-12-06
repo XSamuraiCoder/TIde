@@ -25,8 +25,8 @@ TI-BASIC, z80 and eZ80 assembly, and TI-Python build in the app, as in :doc:`web
 CE need the CE toolchain, which is a program that runs on the computer:
 
 Android
-   **File → Native toolchain (restarts TIde)** turns on the native mode. TIde then offers to
-   download its Android build of the CE C/C++ toolchain (about 40 MB, with its own ``make``) the
+   The app runs in its native mode, as the desktop does (**File → Native toolchain (restarts TIde)**
+   turns it off and on). TIde offers to download its Android build of the CE C/C++ toolchain (about 40 MB, with its own ``make``) the
    first time you build a C project. Files are real files, and builds and the terminal run as on the
    desktop. Source control, Ndless, Luna and USB aren't available.
 

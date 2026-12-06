@@ -197,6 +197,9 @@ body {
     min-width: 0;
     overflow: hidden;
 }
+.menubar .side-toggle {
+    display: none;
+}
 .menubar-item {
     font: 13px var(--ui);
     color: var(--muted);
@@ -3473,6 +3476,8 @@ select:is([aria-expanded="true"]) {
     }
     .menubar::-webkit-scrollbar { display: none; }
     .menubar-item { padding: 8px 12px; font-size: 14px; }
+    .menubar .side-toggle { display: inline-flex; align-items: center; }
+    .side-toggle svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
     .app > .workspace { grid-column: 1; grid-row: 2; }
     .app > .side { grid-column: 1; grid-row: 2; z-index: 20; border-right: 0; overflow-y: auto; overscroll-behavior: contain; }
     .side-resize { display: none; }

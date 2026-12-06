@@ -5542,7 +5542,12 @@ function setUpMenubar() {
     });
     return b;
   });
-  bar.prepend(...buttons);
+  // On a phone, a button to bring the side bar (the files) back and hide it again.
+  const sideBtn = h("button", { type: "button", className: "menubar-item side-toggle", title: "Side bar" });
+  sideBtn.setAttribute("aria-label", "Side bar");
+  sideBtn.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="14" rx="2"/><path d="M9.5 5v14"/></svg>';
+  sideBtn.addEventListener("click", () => showPane(pane, true));
+  bar.prepend(sideBtn, ...buttons);
   function show(i: number) {
     const r = buttons[i].getBoundingClientRect();
     if (openAt !== -1) buttons[openAt].setAttribute("aria-expanded", "false");

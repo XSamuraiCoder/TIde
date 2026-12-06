@@ -43,9 +43,9 @@ const browserStore: Store = {
 
 /** The pref that turns on the Android app's native toolchain (toolchain/android): files are real files and builds run native programs, as on the desktop. */
 export const ANDROID_NATIVE_PREF = "tide-pref-android-native";
-/** The Android app running native, from the File menu's "Native toolchain" (the web path stays the default). */
+/** The Android app running native, as the desktop does (on unless File → "Native toolchain" turned it off). */
 export const NATIVE_ANDROID = (() => {
-  try { return ANDROID_APP && localStorage.getItem(ANDROID_NATIVE_PREF) === "1"; } catch { return false; }
+  try { return ANDROID_APP && localStorage.getItem(ANDROID_NATIVE_PREF) !== "0"; } catch { return ANDROID_APP; }
 })();
 const isTauri = DESKTOP_APP || NATIVE_ANDROID;
 // Programs saved with a name are the desktop app's (lib.rs); the Android app keeps them in the page.
