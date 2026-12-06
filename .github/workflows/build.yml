@@ -336,7 +336,10 @@ jobs:
           cat > "$kt" <<KOTLIN
           package $pkg
 
+          import android.content.Context
           import android.content.Intent
+          import android.net.ConnectivityManager
+          import android.net.NetworkCapabilities
           import android.net.Uri
           import android.os.Build
           import android.os.Bundle
@@ -363,9 +366,14 @@ jobs:
             fun status(): String = state + "|" + done + "|" + total + "|" + message
 
             @JavascriptInterface
-            fun install(address: String) {
+            fun install(address: String, anyNetwork: Boolean) {
               if (state == "downloading") return
               if (!address.startsWith("https://github.com/XSamuraiCoder/TIde/releases/")) return
+              // Wi-Fi (or any unmetered network) first: an update is tens of megabytes. The page offers mobile data as a choice.
+              if (!anyNetwork && !unmetered()) {
+                state = "wifi"
+                return
+              }
               state = "downloading"
               done = 0
               total = 0
@@ -396,6 +404,12 @@ jobs:
                   state = "error"
                 }
               }.start()
+            }
+
+            private fun unmetered(): Boolean {
+              val cm = activity.getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
+              val caps = cm.getNetworkCapabilities(cm.activeNetwork) ?: return false
+              return caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_NOT_METERED)
             }
 
             private fun open(file: File) {
@@ -446,7 +460,7 @@ jobs:
           cat "$kt"
           # Installing the update needs this permission.
           manifest="$(find src-tauri/gen/android/app/src/main -name AndroidManifest.xml | head -n 1)"
-          sed -i 's|<uses-permission android:name="android.permission.INTERNET" />|&\n    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />|' "$manifest"
+          sed -i 's|<uses-permission android:name="android.permission.INTERNET" />|&\n    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />\n    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />|' "$manifest"
           grep -n "REQUEST_INSTALL_PACKAGES" "$manifest"
 
       - name: Build the APK for ${{ matrix.target }}

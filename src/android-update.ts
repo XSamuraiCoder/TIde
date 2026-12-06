@@ -46,9 +46,9 @@ function progressDialog(title: string) {
       bar.hidden = percent == null;
       if (percent != null) bar.value = percent;
     },
-    button(label: string, run: () => void) {
+    button(label: string, run: () => void, keepOpen = false) {
       const b = document.createElement("button"); b.type = "button"; b.className = "primary"; b.textContent = label;
-      b.addEventListener("click", () => { run(); api.close(); });
+      b.addEventListener("click", () => { run(); if (keepOpen) b.remove(); else api.close(); });
       actions.prepend(b);
     },
     close() { if (dialog.open) dialog.close(); dialog.remove(); },
@@ -133,23 +133,28 @@ export async function checkAndroidUpdate(report: (text: string) => void, quiet =
     if (yes) {
       // The app's own installer (MainActivity, see build.yml) downloads it and opens Android's installer; a
       // browser download is the fallback.
-      const updater = (window as unknown as { TideUpdater?: { install(url: string): void; status(): string } }).TideUpdater;
+      const updater = (window as unknown as { TideUpdater?: { install(url: string, anyNetwork: boolean): void; status(): string } }).TideUpdater;
       if (updater) {
         const dlg = progressDialog(`Downloading TIde ${version}`);
-        dlg.say("Starting…");
-        updater.install(apk.browser_download_url);
-        // The app downloads it (MainActivity.kt) and reports "state|bytes done|bytes in all|problem".
-        const timer = setInterval(() => {
-          const [state, done, total, problem] = updater.status().split("|");
-          const d = Number(done), t = Number(total);
-          if (state === "downloading") dlg.say(t > 0 ? `${Math.floor((d / t) * 100)}%: ${megabytes(d)} of ${megabytes(t)}` : megabytes(d), t > 0 ? (d / t) * 100 : null);
-          else {
+        const start = (anyNetwork: boolean) => {
+          dlg.say("Starting…");
+          updater.install(apk.browser_download_url, anyNetwork);
+          // The app downloads it (MainActivity.kt) and reports "state|bytes done|bytes in all|problem", then opens
+          // Android's installer, which replaces this app.
+          const timer = setInterval(() => {
+            const [state, done, total, problem] = updater.status().split("|");
+            const d = Number(done), t = Number(total);
+            if (state === "downloading") { dlg.say(t > 0 ? `${Math.floor((d / t) * 100)}%: ${megabytes(d)} of ${megabytes(t)}` : megabytes(d), t > 0 ? (d / t) * 100 : null); return; }
             clearInterval(timer);
-            if (state === "ready") { dlg.say("Downloaded. Android asks to install it over this app: choose Update.", 100); }
+            if (state === "wifi") {
+              dlg.say("Not on Wi-Fi. Connect to Wi-Fi and update again, or use mobile data for this download.");
+              dlg.button("Use mobile data", () => start(true), true);
+            } else if (state === "ready") dlg.say("Downloaded. Android asks to install it over this app: choose Update.", 100);
             else if (state === "permission") dlg.say("Allow installs from TIde in the settings that opened, then come back and update again.");
             else { dlg.say(`The download failed: ${problem}`); dlg.button("Download in the browser", () => void openUrl(apk.browser_download_url)); }
-          }
-        }, 300);
+          }, 300);
+        };
+        start(false);
       } else {
         await openUrl(apk.browser_download_url);
         report(`Downloading TIde ${version}: open it from your notifications or Downloads to install.`);
