@@ -1,8 +1,13 @@
 {
   "identifier": "mobile",
   "description": "The Android app: the web version in a shell, so only what a page needs from it.",
-  "platforms": ["android", "iOS"],
-  "windows": ["main"],
+  "platforms": [
+    "android",
+    "iOS"
+  ],
+  "windows": [
+    "main"
+  ],
   "permissions": [
     "core:default",
     "opener:default",
@@ -11,6 +16,23 @@
     "dialog:allow-save",
     "dialog:allow-ask",
     "dialog:allow-confirm",
-    "dialog:allow-message"
+    "dialog:allow-message",
+    {
+      "identifier": "opener:allow-open-url",
+      "allow": [
+        {
+          "url": "altstore://*"
+        },
+        {
+          "url": "sidestore://*"
+        },
+        {
+          "url": "livecontainer://*"
+        },
+        {
+          "url": "shareddocuments://*"
+        }
+      ]
+    }
   ]
 }
