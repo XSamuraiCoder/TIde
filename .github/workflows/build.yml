@@ -261,9 +261,15 @@ jobs:
           printf 'Uploading: %s\n' "${files[@]}"
           gh release upload "$RELEASE" "${files[@]}" --repo "$REPO" --clobber
 
-  android:
-    name: Android (APK)
+  # The app is compiled once per CPU type (the slowest, armv7, takes 4 minutes), so each runs in its own
+  # job, at the same time; the "android" job below puts them into one APK.
+  android-build:
+    name: Android ${{ matrix.target }}
     needs: prepare
+    strategy:
+      fail-fast: true
+      matrix:
+        target: [aarch64, armv7, i686, x86_64]
     # A web version tag builds no apps.
     if: needs.prepare.outputs.web != 'true'
     runs-on: ubuntu-22.04
@@ -287,11 +293,12 @@ jobs:
 
       - uses: dtolnay/rust-toolchain@stable
         with:
-          targets: aarch64-linux-android,armv7-linux-androideabi,i686-linux-android,x86_64-linux-android
+          targets: ${{ matrix.target == 'armv7' && 'armv7-linux-androideabi' || format('{0}-linux-android', matrix.target) }}
 
       - uses: Swatinem/rust-cache@v2
         with:
           workspaces: src-tauri
+          key: android-${{ matrix.target }}
 
       - run: npm ci
 
@@ -361,8 +368,48 @@ jobs:
           KOTLIN
           cat "$kt"
 
-      - name: Build the APK
-        run: npm run tauri android build -- --apk --ci --config src-tauri/tauri.ci.conf.json
+      - name: Build the APK for ${{ matrix.target }}
+        run: npm run tauri android build -- --apk --target ${{ matrix.target }} --ci --config src-tauri/tauri.ci.conf.json
+
+      - name: Keep the unsigned APK
+        run: |
+          set -euo pipefail
+          unsigned="$(find src-tauri/gen/android -name '*-unsigned.apk' | head -n 1)"
+          [ -n "$unsigned" ] || { echo "::error::No APK was built."; exit 1; }
+          cp "$unsigned" "${{ matrix.target }}.apk"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: android-${{ matrix.target }}
+          path: ${{ matrix.target }}.apk
+          retention-days: 1
+
+  android:
+    name: Android (APK)
+    needs: [prepare, android-build]
+    if: needs.prepare.outputs.web != 'true'
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: android-*
+          merge-multiple: true
+
+      - name: Install the build tools
+        run: '"$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install "build-tools;34.0.0"'
+
+      # One APK with every CPU type's libraries: the aarch64 APK, plus the lib/<abi> folders of the others.
+      - name: Merge the four APKs
+        run: |
+          set -euo pipefail
+          ls -la *.apk
+          mkdir libs
+          for t in armv7 i686 x86_64; do
+            unzip -q -o "$t.apk" 'lib/*' -d libs
+          done
+          cp aarch64.apk merged.apk
+          (cd libs && zip -q -r -0 ../merged.apk lib)
+          unzip -l merged.apk | grep '\.so$'
 
       - name: Sign the APK
         env:
@@ -372,8 +419,7 @@ jobs:
         run: |
           set -euo pipefail
           tools="$ANDROID_HOME/build-tools/34.0.0"
-          unsigned="$(find src-tauri/gen/android -name '*-unsigned.apk' | head -n 1)"
-          [ -n "$unsigned" ] || { echo "::error::No APK was built."; exit 1; }
+          unsigned=merged.apk
           if [ -n "$KEYSTORE_BASE64" ]; then
             echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/tide.jks"
             alias="$KEY_ALIAS"; pass="$KEYSTORE_PASSWORD"
