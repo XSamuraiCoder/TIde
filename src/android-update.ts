@@ -121,6 +121,8 @@ export async function checkAndroidUpdate(report: (text: string) => void, quiet =
         dlg.say(`Couldn't open ${label}: ${err}. Is it installed? You can download the file instead.`);
         dlg.button("Download the file", () => void openUrl(apk.browser_download_url));
       });
+      // The downloaded file lands in the Files app (Downloads), where AltStore, SideStore and LiveContainer can open it.
+      if (which === "file") dlg.button("Open the Files app", () => void openUrl("shareddocuments://"));
       return;
     }
     const yes = await ask(`TIde ${version} is available (you have ${current}). Download and install it now? It keeps your projects.`, {

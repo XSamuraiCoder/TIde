@@ -5498,6 +5498,21 @@ function calculatorMenu(): MenuItem[] {
   ];
 }
 
+/** Times a loop to see whether JavaScript has JIT (src/jit.ts) and says what to do when it hasn't. */
+async function checkJit(manual = false) {
+  const { jitTime, JIT_SLOW_MS } = await import("./jit");
+  const ms = Math.round(jitTime());
+  if (ms < JIT_SLOW_MS) {
+    if (manual) void extUi.notify(`JIT is on: the speed test took ${ms} ms.`);
+    return;
+  }
+  const answer = await extUi.notify(
+    `This TIde runs without JIT (the speed test took ${ms} ms, ${Math.round(JIT_SLOW_MS / 10)}× slower than it should), so the calculators will be slow. Turn on JIT for TIde in your sideloading app, then reopen it.`,
+    { actions: ["How"], timeout: 20000 },
+  );
+  if (answer === "How") openLink("https://xsamuraicoder.github.io/TIde/docs/phones.html#jit");
+}
+
 function helpMenu(): MenuItem[] {
   return [
     { label: "Docs for this language", shortcut: "Ctrl+Shift+J", run: () => openDocs() },
@@ -5505,6 +5520,7 @@ function helpMenu(): MenuItem[] {
     "-",
     { label: "Release notes", run: () => openLink(`${REPO}/releases`) },
     { label: "Report a problem…", run: () => openLink(`${REPO}/issues/new`) },
+    ...(PHONE_APP ? ["-" as const, { label: "Check JIT speed", run: () => void checkJit(true) }] : []),
     ...(fs.desktop
       ? [
           "-" as const,
@@ -5742,6 +5758,7 @@ store
 applyEditorMode();
 showPane("files");
 renderTree();
+if (PHONE_APP) setTimeout(() => void checkJit(), 4000); // once things have settled, so the test isn't slowed by start-up
 
 // Desktop builds check their update channel for an update; the status bar shows the version and
 // checks on click. The web version has neither: its version button stays hidden.

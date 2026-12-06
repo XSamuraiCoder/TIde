@@ -48,3 +48,25 @@ Limits
 No source control, Recycle Bin, or Ndless and Luna tools (these need a desktop), and no USB or
 serial link to a real calculator (see :doc:`real-calculators`). :doc:`web` lists what else only the
 desktop app has.
+
+.. _jit:
+
+JIT
+---
+
+The calculators run as WebAssembly and JavaScript, which are fast because the web view compiles them
+as they run ("just in time", JIT). Without JIT they run 10 to 50 times slower, so the emulator
+crawls. TIde times a short loop a few seconds after it starts, and **Help → Check JIT speed** runs
+the test again. If it's slow, TIde says so.
+
+Both phone systems have JIT by default. It's off when:
+
+- **iPhone, under LiveContainer's JIT-less mode** (LiveContainer's own setting), or when the phone
+  is in **Lockdown Mode**.
+- **iPhone, in some sideloaders' signed apps.** AltStore and SideStore can switch it on: in AltStore
+  hold TIde in **My Apps** and choose **Enable JIT** (it needs AltServer reachable); in SideStore use
+  **Enable JIT** the same way. In LiveContainer, turn on **Launch with JIT** for TIde in its settings
+  and open LiveContainer through a JIT enabler.
+- **Android** always has it.
+
+Reopen TIde after switching it on, then run **Check JIT speed** to confirm.
