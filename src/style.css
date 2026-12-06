@@ -2213,6 +2213,12 @@ body {
     border-radius: 3px;
     object-fit: cover;
 }
+.ext-icon img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border-radius: 3px;
+}
 .ext-letter {
     display: grid;
     place-items: center;

@@ -36,14 +36,31 @@ export function createExtensionsView(opts: {
   const expanded = new Set<string>();
   const collapsed = new Set<string>();
 
+  /** Published icons, fetched once and kept as blob URLs: an <img> pointing at another site can be blocked (cross-origin isolation, a WebView), a fetch of it isn't. */
+  const iconBlobs = new Map<string, Promise<string | null>>();
+  const iconBlob = (url: string) => {
+    let p = iconBlobs.get(url);
+    if (!p) {
+      p = fetch(url).then(r => (r.ok ? r.blob() : Promise.reject(new Error(String(r.status))))).then(b => URL.createObjectURL(b)).catch(() => null);
+      iconBlobs.set(url, p);
+    }
+    return p;
+  };
+
   /** An extension's icon: its published one, else the first letter of its name on a colour from its id. */
   function iconFor(id: string, name: string): HTMLElement {
-    const url = icons.get(id);
-    if (url) return el("img", { className: "ext-icon", src: url, alt: "", width: 42, height: 42 });
     let hue = 0;
     for (const c of id) hue = (hue * 31 + c.charCodeAt(0)) % 360;
     const tile = el("span", { className: "ext-icon ext-letter", ariaHidden: "true" }, (name.trim()[0] ?? "?").toUpperCase());
     tile.style.background = `hsl(${hue} 45% 38%)`;
+    const url = icons.get(id);
+    if (!url) return tile;
+    void iconBlob(url).then(blob => {
+      if (!blob) return;
+      tile.replaceChildren(el("img", { src: blob, alt: "", width: 42, height: 42 }));
+      tile.classList.remove("ext-letter");
+      tile.style.background = "none";
+    });
     return tile;
   }
 
