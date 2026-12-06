@@ -1,4 +1,4 @@
-# Sphinx configuration for TIde extension development documentation.
+# Sphinx configuration for the TIde documentation.
 # Build it with `make html` here (or `sphinx-build -b html . _build/html`); Read the Docs builds
 # it from ../.readthedocs.yaml.
 import json
@@ -7,7 +7,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 
 # -- Project ---------------------------------------------------------------------------------------
-project = "Developing TIde extensions"
+project = "TIde"
 author = "TIde contributors"
 copyright = "TIde contributors, GPL-3.0-or-later"
 # The version is the app's, from src-tauri/tauri.conf.json, so the docs always match it.
@@ -22,7 +22,7 @@ language = "en"
 
 # -- HTML: the Read the Docs theme -----------------------------------------------------------------
 html_theme = "sphinx_rtd_theme"
-html_title = f"TIde extensions {release}"
+html_title = f"TIde {release}"
 html_logo = "_static/logo.png"
 html_favicon = "_static/favicon.png"
 html_static_path = ["_static"]

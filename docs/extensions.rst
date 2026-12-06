@@ -107,8 +107,7 @@ The ``language`` value is the editor's (Monaco's) language ID for the file. TIde
      - Assembly: ``.asm``, ``.s``, ``.src``, ``.inc``, ``.ez80``.
    * - ``z80``
      - z80 assembly for the TI-83 Plus and 84 Plus: ``.z80`` files, and the assembly files above in a
-       project whose ``tide.json`` language is ``z80``. The built-in *Plus Languages* extension adds
-       it.
+       project whose ``tide.json`` language is ``z80``. The *Plus Languages* extension adds it.
    * - ``tipython``
      - ``.py`` files: TI-Python.
    * - ``python``
@@ -156,9 +155,11 @@ Here is a minimal language contribution for ``.foo`` files:
      }
    }
 
-For working examples, inspect the built-in extensions (*CE Languages*, *Plus Languages*, and
-*Nspire*) in the `TIde source <https://github.com/XSamuraiCoder/TIde/tree/main/extensions>`_.
-*Nspire* shows commands with ``when``, ``tide.run``, and ``tide.calculator.send``.
+For working examples, inspect the published extensions (*CE Languages*, *Plus Languages*,
+*Nspire*, *Extension Development* and *Birthday*) in the `extensions branch
+<https://github.com/XSamuraiCoder/TIde/tree/extensions/extensions>`_. *Nspire* shows commands with
+``when``, ``tide.run``, and ``tide.calculator.send``; *Extension Development* packs a folder into a
+``.TIdeex``. To install and manage extensions as a user, see :doc:`using-extensions`.
 
 .. _themes:
 
@@ -429,8 +430,8 @@ when the extension stops.
 About the extension
    * ``tide.version`` is the running TIde version, such as ``2.3.0``, or ``dev`` in the browser
      build and in development builds.
-   * ``tide.extension`` is ``{id, dir, manifest}``: its id, its folder (``tide:<id>`` for a built-in
-     extension running from TIde itself in the browser), and its parsed ``extension.json``.
+   * ``tide.extension`` is ``{id, dir, manifest}``: its id, its folder (``tide:<id>`` for an extension
+     running from TIde itself in the browser), and its parsed ``extension.json``.
    * ``tide.monaco`` is Monaco itself, for anything the rest of the API doesn't cover.
    * ``tide.subscriptions.push(disposable, ...)`` tracks registrations you make through
      ``tide.monaco`` directly, so TIde disposes them too.
@@ -737,5 +738,9 @@ Install a package by opening it, dropping it on TIde, or choosing
 TIde displays the extension details and whether it runs code before installation. A package with the
 same ``id`` replaces the installed extension, so users can install future versions as updates.
 
-User-installed extensions are currently supported in the desktop app. The browser build runs its
-built-in extensions from TIde itself and has no writable extensions folder.
+User-installed extensions are supported in the desktop app, and in the Android app with its native toolchain on. The browser
+build and the iPhone app have no writable extensions folder.
+
+To publish it for everyone, send it to the TIde project's ``extensions`` branch: put the folder in
+``extensions/``, and the branch's workflow packs every extension, writes the index the Extensions
+view reads, and republishes the `extensions page <https://xsamuraicoder.github.io/TIde/extensions/>`_.
