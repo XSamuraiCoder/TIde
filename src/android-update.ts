@@ -26,6 +26,40 @@ function newer(a: string, b: string): boolean {
   return (parseInt(pa, 10) || 0) > (parseInt(pb, 10) || 0);
 }
 
+/** A small dialog that says what the update is doing: text, and a bar when the size is known. */
+function progressDialog(title: string) {
+  const dialog = document.createElement("dialog");
+  dialog.className = "update-dialog";
+  dialog.setAttribute("aria-label", title);
+  const h = document.createElement("h2"); h.textContent = title;
+  const text = document.createElement("p"); text.setAttribute("role", "status"); text.setAttribute("aria-live", "polite");
+  const bar = document.createElement("progress"); bar.max = 100; bar.style.width = "100%"; bar.hidden = true;
+  const actions = document.createElement("div"); actions.className = "actions";
+  const close = document.createElement("button"); close.type = "button"; close.textContent = "Close";
+  actions.append(close);
+  dialog.append(h, text, bar, actions);
+  document.body.append(dialog);
+  dialog.showModal();
+  const api = {
+    say(t: string, percent?: number | null) {
+      text.textContent = t;
+      bar.hidden = percent == null;
+      if (percent != null) bar.value = percent;
+    },
+    button(label: string, run: () => void) {
+      const b = document.createElement("button"); b.type = "button"; b.className = "primary"; b.textContent = label;
+      b.addEventListener("click", () => { run(); api.close(); });
+      actions.prepend(b);
+    },
+    close() { if (dialog.open) dialog.close(); dialog.remove(); },
+  };
+  close.addEventListener("click", api.close);
+  dialog.addEventListener("cancel", (e) => { e.preventDefault(); api.close(); });
+  return api;
+}
+
+const megabytes = (n: number) => `${(n / 1048576).toFixed(1)} MB`;
+
 /** Checks for a newer release. On start-up (`quiet`) it says nothing unless one is found and skips a declined version. */
 export async function checkAndroidUpdate(report: (text: string) => void, quiet = false): Promise<void> {
   if (!quiet) report("Checking for updates…");
@@ -50,24 +84,43 @@ export async function checkAndroidUpdate(report: (text: string) => void, quiet =
       // The sideloading apps install from a link: AltStore, SideStore and LiveContainer each open their own
       // scheme with the IPA's address, download it and replace TIde, with no file to find and open.
       const { pick } = await import("./ext-ui");
-      let last = "";
-      try { last = localStorage.getItem(INSTALLER_PREF) ?? ""; } catch { /* storage unavailable */ }
+      const { invoke } = await import("@tauri-apps/api/core");
       const link = encodeURIComponent(apk.browser_download_url);
-      const choices = [
-        { label: "AltStore", detail: "Installs it over this app", value: `altstore://install?url=${link}`, id: "altstore" },
-        { label: "SideStore", detail: "Installs it over this app", value: `sidestore://install?url=${link}`, id: "sidestore" },
-        { label: "LiveContainer", detail: "Adds it to LiveContainer", value: `livecontainer://install?url=${link}`, id: "livecontainer" },
-        { label: "Download the file", detail: "Open it in a sideloading app yourself", value: apk.browser_download_url, id: "file" },
-      ].sort((x, y) => Number(y.id === last) - Number(x.id === last));
-      const chosen = await pick(choices, { title: `TIde ${version} is available (you have ${current}). Install with:` });
-      if (chosen === undefined) {
-        try { localStorage.setItem(SKIP_PREF, version); } catch { /* storage unavailable */ }
-        return;
+      const schemes: Record<string, [label: string, url: string]> = {
+        altstore: ["AltStore", `altstore://install?url=${link}`],
+        sidestore: ["SideStore", `sidestore://install?url=${link}`],
+        livecontainer: ["LiveContainer", `livecontainer://install?url=${link}`],
+      };
+      // Which one installed TIde, if it can tell (see ios_sideloader in lib.rs), else the one used last.
+      let which = await invoke<string>("ios_sideloader").catch(() => "");
+      let remembered = "";
+      try { remembered = localStorage.getItem(INSTALLER_PREF) ?? ""; } catch { /* storage unavailable */ }
+      if (!schemes[which]) which = schemes[remembered] ? remembered : "";
+      let chosenUrl: string;
+      if (which) {
+        const go = await ask(`TIde ${version} is available (you have ${current}). Install it with ${schemes[which][0]}, which this app was installed with?`, {
+          title: "Update TIde", okLabel: `Update with ${schemes[which][0]}`, cancelLabel: "Not now",
+        });
+        if (!go) { try { localStorage.setItem(SKIP_PREF, version); } catch { /* storage unavailable */ } return; }
+        chosenUrl = schemes[which][1];
+      } else {
+        const choices = [
+          ...Object.entries(schemes).map(([id, [label, url]]) => ({ label, detail: "Installs it over this app", value: url, id })),
+          { label: "Download the file", detail: "Open it in a sideloading app yourself", value: apk.browser_download_url, id: "file" },
+        ];
+        const chosen = await pick(choices, { title: `TIde ${version} is available (you have ${current}). Install with:` });
+        if (chosen === undefined) { try { localStorage.setItem(SKIP_PREF, version); } catch { /* storage unavailable */ } return; }
+        which = choices.find((c) => c.value === chosen)!.id;
+        chosenUrl = String(chosen);
       }
-      const picked = choices.find((c) => c.value === chosen)!;
-      try { localStorage.setItem(INSTALLER_PREF, picked.id); } catch { /* storage unavailable */ }
-      await openUrl(String(chosen));
-      report(picked.id === "file" ? `Downloading TIde ${version}: open the file in AltStore, Sideloadly or LiveContainer.` : `Opening ${picked.label} to install TIde ${version}. If it doesn't open, install ${picked.label} first, or choose "Download the file".`);
+      try { localStorage.setItem(INSTALLER_PREF, which); } catch { /* storage unavailable */ }
+      const label = schemes[which]?.[0] ?? "the browser";
+      const dlg = progressDialog(`Updating to TIde ${version}`);
+      dlg.say(which === "file" ? "Downloading the file. Open it in AltStore, Sideloadly or LiveContainer to install it." : `Opening ${label}. It downloads and installs TIde ${version}; come back when it's done.`);
+      await openUrl(chosenUrl).catch((err) => {
+        dlg.say(`Couldn't open ${label}: ${err}. Is it installed? You can download the file instead.`);
+        dlg.button("Download the file", () => void openUrl(apk.browser_download_url));
+      });
       return;
     }
     const yes = await ask(`TIde ${version} is available (you have ${current}). Download and install it now? It keeps your projects.`, {
@@ -78,10 +131,23 @@ export async function checkAndroidUpdate(report: (text: string) => void, quiet =
     if (yes) {
       // The app's own installer (MainActivity, see build.yml) downloads it and opens Android's installer; a
       // browser download is the fallback.
-      const updater = (window as unknown as { TideUpdater?: { install(url: string): void } }).TideUpdater;
+      const updater = (window as unknown as { TideUpdater?: { install(url: string): void; status(): string } }).TideUpdater;
       if (updater) {
+        const dlg = progressDialog(`Downloading TIde ${version}`);
+        dlg.say("Starting…");
         updater.install(apk.browser_download_url);
-        report(`Downloading TIde ${version}: Android will ask to install it.`);
+        // The app downloads it (MainActivity.kt) and reports "state|bytes done|bytes in all|problem".
+        const timer = setInterval(() => {
+          const [state, done, total, problem] = updater.status().split("|");
+          const d = Number(done), t = Number(total);
+          if (state === "downloading") dlg.say(t > 0 ? `${Math.floor((d / t) * 100)}%: ${megabytes(d)} of ${megabytes(t)}` : megabytes(d), t > 0 ? (d / t) * 100 : null);
+          else {
+            clearInterval(timer);
+            if (state === "ready") { dlg.say("Downloaded. Android asks to install it over this app: choose Update.", 100); }
+            else if (state === "permission") dlg.say("Allow installs from TIde in the settings that opened, then come back and update again.");
+            else { dlg.say(`The download failed: ${problem}`); dlg.button("Download in the browser", () => void openUrl(apk.browser_download_url)); }
+          }
+        }, 300);
       } else {
         await openUrl(apk.browser_download_url);
         report(`Downloading TIde ${version}: open it from your notifications or Downloads to install.`);

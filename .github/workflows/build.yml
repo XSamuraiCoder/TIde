@@ -345,7 +345,6 @@ jobs:
           import android.view.WindowInsets
           import android.webkit.JavascriptInterface
           import android.webkit.WebView
-          import android.widget.Toast
           import androidx.core.content.FileProvider
           import java.io.File
           import java.net.HttpURLConnection
@@ -354,41 +353,65 @@ jobs:
           // The page's update check hands the new APK's address to window.TideUpdater.install: it downloads the
           // file to the app's cache and opens Android's installer on it, which installs it over this app.
           class Updater(private val activity: MainActivity) {
+            @Volatile private var state = "idle"
+            @Volatile private var done = 0L
+            @Volatile private var total = 0L
+            @Volatile private var message = ""
+
+            // The page polls this while it shows its progress: state, bytes done, bytes in all, and a problem if any.
+            @JavascriptInterface
+            fun status(): String = state + "|" + done + "|" + total + "|" + message
+
             @JavascriptInterface
             fun install(address: String) {
+              if (state == "downloading") return
               if (!address.startsWith("https://github.com/XSamuraiCoder/TIde/releases/")) return
+              state = "downloading"
+              done = 0
+              total = 0
+              message = ""
               Thread {
                 try {
-                  toast("Downloading the update…")
                   val dir = File(activity.cacheDir, "update")
                   dir.mkdirs()
                   val file = File(dir, "TIde.apk")
                   val conn = URL(address).openConnection() as HttpURLConnection
                   conn.connectTimeout = 20000
                   conn.readTimeout = 60000
-                  conn.inputStream.use { input -> file.outputStream().use { input.copyTo(it) } }
+                  total = conn.contentLengthLong
+                  conn.inputStream.use { input ->
+                    file.outputStream().use { output ->
+                      val buffer = ByteArray(64 * 1024)
+                      while (true) {
+                        val n = input.read(buffer)
+                        if (n < 0) break
+                        output.write(buffer, 0, n)
+                        done += n
+                      }
+                    }
+                  }
                   activity.runOnUiThread { open(file) }
                 } catch (e: Exception) {
-                  toast("Couldn't download the update: " + e.message)
+                  message = e.message ?: "The download failed"
+                  state = "error"
                 }
               }.start()
             }
 
             private fun open(file: File) {
               if (Build.VERSION.SDK_INT >= 26 && !activity.packageManager.canRequestPackageInstalls()) {
-                toast("Allow installs from TIde, then update again")
+                state = "permission"
                 activity.startActivity(Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:" + activity.packageName)))
                 return
               }
               val uri = FileProvider.getUriForFile(activity, activity.packageName + ".fileprovider", file)
+              state = "ready"
               activity.startActivity(
                 Intent(Intent.ACTION_VIEW)
                   .setDataAndType(uri, "application/vnd.android.package-archive")
                   .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)
               )
             }
-
-            private fun toast(text: String) = activity.runOnUiThread { Toast.makeText(activity, text, Toast.LENGTH_LONG).show() }
           }
 
           class MainActivity : TauriActivity() {

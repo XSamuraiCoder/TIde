@@ -396,13 +396,35 @@ pub fn run() {
         .expect("error while running tauri application");
 }
 
-/// Other mobile platforms (iOS isn't built): the page only.
+/// Which app installed this one: "altstore", "sidestore" or "livecontainer", or "" when it can't tell. A
+/// sideloader signs the app with its own marks in Info.plist, and LiveContainer runs it from its own folder.
+#[cfg(all(mobile, not(target_os = "android")))]
+#[tauri::command]
+fn ios_sideloader() -> &'static str {
+    let Ok(exe) = std::env::current_exe() else { return "" };
+    let path = exe.to_string_lossy().to_string();
+    if path.contains("LiveContainer") || path.contains("/Documents/Applications/") {
+        return "livecontainer";
+    }
+    let plist = exe.parent().map(|d| d.join("Info.plist")).and_then(|p| std::fs::read(p).ok()).unwrap_or_default();
+    let has = |needle: &str| plist.windows(needle.len()).any(|w| w == needle.as_bytes());
+    if has("SideStore") {
+        "sidestore"
+    } else if has("ALTDeviceID") || has("ALTServerID") || has("ALTCertificateID") {
+        "altstore"
+    } else {
+        ""
+    }
+}
+
+/// The iPhone and iPad: the page only.
 #[cfg(all(mobile, not(target_os = "android")))]
 #[tauri::mobile_entry_point]
 pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_opener::init())
         .plugin(tauri_plugin_dialog::init())
+        .invoke_handler(tauri::generate_handler![ios_sideloader])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");
 }
