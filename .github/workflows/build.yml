@@ -337,7 +337,8 @@ jobs:
           class MainActivity : TauriActivity() {
             override fun onCreate(savedInstanceState: Bundle?) {
               super.onCreate(savedInstanceState)
-              hideNavigationBar()
+              // Once the window has its view: window.insetsController is null (and crashes) before that.
+              window.decorView.post { hideNavigationBar() }
             }
 
             override fun onWindowFocusChanged(hasFocus: Boolean) {
@@ -347,7 +348,7 @@ jobs:
 
             private fun hideNavigationBar() {
               if (Build.VERSION.SDK_INT >= 30) {
-                window.insetsController?.let {
+                window.decorView.windowInsetsController?.let {
                   it.hide(WindowInsets.Type.navigationBars())
                   it.systemBarsBehavior = android.view.WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
                 }
