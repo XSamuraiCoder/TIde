@@ -5542,20 +5542,16 @@ function setUpMenubar() {
     });
     return b;
   });
-  // On a phone: a menu button (all the menus in one roomy, labelled panel) and a side bar button.
+  // On a phone: one menu button. Its panel has the views the activity bar has on a computer, and all the menus.
   const icon = (paths: string) => `<svg viewBox="0 0 24 24" aria-hidden="true">${paths}</svg>`;
   const menuBtn = h("button", { type: "button", className: "menubar-item phone-only menu-toggle", title: "Menu" });
   menuBtn.setAttribute("aria-label", "Menu");
   menuBtn.setAttribute("aria-haspopup", "dialog");
   menuBtn.innerHTML = icon('<path d="M4 7h16M4 12h16M4 17h16"/>');
   menuBtn.addEventListener("click", () => openPhoneMenu(menuBtn, menus));
-  const sideBtn = h("button", { type: "button", className: "menubar-item phone-only side-toggle", title: "Side bar" });
-  sideBtn.setAttribute("aria-label", "Side bar");
-  sideBtn.innerHTML = icon('<rect x="3.5" y="5" width="17" height="14" rx="2"/><path d="M9.5 5v14"/>');
-  sideBtn.addEventListener("click", () => showPane(pane, true));
   const title = h("span", { className: "phone-only menubar-title" }, "TIde");
   title.id = "menubar-title";
-  bar.prepend(menuBtn, title, sideBtn, ...buttons);
+  bar.prepend(menuBtn, title, ...buttons);
   function show(i: number) {
     const r = buttons[i].getBoundingClientRect();
     if (openAt !== -1) buttons[openAt].setAttribute("aria-expanded", "false");
@@ -5575,7 +5571,7 @@ function setUpMenubar() {
   }, true);
 }
 /** The phone's menu: every menu in one panel, each a heading that opens its list of big buttons. */
-const phoneMenuOpen = new Set<string>(["File"]);
+const phoneMenuOpen = new Set<string>();
 function openPhoneMenu(opener: HTMLElement, menus: [label: string, items: () => MenuItem[]][]) {
   const dialog = h("dialog", { className: "phone-menu" }) as HTMLDialogElement;
   dialog.setAttribute("aria-label", "Menu");
@@ -5585,14 +5581,29 @@ function openPhoneMenu(opener: HTMLElement, menus: [label: string, items: () => 
   const body = h("div", { className: "phone-menu-body" });
   dialog.append(header, body);
   const finish = () => { dialog.close(); dialog.remove(); opener.focus(); };
+  /** The activity bar's buttons (it's hidden on a phone): Explorer, Source Control, Calculator, Docs, Extensions, Settings, and extensions' own. */
+  const views = () => {
+    const buttons = [...document.querySelectorAll<HTMLButtonElement>(".activity > button")].filter((b) => !b.hidden);
+    const list = h("div", { className: "phone-menu-list phone-menu-views" }, ...buttons.map((src) => {
+      const label = src.getAttribute("aria-label") || src.title.replace(/\s*\(.*$/, "");
+      const b = h("button", { type: "button", className: "phone-menu-item view" });
+      const icon = src.querySelector("svg")?.cloneNode(true) as SVGElement | null;
+      if (icon) { icon.setAttribute("aria-hidden", "true"); b.append(icon); } else b.append(h("span", { className: "check", ariaHidden: "true" }, (src.textContent ?? "").trim().slice(0, 2)));
+      b.append(label);
+      if (src.getAttribute("aria-pressed") === "true") { b.classList.add("current"); b.setAttribute("aria-current", "true"); }
+      b.addEventListener("click", () => { finish(); setTimeout(() => src.click(), 0); });
+      return b;
+    }));
+    return h("section", {}, h("h3", { className: "phone-menu-heading" }, "Views"), list);
+  };
   const draw = () => {
-    body.replaceChildren(...menus.map(([label, items], n) => {
+    body.replaceChildren(views(), ...menus.map(([label, items], n) => {
       const open = phoneMenuOpen.has(label);
       const id = `phone-menu-${n}`;
       const head = h("button", { type: "button", className: "phone-menu-section" }, label, h("span", { className: "chev" }, open ? "▾" : "▸"));
       head.setAttribute("aria-expanded", String(open));
       head.setAttribute("aria-controls", id);
-      head.addEventListener("click", () => { if (open) phoneMenuOpen.delete(label); else phoneMenuOpen.add(label); draw(); (body.children[n]?.firstElementChild as HTMLElement | undefined)?.focus(); });
+      head.addEventListener("click", () => { if (open) phoneMenuOpen.delete(label); else phoneMenuOpen.add(label); draw(); (body.children[n + 1]?.firstElementChild as HTMLElement | undefined)?.focus(); });
       const list = h("div", { className: "phone-menu-list", id }, ...(open ? items().map((item) => {
         if (item === "-") return h("hr", {});
         const b = h("button", { type: "button", className: "phone-menu-item" }, item.checked !== undefined ? h("span", { className: "check", ariaHidden: "true" }, item.checked ? "✓" : "") : "", item.label);

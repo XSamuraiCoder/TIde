@@ -3476,11 +3476,11 @@ select:is([aria-expanded="true"]) {
     }
     .menubar::-webkit-scrollbar { display: none; }
     /* One menu button, the title, and the side bar button: the menus are in the panel the first one opens. */
-    .menubar { overflow: visible; gap: 4px; justify-content: space-between; }
+    .menubar { overflow: visible; gap: 4px; }
     .menubar > [role="menuitem"] { display: none; }
     .menubar .phone-only { display: inline-flex; align-items: center; justify-content: center; }
     .menubar-item { font-size: 15px; }
-    .menubar .menu-toggle, .menubar .side-toggle { min-width: 44px; min-height: 44px; color: var(--ink); }
+    .menubar .menu-toggle { min-width: 44px; min-height: 44px; color: var(--ink); }
     .menubar .menubar-title { flex: 1; justify-content: flex-start; font: 600 15px var(--ui); color: var(--ink); padding: 0 6px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .menubar .phone-only svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
     .phone-menu { margin: 0; width: min(88vw, 380px); max-width: none; height: 100dvh; max-height: none; padding: 0; border: 0; border-right: 1px solid var(--rule); border-radius: 0; background: var(--panel); color: var(--ink); display: none; flex-direction: column; }
@@ -3496,6 +3496,11 @@ select:is([aria-expanded="true"]) {
     .phone-menu-item { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 52px; padding: 0 20px 0 24px; font: 16px var(--ui); color: var(--ink); background: none; border: 0; text-align: left; }
     .phone-menu-item:disabled { color: var(--muted); opacity: .6; }
     .phone-menu-item .check { width: 18px; color: var(--key); }
+    .phone-menu-heading { margin: 0; padding: 14px 20px 6px; font: 600 12px var(--ui); letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
+    .phone-menu-item.view { padding-left: 20px; gap: 16px; }
+    .phone-menu-item.view svg { width: 24px; height: 24px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+    .phone-menu-item.current { background: var(--key-wash); box-shadow: inset 3px 0 var(--key); }
+    .phone-menu-views { padding-bottom: 8px; }
     .phone-menu-list hr { margin: 6px 20px; border: 0; border-top: 1px solid var(--rule); }
     .phone-menu button:focus-visible { outline: 2px solid var(--key); outline-offset: -2px; }
     .app > .workspace { grid-column: 1; grid-row: 2; }
