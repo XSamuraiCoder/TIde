@@ -12,7 +12,7 @@ const REPO = "XSamuraiCoder/TIde";
 const INSTALLER_PREF = "tide-pref-ios-installer";
 const SKIP_PREF = "tide-pref-skip-update"; // not "tide:", which the browser store treats as a program
 
-interface Release { tag_name: string; body?: string; assets: { name: string; browser_download_url: string }[] }
+interface Release { tag_name: string; body?: string; assets: { name: string; url: string; browser_download_url: string }[] }
 
 /** Whether version `a` is newer than `b`: "2.3.1" > "2.3.0", and 2.4.0 > 2.4.0-120 (a nightly is below its release) > 2.4.0-119. */
 function newer(a: string, b: string): boolean {
@@ -59,6 +59,40 @@ function progressDialog(title: string) {
   close.addEventListener("click", api.close);
   dialog.addEventListener("cancel", (e) => { e.preventDefault(); if (!locked) api.close(); });
   return api;
+}
+
+/** Downloads the IPA inside TIde (the API's asset address allows cross-site reads, and redirects to the file) and
+ * hands it to the share sheet, which has "Save to Files" and the sideloading apps. Used inside LiveContainer, where
+ * opening LiveContainer's own link from the app it is running does nothing. */
+async function downloadIpa(asset: { name: string; url: string; browser_download_url: string }, dlg: ReturnType<typeof progressDialog>) {
+  dlg.lock(true);
+  dlg.say("Starting…");
+  try {
+    const res = await fetch(asset.url, { headers: { Accept: "application/octet-stream" } });
+    if (!res.ok || !res.body) throw new Error(`GitHub answered ${res.status}`);
+    const total = Number(res.headers.get("content-length")) || 0;
+    const reader = res.body.getReader();
+    const parts: Uint8Array[] = [];
+    let done = 0;
+    for (;;) {
+      const { value, done: end } = await reader.read();
+      if (end) break;
+      parts.push(value); done += value.length;
+      dlg.say(total ? `${Math.floor((done / total) * 100)}%: ${megabytes(done)} of ${megabytes(total)}` : megabytes(done), total ? (done / total) * 100 : null);
+    }
+    const file = new File(parts as BlobPart[], asset.name, { type: "application/octet-stream" });
+    dlg.lock(false);
+    dlg.say("Downloaded. Choose where to put it: save it to Files, then in LiveContainer tap + and pick it to install over this app.", 100);
+    dlg.button("Save or share the file", () => {
+      const nav = navigator as Navigator & { canShare?: (d: ShareData) => boolean };
+      if (nav.canShare?.({ files: [file] })) void nav.share({ files: [file], title: asset.name }).catch(() => undefined);
+      else void openUrl(asset.browser_download_url);
+    }, true);
+  } catch (err) {
+    dlg.lock(false);
+    dlg.say(`The download failed: ${err}`);
+    dlg.button("Download in the browser", () => void openUrl(asset.browser_download_url));
+  }
 }
 
 const megabytes = (n: number) => `${(n / 1048576).toFixed(1)} MB`;
@@ -119,6 +153,7 @@ export async function checkAndroidUpdate(report: (text: string) => void, quiet =
       try { localStorage.setItem(INSTALLER_PREF, which); } catch { /* storage unavailable */ }
       const label = schemes[which]?.[0] ?? "the browser";
       const dlg = progressDialog(`Updating to TIde ${version}`);
+      if (which === "livecontainer") { await downloadIpa(apk, dlg); return; }
       dlg.say(which === "file" ? "Downloading the file. Open it in AltStore, Sideloadly or LiveContainer to install it." : `Opening ${label}. It downloads and installs TIde ${version}; come back when it's done.`);
       await openUrl(chosenUrl).catch((err) => {
         dlg.say(`Couldn't open ${label}: ${err}. Is it installed? You can download the file instead.`);
