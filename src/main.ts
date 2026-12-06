@@ -19,7 +19,9 @@ import { PY_CATALOG, watchPython } from "./py2ez80-support";
 import { TI_PYTHON_CATALOG } from "./tipython-support";
 import { ASM_CATALOG, ASM_LANG } from "./asm-support";
 import { getVersion as appVersion } from "@tauri-apps/api/app";
-import { ANDROID_APP, PHONE_QUERY } from "./platform";
+import { ANDROID_APP, IOS_APP, PHONE_APP, PHONE_QUERY } from "./platform";
+import * as extUi from "./ext-ui";
+import { webFs } from "./webfs";
 import { downloadExtension, fetchIndex } from "./extension-index";
 import { createScm } from "./scm";
 import { lineChanges } from "./git-lines";
@@ -59,7 +61,7 @@ import {
  */
 const updater = import.meta.env.MODE === "web" ? null : () => import("./updater");
 const checkForUpdate = (say: (text: string) => void, quiet = false) =>
-  ANDROID_APP ? import("./android-update").then((u) => u.checkAndroidUpdate(say, quiet)) : updater ? updater().then((u) => u.checkForUpdate(say, quiet)) : Promise.resolve();
+  ANDROID_APP ? import("./android-update").then((u) => u.checkAndroidUpdate(say, quiet)) : IOS_APP ? Promise.resolve() : updater ? updater().then((u) => u.checkForUpdate(say, quiet)) : Promise.resolve();
 import {
   CONFIG_DIR,
   CONFIG_FILE,
@@ -1940,7 +1942,7 @@ function settingRows(): Row[] {
   // The web version leaves out what only the desktop app does: updates (see updater above), source
   // control, the TI-Nspire's command-line tools, and the Recycle Bin (a browser deletes for good).
   const desktopOnly = new Set(["Updates", "Source control", "Toolchains"]);
-  // The Android app is a phone IDE: no source control, Ndless or Luna, or Recycle Bin.
+  // The phone apps are a phone IDE: no source control, Ndless or Luna, or Recycle Bin.
   const phoneHides = new Set(["Ndless SDK folder", "Luna command", "Shift for permanent delete"]);
   const forWeb = fs.web
     ? rows.filter(
@@ -1950,7 +1952,7 @@ function settingRows(): Row[] {
           r.label !== "Shift for permanent delete",
       )
     : rows;
-  const available = ANDROID_APP ? forWeb.filter((r) => r.section !== "Source control" && !phoneHides.has(r.label)) : forWeb;
+  const available = PHONE_APP ? forWeb.filter((r) => r.section !== "Source control" && !phoneHides.has(r.label)) : forWeb;
   // Settings for a kind of project show only while one is open, and only those that fit it, until
   // you ask for all of them. With no folder open, none of them show.
   const fits = projectFits();
@@ -3443,17 +3445,54 @@ async function openFolder() {
     return;
   }
   try {
-    const root = await fs.pickFolder();
+    // A phone can't browse its files: the folder is a project kept in the app, from a list.
+    const root = PHONE_APP ? await pickPhoneProject() : await fs.pickFolder();
     if (!root) return;
     await loadProject(root);
     // Browsers that can't write to folders on your computer get a copy kept in the browser.
-    if (fs.web && root.startsWith("/Browser/"))
+    if (fs.web && root.startsWith("/Browser/") && !PHONE_APP)
       setMessage(
         `Opened a copy of ${baseName(root)}, kept in this browser: this browser can't save into folders on your computer. Chrome and Edge can.`,
       );
   } catch (err) {
     setMessage(`Could not open folder: ${err}`);
   }
+}
+
+/** The phone apps' Open folder: a list of the projects kept in the app, and New project. Resolves with its path. */
+async function pickPhoneProject(): Promise<string | null> {
+  const native = !!fs.android;
+  const home = native ? await fs.homeDir() : "";
+  const names = native
+    ? (await fs.readDir(home)).filter((e) => e.isDir && !e.name.startsWith(".")).map((e) => e.name)
+    : await webFs.browserProjects();
+  const NEW = Symbol("new");
+  const chosen = await extUi.pick(
+    [
+      ...names.sort((a, b) => a.localeCompare(b)).map((n) => ({ label: n, value: n })),
+      { label: "New project…", detail: "A folder kept in TIde", value: NEW },
+    ],
+    { title: "Open a project", placeholder: "Search projects" },
+  );
+  if (chosen === undefined) return null;
+  let name = chosen as string;
+  if (chosen === NEW) {
+    const typed = await extUi.input({
+      title: "New project",
+      prompt: "Name the folder.",
+      placeholder: "MyProgram",
+      validate: (v) =>
+        !v.trim() ? "Type a name." : /[\\/:*?"<>|]/.test(v) ? 'A name can\'t contain \\ / : * ? " < > |' : names.includes(v.trim()) ? "There's already a project with that name." : undefined,
+    });
+    if (!typed?.trim()) return null;
+    name = typed.trim();
+  }
+  if (native) {
+    const path = `${home}/${name}`;
+    if (chosen === NEW) await fs.createDir(path);
+    return path;
+  }
+  return webFs.createBrowserProject(name);
 }
 
 async function toggleDir(entry: Entry) {

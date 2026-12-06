@@ -199,7 +199,7 @@ function importFolder(): Promise<string | null> {
 }
 
 /** The browser projects, by name. */
-async function browserProjects(): Promise<string[]> {
+export async function browserProjects(): Promise<string[]> {
   const names: string[] = [];
   for await (const [name, h] of (await browserRoot()) as unknown as AsyncIterable<[string, FileSystemHandle]>) if (h.kind === "directory") names.push(name);
   return names.sort((a, b) => a.localeCompare(b));
@@ -216,6 +216,13 @@ export const webFs = {
     try { return await register(await picker.showDirectoryPicker!({ mode: "readwrite", id: "tide" })); }
     catch (err) { if ((err as Error).name === "AbortError") return null; throw err; }
   },
+  /** Makes (or finds) a project kept in this browser's storage, and gives its path. */
+  async createBrowserProject(name: string): Promise<string> {
+    if (/[\\/:*?"<>|]/.test(name)) throw new Error(`A project name can't contain \\ / : * ? " < > |`);
+    await (await browserRoot()).getDirectoryHandle(name, { create: true });
+    return `${BROWSER}/${name}`;
+  },
+  browserProjects,
   /** Opens or makes a project kept in this browser's storage. */
   async pickBrowserProject(): Promise<string | null> {
     const existing = await browserProjects();

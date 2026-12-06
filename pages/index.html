@@ -111,7 +111,12 @@
   .item { display: grid; grid-template-columns: 9em 1fr; gap: 4px 18px; padding: 10px 0; border-bottom: 1px solid var(--line); }
   .item h3 { margin: 0; font-size: .95rem; }
   .item.mine h3::after { content: "your system"; margin-left: 10px; font-size: .72rem; font-weight: 400; color: #03152b; background: var(--wave); padding: 2px 8px; border-radius: 99px; vertical-align: .12em; }
+  .item > * { min-width: 0; }
   .files { display: flex; flex-wrap: wrap; gap: 8px 10px; }
+  .files a.primary { background: var(--wave); border-color: var(--wave); color: #03152b; font-weight: 600; }
+  .files a.primary:hover { background: #6bcaff; }
+  .files button { font: inherit; font-size: .85rem; color: var(--wave); background: none; border: 1px solid var(--wave); border-radius: 99px; padding: 5px 12px; cursor: pointer; }
+  .files button:hover { background: #38b6ff22; }
   .files a { text-decoration: none; padding: 5px 12px; border: 1px solid var(--line); border-radius: 99px; font-size: .85rem; transition: background .15s, border-color .15s; }
   .files a:hover { background: var(--panel); border-color: var(--wave); }
   .item p { grid-column: 2; margin: 0; color: var(--dim); font-size: .85rem; }
@@ -137,6 +142,9 @@
     .device { position: relative; right: auto; bottom: auto; margin: 20px auto 0; transform: rotate(0); width: min(250px, 80%); }
     .item { grid-template-columns: 1fr; }
     .item p { grid-column: 1; }
+    .files a.primary, .files button { flex: 1 1 100%; text-align: center; padding: 12px 14px; font-size: .95rem; }
+    .head { align-items: center; }
+    .seg { margin-left: auto; }
     .web { grid-template-columns: 1fr; }
     nav a.link.hide { display: none; }
   }
@@ -252,18 +260,19 @@
     { key: "macos", name: "macOS", main: 0, files: [["Apple Silicon (.dmg)", /_aarch64\.dmg$/], ["Intel (.dmg)", /_x64\.dmg$/]],
       note: "Not sure which? Apple menu → About This Mac: “Chip: Apple M…” is Apple Silicon." },
     { key: "linux", name: "Linux", main: 0, files: [["AppImage", /\.AppImage$/], ["Debian, Ubuntu (.deb)", /\.deb$/], ["Fedora (.rpm)", /\.rpm$/], ["Archive (.tar.gz)", /_amd64\.tar\.gz$/]] },
-    { key: "android", name: "Android", main: 0, files: [["APK", /_android\.apk$/]],
+    { key: "android", name: "Android", main: 0, phone: true, files: [["APK", /_android\.apk$/]],
       note: "Open the file and allow installs from your browser when asked. The app updates itself." },
-    { key: "ios", name: "iPhone and iPad", main: 0, files: [["IPA", /_ios(_unsigned)?\.ipa$/]],
+    { key: "ios", name: "iPhone and iPad", main: 0, phone: true, files: [["IPA", /_ios(_unsigned)?\.ipa$/]],
       note: "Not signed by Apple: install it with AltStore or Sideloadly, which sign it with your own Apple ID." },
   ];
   const data = {};
   let showing = "stable";
 
   const find = (rel, re) => (rel.assets || []).find((a) => re.test(a.name));
-  const when = (rel) => new Date(rel.published_at || rel.created_at).toLocaleDateString(undefined, { year: "numeric", month: "long", day: "numeric" });
+  // The rolling nightly release keeps its first date: its newest file says when it was last built.
+  const when = (rel) => new Date((rel.tag_name === "latest" && (rel.assets || []).map((a) => a.updated_at).sort().pop()) || rel.published_at || rel.created_at).toLocaleDateString(undefined, { year: "numeric", month: "long", day: "numeric" });
 
-  function render() {
+  function renderDownloads() {
     const rel = data[showing];
     $("b-stable").setAttribute("aria-pressed", String(showing === "stable"));
     $("b-nightly").setAttribute("aria-pressed", String(showing === "nightly"));
@@ -280,43 +289,57 @@
     which.textContent = showing === "stable"
       ? `${rel.name || rel.tag_name}, ${when(rel)}.`
       : `${rel.name || rel.tag_name}, ${when(rel)}. Built from every change to main: newer, and less tested.`;
+    const other = data[showing === "stable" ? "nightly" : "stable"];
     const rows = PLATFORMS.map((p) => ({ p, found: p.files.map(([label, re]) => [label, find(rel, re)]).filter(([, a]) => a) }))
-      .filter((r) => r.found.length)
+      // A phone app the other build has but this one doesn't yet still gets its row, pointing there.
+      .filter((r) => r.found.length || (r.p.phone && other && r.p.files.some(([, re]) => find(other, re))))
       .sort((a, b) => (b.p.key === mine) - (a.p.key === mine));
     for (const { p, found } of rows) {
       const item = document.createElement("div");
       item.className = "item" + (p.key === mine ? " mine" : "");
       const h = document.createElement("h3"); h.textContent = p.name;
       const files = document.createElement("div"); files.className = "files";
-      for (const [label, asset] of found) {
-        const a = document.createElement("a"); a.href = asset.browser_download_url; a.textContent = label; files.append(a);
-      }
+      found.forEach(([label, asset], i) => {
+        const a = document.createElement("a"); a.href = asset.browser_download_url; a.textContent = label;
+        if (i === 0 && (p.phone || p.key === mine)) a.className = "primary";
+        files.append(a);
+      });
       item.append(h, files);
-      if (p.note) { const n = document.createElement("p"); n.textContent = p.note; item.append(n); }
+      const note = document.createElement("p");
+      if (!found.length) {
+        const where = showing === "stable" ? "Nightly" : "Release";
+        note.textContent = `Not in this ${showing === "stable" ? "release" : "build"} yet. `;
+        const go = document.createElement("button"); go.type = "button"; go.textContent = `Get it from ${where}`;
+        go.onclick = () => { showing = showing === "stable" ? "nightly" : "stable"; renderDownloads(); };
+        files.append(go);
+      }
+      if (p.note && found.length) note.append(p.note);
+      if (note.textContent || note.childNodes.length) item.append(note);
       list.append(item);
     }
     if (!rows.length) which.textContent += " No downloads in it yet.";
   }
 
   function mainButton() {
-    const rel = data.stable;
     const p = PLATFORMS.find((x) => x.key === mine);
     const btn = $("main");
-    if (!rel || !p) return;
+    if (!p) return;
     const [label, re] = p.files[p.main];
-    const asset = find(rel, re);
-    if (!asset) return;
+    // The release has it, or else the nightly build does (the phone apps start there).
+    const from = [["stable", data.stable], ["nightly", data.nightly]].find(([, rel]) => rel && find(rel, re));
+    if (!from) return;
+    const [channel, rel] = from, asset = find(rel, re);
     btn.href = asset.browser_download_url;
     btn.firstChild.textContent = `Download for ${p.name}`;
-    $("main-note").textContent = `${rel.name || rel.tag_name} · ${label}`;
+    $("main-note").textContent = channel === "stable" ? `${rel.name || rel.tag_name} · ${label}` : `Nightly ${(rel.name || rel.tag_name).replace(/^TIde /, "").replace(/ \(.*$/, "")} · ${label}`;
     if (p.note) $("fine").textContent = p.note;
   }
 
-  $("b-stable").onclick = () => { showing = "stable"; render(); };
-  $("b-nightly").onclick = () => { showing = "nightly"; render(); };
+  $("b-stable").onclick = () => { showing = "stable"; renderDownloads(); };
+  $("b-nightly").onclick = () => { showing = "nightly"; renderDownloads(); };
   for (const [key, path] of [["stable", "latest"], ["nightly", "tags/latest"]]) {
     fetch(API + path).then((r) => (r.ok ? r.json() : null)).catch(() => null)
-      .then((rel) => { data[key] = rel; if (key === "stable") mainButton(); render(); });
+      .then((rel) => { data[key] = rel; mainButton(); renderDownloads(); });
   }
 
   // The screen of the calculator the program runs on: three waves, drawn once, left to right.
