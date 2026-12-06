@@ -38,8 +38,9 @@ Updates
 -------
 
 **Settings → Updates** sets the channel: **Stable** or **Nightly** (see :doc:`installation`). TIde
-checks when it starts and offers a newer APK or IPA to download; you install it the way you did the
-first time. Android installs it over the old one and keeps your projects.
+checks when it starts and offers a newer version. On Android you open the downloaded APK, and it
+installs over the old one. On iPhone you choose AltStore, SideStore or LiveContainer, which
+downloads the IPA from the link and installs it over the old TIde. Your projects stay.
 
 Limits
 ------
