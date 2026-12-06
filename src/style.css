@@ -3472,8 +3472,8 @@ select:is([aria-expanded="true"]) {
     .app > .activity { display: none; }
     .status { grid-row: 3; padding-bottom: env(safe-area-inset-bottom); font-size: 12px; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; }
     .status::-webkit-scrollbar { display: none; }
-    /* Hover-only and keyboard-only things have no room (or no use) here. */
-    .status .status-panel { display: none; }
+    /* Only what kind of program it is and the version: the rest (Run, Terminal, Output, messages, position...) is in the menus. */
+    .status > :not(#status-project):not(#version) { display: none !important; }
     /* Finger-sized rows and buttons; 16px fields so a phone's browser doesn't zoom in on focus. */
     button, select, summary { min-height: 36px; }
     input, textarea, select { font-size: 16px; }
