@@ -5542,12 +5542,20 @@ function setUpMenubar() {
     });
     return b;
   });
-  // On a phone, a button to bring the side bar (the files) back and hide it again.
-  const sideBtn = h("button", { type: "button", className: "menubar-item side-toggle", title: "Side bar" });
+  // On a phone: a menu button (all the menus in one roomy, labelled panel) and a side bar button.
+  const icon = (paths: string) => `<svg viewBox="0 0 24 24" aria-hidden="true">${paths}</svg>`;
+  const menuBtn = h("button", { type: "button", className: "menubar-item phone-only menu-toggle", title: "Menu" });
+  menuBtn.setAttribute("aria-label", "Menu");
+  menuBtn.setAttribute("aria-haspopup", "dialog");
+  menuBtn.innerHTML = icon('<path d="M4 7h16M4 12h16M4 17h16"/>');
+  menuBtn.addEventListener("click", () => openPhoneMenu(menuBtn, menus));
+  const sideBtn = h("button", { type: "button", className: "menubar-item phone-only side-toggle", title: "Side bar" });
   sideBtn.setAttribute("aria-label", "Side bar");
-  sideBtn.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="14" rx="2"/><path d="M9.5 5v14"/></svg>';
+  sideBtn.innerHTML = icon('<rect x="3.5" y="5" width="17" height="14" rx="2"/><path d="M9.5 5v14"/>');
   sideBtn.addEventListener("click", () => showPane(pane, true));
-  bar.prepend(sideBtn, ...buttons);
+  const title = h("span", { className: "phone-only menubar-title" }, "TIde");
+  title.id = "menubar-title";
+  bar.prepend(menuBtn, title, sideBtn, ...buttons);
   function show(i: number) {
     const r = buttons[i].getBoundingClientRect();
     if (openAt !== -1) buttons[openAt].setAttribute("aria-expanded", "false");
@@ -5565,6 +5573,44 @@ function setUpMenubar() {
     e.preventDefault();
     show((openAt + (e.key === "ArrowRight" ? 1 : menus.length - 1)) % menus.length);
   }, true);
+}
+/** The phone's menu: every menu in one panel, each a heading that opens its list of big buttons. */
+const phoneMenuOpen = new Set<string>(["File"]);
+function openPhoneMenu(opener: HTMLElement, menus: [label: string, items: () => MenuItem[]][]) {
+  const dialog = h("dialog", { className: "phone-menu" }) as HTMLDialogElement;
+  dialog.setAttribute("aria-label", "Menu");
+  const close = h("button", { type: "button", className: "phone-menu-close" }, "Close");
+  close.setAttribute("aria-label", "Close menu");
+  const header = h("div", { className: "phone-menu-head" }, h("h2", {}, "Menu"), close);
+  const body = h("div", { className: "phone-menu-body" });
+  dialog.append(header, body);
+  const finish = () => { dialog.close(); dialog.remove(); opener.focus(); };
+  const draw = () => {
+    body.replaceChildren(...menus.map(([label, items], n) => {
+      const open = phoneMenuOpen.has(label);
+      const id = `phone-menu-${n}`;
+      const head = h("button", { type: "button", className: "phone-menu-section" }, label, h("span", { className: "chev" }, open ? "▾" : "▸"));
+      head.setAttribute("aria-expanded", String(open));
+      head.setAttribute("aria-controls", id);
+      head.addEventListener("click", () => { if (open) phoneMenuOpen.delete(label); else phoneMenuOpen.add(label); draw(); (body.children[n]?.firstElementChild as HTMLElement | undefined)?.focus(); });
+      const list = h("div", { className: "phone-menu-list", id }, ...(open ? items().map((item) => {
+        if (item === "-") return h("hr", {});
+        const b = h("button", { type: "button", className: "phone-menu-item" }, item.checked !== undefined ? h("span", { className: "check", ariaHidden: "true" }, item.checked ? "✓" : "") : "", item.label);
+        if (item.checked !== undefined) { b.setAttribute("role", "menuitemcheckbox"); b.setAttribute("aria-checked", String(item.checked)); }
+        if (item.disabled) b.disabled = true;
+        b.addEventListener("click", () => { finish(); setTimeout(() => item.run(), 0); });
+        return b;
+      }) : []));
+      list.hidden = !open;
+      return h("section", {}, head, list);
+    }));
+  };
+  draw();
+  close.addEventListener("click", finish);
+  dialog.addEventListener("cancel", (e) => { e.preventDefault(); finish(); });
+  dialog.addEventListener("click", (e) => { if (e.target === dialog) finish(); });
+  document.body.append(dialog);
+  dialog.showModal();
 }
 setUpMenubar();
 els.gutter.addEventListener("click", () => setGutter(!showNumbers));

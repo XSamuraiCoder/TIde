@@ -197,7 +197,7 @@ body {
     min-width: 0;
     overflow: hidden;
 }
-.menubar .side-toggle {
+.menubar .phone-only {
     display: none;
 }
 .menubar-item {
@@ -3475,9 +3475,29 @@ select:is([aria-expanded="true"]) {
         scrollbar-width: none;
     }
     .menubar::-webkit-scrollbar { display: none; }
-    .menubar-item { padding: 8px 12px; font-size: 14px; }
-    .menubar .side-toggle { display: inline-flex; align-items: center; }
-    .side-toggle svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+    /* One menu button, the title, and the side bar button: the menus are in the panel the first one opens. */
+    .menubar { overflow: visible; gap: 4px; justify-content: space-between; }
+    .menubar > [role="menuitem"] { display: none; }
+    .menubar .phone-only { display: inline-flex; align-items: center; justify-content: center; }
+    .menubar-item { font-size: 15px; }
+    .menubar .menu-toggle, .menubar .side-toggle { min-width: 44px; min-height: 44px; color: var(--ink); }
+    .menubar .menubar-title { flex: 1; justify-content: flex-start; font: 600 15px var(--ui); color: var(--ink); padding: 0 6px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .menubar .phone-only svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+    .phone-menu { margin: 0; width: min(88vw, 380px); max-width: none; height: 100dvh; max-height: none; padding: 0; border: 0; border-right: 1px solid var(--rule); border-radius: 0; background: var(--panel); color: var(--ink); display: none; flex-direction: column; }
+    .phone-menu[open] { display: flex; }
+    .phone-menu::backdrop { background: rgba(0, 0, 0, .55); }
+    .phone-menu-head { display: flex; align-items: center; justify-content: space-between; padding: calc(10px + env(safe-area-inset-top)) 16px 10px 20px; border-bottom: 1px solid var(--rule); }
+    .phone-menu-head h2 { margin: 0; font: 600 18px var(--ui); }
+    .phone-menu-close { min-height: 44px; padding: 0 16px; font: 15px var(--ui); color: var(--ink); background: var(--body); border: 1px solid var(--rule); border-radius: 8px; }
+    .phone-menu-body { flex: 1; overflow-y: auto; overscroll-behavior: contain; padding-bottom: calc(16px + env(safe-area-inset-bottom)); }
+    .phone-menu-section { display: flex; justify-content: space-between; align-items: center; width: 100%; min-height: 56px; padding: 0 20px; font: 600 16px var(--ui); color: var(--ink); background: none; border: 0; border-bottom: 1px solid var(--rule); text-align: left; }
+    .phone-menu-section[aria-expanded="true"] { background: var(--body); }
+    .phone-menu-section .chev { color: var(--muted); }
+    .phone-menu-item { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 52px; padding: 0 20px 0 24px; font: 16px var(--ui); color: var(--ink); background: none; border: 0; text-align: left; }
+    .phone-menu-item:disabled { color: var(--muted); opacity: .6; }
+    .phone-menu-item .check { width: 18px; color: var(--key); }
+    .phone-menu-list hr { margin: 6px 20px; border: 0; border-top: 1px solid var(--rule); }
+    .phone-menu button:focus-visible { outline: 2px solid var(--key); outline-offset: -2px; }
     .app > .workspace { grid-column: 1; grid-row: 2; }
     .app > .side { grid-column: 1; grid-row: 2; z-index: 20; border-right: 0; overflow-y: auto; overscroll-behavior: contain; }
     .side-resize { display: none; }
@@ -3487,6 +3507,7 @@ select:is([aria-expanded="true"]) {
     .status::-webkit-scrollbar { display: none; }
     /* Only what kind of program it is and the version: the rest (Run, Terminal, Output, messages, position...) is in the menus. */
     .status > :not(#status-project):not(#version) { display: none !important; }
+    .status #version { margin-left: auto; }
     /* Finger-sized rows and buttons; 16px fields so a phone's browser doesn't zoom in on focus. */
     button, select, summary { min-height: 36px; }
     input, textarea, select { font-size: 16px; }
