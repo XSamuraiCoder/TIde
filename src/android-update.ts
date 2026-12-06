@@ -40,7 +40,10 @@ function progressDialog(title: string) {
   dialog.append(h, text, bar, actions);
   document.body.append(dialog);
   dialog.showModal();
+  let locked = false;
   const api = {
+    /** While locked (a download is running) there is no Close button and Escape/Back does nothing. */
+    lock(on: boolean) { locked = on; close.hidden = on; },
     say(t: string, percent?: number | null) {
       text.textContent = t;
       bar.hidden = percent == null;
@@ -54,7 +57,7 @@ function progressDialog(title: string) {
     close() { if (dialog.open) dialog.close(); dialog.remove(); },
   };
   close.addEventListener("click", api.close);
-  dialog.addEventListener("cancel", (e) => { e.preventDefault(); api.close(); });
+  dialog.addEventListener("cancel", (e) => { e.preventDefault(); if (!locked) api.close(); });
   return api;
 }
 
@@ -138,6 +141,7 @@ export async function checkAndroidUpdate(report: (text: string) => void, quiet =
         const dlg = progressDialog(`Downloading TIde ${version}`);
         const start = (anyNetwork: boolean) => {
           dlg.say("Starting…");
+          dlg.lock(true);
           updater.install(apk.browser_download_url, anyNetwork);
           // The app downloads it (MainActivity.kt) and reports "state|bytes done|bytes in all|problem", then opens
           // Android's installer, which replaces this app.
@@ -146,6 +150,7 @@ export async function checkAndroidUpdate(report: (text: string) => void, quiet =
             const d = Number(done), t = Number(total);
             if (state === "downloading") { dlg.say(t > 0 ? `${Math.floor((d / t) * 100)}%: ${megabytes(d)} of ${megabytes(t)}` : megabytes(d), t > 0 ? (d / t) * 100 : null); return; }
             clearInterval(timer);
+            dlg.lock(false);
             if (state === "wifi") {
               dlg.say("Not on Wi-Fi. Connect to Wi-Fi and update again, or use mobile data for this download.");
               dlg.button("Use mobile data", () => start(true), true);
