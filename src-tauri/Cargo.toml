@@ -46,6 +46,10 @@ ureq = "2"
 flate2 = "1"
 tar = "0.4"
 
+# The iPhone app's: downloads the update itself (the page can't read GitHub's download host).
+[target.'cfg(target_os = "ios")'.dependencies]
+ureq = "2"
+
 [target.'cfg(target_os = "linux")'.dependencies]
 glib = "0.18"
 # The updater's fallback on Linux unpacks the release's .tar.gz (update.rs).

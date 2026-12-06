@@ -417,6 +417,52 @@ fn ios_sideloader() -> &'static str {
     }
 }
 
+#[cfg(all(mobile, not(target_os = "android")))]
+static DOWNLOADED: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
+#[cfg(all(mobile, not(target_os = "android")))]
+static DOWNLOAD_TOTAL: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
+
+/// Downloads a TIde release file and hands the bytes to the page (which offers them to the share sheet). The page
+/// can't fetch it: GitHub's download host sends no cross-site permission. `download_progress` reports how far it is.
+#[cfg(all(mobile, not(target_os = "android")))]
+#[tauri::command]
+async fn download_release(url: String) -> Result<tauri::ipc::Response, String> {
+    use std::sync::atomic::Ordering;
+    if !url.starts_with("https://github.com/XSamuraiCoder/TIde/releases/") {
+        return Err("Not a TIde release address".into());
+    }
+    tauri::async_runtime::spawn_blocking(move || {
+        use std::io::Read;
+        DOWNLOADED.store(0, Ordering::Relaxed);
+        DOWNLOAD_TOTAL.store(0, Ordering::Relaxed);
+        let res = ureq::get(&url).call().map_err(|e| e.to_string())?;
+        let total = res.header("content-length").and_then(|v| v.parse::<u64>().ok()).unwrap_or(0);
+        DOWNLOAD_TOTAL.store(total, Ordering::Relaxed);
+        let mut reader = res.into_reader();
+        let mut bytes: Vec<u8> = Vec::with_capacity(total as usize);
+        let mut chunk = [0u8; 64 * 1024];
+        loop {
+            let n = reader.read(&mut chunk).map_err(|e| e.to_string())?;
+            if n == 0 {
+                break;
+            }
+            bytes.extend_from_slice(&chunk[..n]);
+            DOWNLOADED.store(bytes.len() as u64, Ordering::Relaxed);
+        }
+        Ok(tauri::ipc::Response::new(bytes))
+    })
+    .await
+    .map_err(|e| e.to_string())?
+}
+
+/// Bytes downloaded and bytes in all (0 when unknown) for `download_release`.
+#[cfg(all(mobile, not(target_os = "android")))]
+#[tauri::command]
+fn download_progress() -> (u64, u64) {
+    use std::sync::atomic::Ordering;
+    (DOWNLOADED.load(Ordering::Relaxed), DOWNLOAD_TOTAL.load(Ordering::Relaxed))
+}
+
 /// The iPhone and iPad: the page only.
 #[cfg(all(mobile, not(target_os = "android")))]
 #[tauri::mobile_entry_point]
@@ -424,7 +470,7 @@ pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_opener::init())
         .plugin(tauri_plugin_dialog::init())
-        .invoke_handler(tauri::generate_handler![ios_sideloader])
+        .invoke_handler(tauri::generate_handler![ios_sideloader, download_release, download_progress])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");
 }

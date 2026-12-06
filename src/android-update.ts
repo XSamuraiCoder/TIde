@@ -64,23 +64,21 @@ function progressDialog(title: string) {
 /** Downloads the IPA inside TIde (the API's asset address allows cross-site reads, and redirects to the file) and
  * hands it to the share sheet, which has "Save to Files" and the sideloading apps. Used inside LiveContainer, where
  * opening LiveContainer's own link from the app it is running does nothing. */
-async function downloadIpa(asset: { name: string; url: string; browser_download_url: string }, dlg: ReturnType<typeof progressDialog>) {
+async function downloadIpa(asset: { name: string; browser_download_url: string }, dlg: ReturnType<typeof progressDialog>) {
   dlg.lock(true);
   dlg.say("Starting…");
   try {
-    const res = await fetch(asset.url, { headers: { Accept: "application/octet-stream" } });
-    if (!res.ok || !res.body) throw new Error(`GitHub answered ${res.status}`);
-    const total = Number(res.headers.get("content-length")) || 0;
-    const reader = res.body.getReader();
-    const parts: Uint8Array[] = [];
-    let done = 0;
-    for (;;) {
-      const { value, done: end } = await reader.read();
-      if (end) break;
-      parts.push(value); done += value.length;
-      dlg.say(total ? `${Math.floor((done / total) * 100)}%: ${megabytes(done)} of ${megabytes(total)}` : megabytes(done), total ? (done / total) * 100 : null);
-    }
-    const file = new File(parts as BlobPart[], asset.name, { type: "application/octet-stream" });
+    const { invoke } = await import("@tauri-apps/api/core");
+    // The app downloads it (download_release in lib.rs) while this polls how far it is.
+    const timer = setInterval(() => {
+      void invoke<[number, number]>("download_progress").then(([done, total]) => {
+        dlg.say(total ? `${Math.floor((done / total) * 100)}%: ${megabytes(done)} of ${megabytes(total)}` : megabytes(done), total ? (done / total) * 100 : null);
+      }).catch(() => undefined);
+    }, 300);
+    let bytes: ArrayBuffer;
+    try { bytes = await invoke<ArrayBuffer>("download_release", { url: asset.browser_download_url }); } finally { clearInterval(timer); }
+    const parts = [bytes];
+    const file = new File(parts, asset.name, { type: "application/octet-stream" });
     dlg.lock(false);
     dlg.say("Downloaded. Choose where to put it: save it to Files, then in LiveContainer tap + and pick it to install over this app.", 100);
     dlg.button("Save or share the file", () => {
