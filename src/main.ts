@@ -19,7 +19,7 @@ import { PY_CATALOG, watchPython } from "./py2ez80-support";
 import { TI_PYTHON_CATALOG } from "./tipython-support";
 import { ASM_CATALOG, ASM_LANG } from "./asm-support";
 import { getVersion as appVersion } from "@tauri-apps/api/app";
-import { ANDROID_APP, IOS_APP, PHONE_APP, PHONE_QUERY } from "./platform";
+import { ANDROID_APP, PHONE_APP, PHONE_QUERY } from "./platform";
 import * as extUi from "./ext-ui";
 import { webFs } from "./webfs";
 import { downloadExtension, fetchIndex } from "./extension-index";
@@ -61,7 +61,7 @@ import {
  */
 const updater = import.meta.env.MODE === "web" ? null : () => import("./updater");
 const checkForUpdate = (say: (text: string) => void, quiet = false) =>
-  ANDROID_APP ? import("./android-update").then((u) => u.checkAndroidUpdate(say, quiet)) : IOS_APP ? Promise.resolve() : updater ? updater().then((u) => u.checkForUpdate(say, quiet)) : Promise.resolve();
+  PHONE_APP ? import("./android-update").then((u) => u.checkAndroidUpdate(say, quiet)) : updater ? updater().then((u) => u.checkForUpdate(say, quiet)) : Promise.resolve();
 import {
   CONFIG_DIR,
   CONFIG_FILE,
@@ -1948,7 +1948,7 @@ function settingRows(): Row[] {
     ? rows.filter(
         (r) =>
           // The Android app updates itself from GitHub's releases (android-update.ts): stable only.
-          (ANDROID_APP && r.section === "Updates" ? true : !desktopOnly.has(r.section)) &&
+          (PHONE_APP && r.section === "Updates" ? true : !desktopOnly.has(r.section)) &&
           r.label !== "Shift for permanent delete",
       )
     : rows;
@@ -5689,7 +5689,7 @@ if (fs.web || fs.android) {
     $(id).hidden = true;
 }
 
-if (fs.desktop || ANDROID_APP) {
+if (fs.desktop || PHONE_APP) {
   const version = $<HTMLButtonElement>("version");
   version.hidden = false;
   appVersion()

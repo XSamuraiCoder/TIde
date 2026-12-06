@@ -3450,6 +3450,8 @@ select:is([aria-expanded="true"]) {
    main.ts adds .phone to .app and closes the side bar after a file is picked. ── */
 @media (max-width: 700px) {
     html, body { overscroll-behavior: none; -webkit-text-size-adjust: 100%; }
+    /* The visible screen: in Safari, 100% is the page under the toolbars, which hides the bottom of the app on a small phone. */
+    @supports (height: 100dvh) { html, body, .app { height: 100dvh; } }
     .app {
         grid-template-columns: minmax(0, 1fr);
         grid-template-rows: calc(38px + env(safe-area-inset-top)) minmax(0, 1fr) calc(28px + env(safe-area-inset-bottom));
@@ -3466,7 +3468,7 @@ select:is([aria-expanded="true"]) {
     .menubar::-webkit-scrollbar { display: none; }
     .menubar-item { padding: 8px 12px; font-size: 14px; }
     .app > .workspace { grid-column: 1; grid-row: 2; }
-    .app > .side { grid-column: 1; grid-row: 2; z-index: 20; border-right: 0; }
+    .app > .side { grid-column: 1; grid-row: 2; z-index: 20; border-right: 0; overflow-y: auto; overscroll-behavior: contain; }
     .side-resize { display: none; }
     /* No bottom tab bar: the views open from the View menu (the same entries the activity bar has). */
     .app > .activity { display: none; }
