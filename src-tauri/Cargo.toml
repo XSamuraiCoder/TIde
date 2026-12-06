@@ -49,6 +49,7 @@ tar = "0.4"
 # The iPhone app's: downloads the update itself (the page can't read GitHub's download host).
 [target.'cfg(target_os = "ios")'.dependencies]
 ureq = "2"
+zip = { version = "2", default-features = false, features = ["deflate"] }
 
 [target.'cfg(target_os = "linux")'.dependencies]
 glib = "0.18"

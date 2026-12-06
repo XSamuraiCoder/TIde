@@ -422,37 +422,103 @@ static DOWNLOADED: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::
 #[cfg(all(mobile, not(target_os = "android")))]
 static DOWNLOAD_TOTAL: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
 
+/// Downloads a TIde release file into memory, counting the bytes for `download_progress`.
+#[cfg(all(mobile, not(target_os = "android")))]
+fn fetch_release(url: &str) -> Result<Vec<u8>, String> {
+    use std::io::Read;
+    use std::sync::atomic::Ordering;
+    if !url.starts_with("https://github.com/XSamuraiCoder/TIde/releases/") {
+        return Err("Not a TIde release address".into());
+    }
+    DOWNLOADED.store(0, Ordering::Relaxed);
+    DOWNLOAD_TOTAL.store(0, Ordering::Relaxed);
+    let res = ureq::get(url).call().map_err(|e| e.to_string())?;
+    let total = res.header("content-length").and_then(|v| v.parse::<u64>().ok()).unwrap_or(0);
+    DOWNLOAD_TOTAL.store(total, Ordering::Relaxed);
+    let mut reader = res.into_reader();
+    let mut bytes: Vec<u8> = Vec::with_capacity(total as usize);
+    let mut chunk = [0u8; 64 * 1024];
+    loop {
+        let n = reader.read(&mut chunk).map_err(|e| e.to_string())?;
+        if n == 0 {
+            break;
+        }
+        bytes.extend_from_slice(&chunk[..n]);
+        DOWNLOADED.store(bytes.len() as u64, Ordering::Relaxed);
+    }
+    Ok(bytes)
+}
+
 /// Downloads a TIde release file and hands the bytes to the page (which offers them to the share sheet). The page
 /// can't fetch it: GitHub's download host sends no cross-site permission. `download_progress` reports how far it is.
 #[cfg(all(mobile, not(target_os = "android")))]
 #[tauri::command]
 async fn download_release(url: String) -> Result<tauri::ipc::Response, String> {
-    use std::sync::atomic::Ordering;
-    if !url.starts_with("https://github.com/XSamuraiCoder/TIde/releases/") {
-        return Err("Not a TIde release address".into());
-    }
+    tauri::async_runtime::spawn_blocking(move || fetch_release(&url).map(tauri::ipc::Response::new))
+        .await
+        .map_err(|e| e.to_string())?
+}
+
+/// Inside LiveContainer the app is a folder (Documents/Applications/TIde.app) that LiveContainer runs. An IPA is a zip
+/// with Payload/TIde.app in it, so the new app is unpacked over this folder (each file written beside the old one,
+/// then renamed over it, so the running binary is never half written). The page then calls `quit_app`.
+#[cfg(all(mobile, not(target_os = "android")))]
+#[tauri::command]
+async fn install_in_livecontainer(url: String) -> Result<u32, String> {
     tauri::async_runtime::spawn_blocking(move || {
-        use std::io::Read;
-        DOWNLOADED.store(0, Ordering::Relaxed);
-        DOWNLOAD_TOTAL.store(0, Ordering::Relaxed);
-        let res = ureq::get(&url).call().map_err(|e| e.to_string())?;
-        let total = res.header("content-length").and_then(|v| v.parse::<u64>().ok()).unwrap_or(0);
-        DOWNLOAD_TOTAL.store(total, Ordering::Relaxed);
-        let mut reader = res.into_reader();
-        let mut bytes: Vec<u8> = Vec::with_capacity(total as usize);
-        let mut chunk = [0u8; 64 * 1024];
-        loop {
-            let n = reader.read(&mut chunk).map_err(|e| e.to_string())?;
-            if n == 0 {
-                break;
-            }
-            bytes.extend_from_slice(&chunk[..n]);
-            DOWNLOADED.store(bytes.len() as u64, Ordering::Relaxed);
+        use std::io::{Cursor, Read, Write};
+        use std::os::unix::fs::PermissionsExt;
+        let exe = std::env::current_exe().map_err(|e| e.to_string())?;
+        let app = exe.parent().ok_or("No app folder")?.to_path_buf();
+        let path = app.to_string_lossy().to_string();
+        if !path.ends_with(".app") || !path.contains("/Documents/Applications/") {
+            return Err("TIde isn't running from LiveContainer's Applications folder".to_string());
         }
-        Ok(tauri::ipc::Response::new(bytes))
+        let bytes = fetch_release(&url)?;
+        let mut zip = zip::ZipArchive::new(Cursor::new(bytes)).map_err(|e| e.to_string())?;
+        let mut written = 0u32;
+        for i in 0..zip.len() {
+            let mut entry = zip.by_index(i).map_err(|e| e.to_string())?;
+            let name = entry.name().to_string();
+            // Payload/<Name>.app/<inside>
+            let mut parts = name.splitn(3, '/');
+            let (Some("Payload"), Some(folder), Some(inside)) = (parts.next(), parts.next(), parts.next()) else { continue };
+            if !folder.ends_with(".app") || inside.is_empty() || inside.split('/').any(|p| p == ".." || p.is_empty() && !inside.ends_with('/')) {
+                continue;
+            }
+            let target = app.join(inside);
+            if entry.is_dir() || inside.ends_with('/') {
+                std::fs::create_dir_all(&target).map_err(|e| e.to_string())?;
+                continue;
+            }
+            if let Some(dir) = target.parent() {
+                std::fs::create_dir_all(dir).map_err(|e| e.to_string())?;
+            }
+            let mut data = Vec::with_capacity(entry.size() as usize);
+            entry.read_to_end(&mut data).map_err(|e| e.to_string())?;
+            let temp = target.with_extension("tide-new");
+            let mut file = std::fs::File::create(&temp).map_err(|e| e.to_string())?;
+            file.write_all(&data).map_err(|e| e.to_string())?;
+            drop(file);
+            let mode = entry.unix_mode().unwrap_or(0o644);
+            std::fs::set_permissions(&temp, std::fs::Permissions::from_mode(mode)).map_err(|e| e.to_string())?;
+            std::fs::rename(&temp, &target).map_err(|e| e.to_string())?;
+            written += 1;
+        }
+        if written == 0 {
+            return Err("The download has no app in it".to_string());
+        }
+        Ok(written)
     })
     .await
     .map_err(|e| e.to_string())?
+}
+
+/// Closes the app with exit code 0 (after an update, so LiveContainer starts the new one next time).
+#[cfg(all(mobile, not(target_os = "android")))]
+#[tauri::command]
+fn quit_app() {
+    std::process::exit(0);
 }
 
 /// Bytes downloaded and bytes in all (0 when unknown) for `download_release`.
@@ -470,7 +536,7 @@ pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_opener::init())
         .plugin(tauri_plugin_dialog::init())
-        .invoke_handler(tauri::generate_handler![ios_sideloader, download_release, download_progress])
+        .invoke_handler(tauri::generate_handler![ios_sideloader, download_release, download_progress, install_in_livecontainer, quit_app])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");
 }

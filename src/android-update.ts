@@ -93,6 +93,31 @@ async function downloadIpa(asset: { name: string; browser_download_url: string }
   }
 }
 
+/** Inside LiveContainer: the app unpacks the new IPA over its own folder (install_in_livecontainer in lib.rs), then
+ * closes with exit code 0; the next launch from LiveContainer is the new version. If it isn't running from there,
+ * or anything fails, the IPA goes to the share sheet instead. */
+async function installInLiveContainer(asset: { name: string; browser_download_url: string }, dlg: ReturnType<typeof progressDialog>) {
+  const { invoke } = await import("@tauri-apps/api/core");
+  dlg.lock(true);
+  dlg.say("Starting…");
+  const timer = setInterval(() => {
+    void invoke<[number, number]>("download_progress").then(([done, total]) => {
+      dlg.say(total ? `${Math.floor((done / total) * 100)}%: ${megabytes(done)} of ${megabytes(total)}` : megabytes(done), total ? (done / total) * 100 : null);
+    }).catch(() => undefined);
+  }, 300);
+  try {
+    await invoke<number>("install_in_livecontainer", { url: asset.browser_download_url });
+  } catch (err) {
+    clearInterval(timer);
+    dlg.say(`Couldn't install it in LiveContainer: ${err}. Downloading the file instead.`);
+    await downloadIpa(asset, dlg);
+    return;
+  }
+  clearInterval(timer);
+  dlg.say("Installed. TIde is closing: open it again from LiveContainer.", 100);
+  setTimeout(() => void invoke("quit_app"), 2000);
+}
+
 const megabytes = (n: number) => `${(n / 1048576).toFixed(1)} MB`;
 
 /** Checks for a newer release. On start-up (`quiet`) it says nothing unless one is found and skips a declined version. */
@@ -151,7 +176,7 @@ export async function checkAndroidUpdate(report: (text: string) => void, quiet =
       try { localStorage.setItem(INSTALLER_PREF, which); } catch { /* storage unavailable */ }
       const label = schemes[which]?.[0] ?? "the browser";
       const dlg = progressDialog(`Updating to TIde ${version}`);
-      if (which === "livecontainer") { await downloadIpa(apk, dlg); return; }
+      if (which === "livecontainer") { await installInLiveContainer(apk, dlg); return; }
       dlg.say(which === "file" ? "Downloading the file. Open it in AltStore, Sideloadly or LiveContainer to install it." : `Opening ${label}. It downloads and installs TIde ${version}; come back when it's done.`);
       await openUrl(chosenUrl).catch((err) => {
         dlg.say(`Couldn't open ${label}: ${err}. Is it installed? You can download the file instead.`);

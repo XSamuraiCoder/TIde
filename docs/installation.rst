@@ -127,10 +127,15 @@ Updates and nightlies
 ---------------------
 
 The installed desktop app updates itself: it checks for a new release when it starts and offers it,
-with its release notes. The portable exe and the ``.app.zip`` don't update themselves. The Android
-and iPhone apps check too, but can't install by themselves: they offer to download the new APK or
-IPA, which you open the same way as the first time (an APK installs over the old one; an IPA goes
-through AltStore, Sideloadly or LiveContainer again).
+with its release notes. The portable exe and the ``.app.zip`` don't update themselves.
+
+The Android app downloads the new APK over Wi-Fi (mobile data if you choose), with a progress bar, and
+opens Android's installer, which installs it over the old one.
+
+The iPhone app asks the app it was installed with to do it: AltStore and SideStore open with the IPA's
+link and install it over the old TIde. Inside LiveContainer the app downloads the IPA itself, with a
+progress bar, unpacks the app over its own folder in LiveContainer's Applications, and closes. Open TIde
+again from LiveContainer to run the new version. If that fails it offers the IPA to the share sheet.
 
 **Settings → Updates → Update channel** switches to **Nightly**: every build of TIde's ``main``
 branch, with the newest changes before they're released. A nightly is numbered after the release it
