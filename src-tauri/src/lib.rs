@@ -459,6 +459,36 @@ async fn download_release(url: String) -> Result<tauri::ipc::Response, String> {
         .map_err(|e| e.to_string())?
 }
 
+/// TIde's own folder in LiveContainer's Applications. LiveContainer loads a guest app inside its own process, so the
+/// executable path can be LiveContainer's: then look for TIde in the Applications folder near the home folders
+/// (LC_HOME_PATH is LiveContainer's; HOME is the guest's, inside LiveContainer's Documents).
+#[cfg(all(mobile, not(target_os = "android")))]
+fn livecontainer_app() -> Result<std::path::PathBuf, String> {
+    use std::path::{Path, PathBuf};
+    let is_tide = |dir: &Path| {
+        let plist = std::fs::read(dir.join("Info.plist")).unwrap_or_default();
+        plist.windows(13).any(|w| w == b"com.tide.tide")
+    };
+    let exe = std::env::current_exe().unwrap_or_default();
+    if let Some(dir) = exe.parent() {
+        if dir.extension().is_some_and(|e| e == "app") && is_tide(dir) && dir.to_string_lossy().contains("/Applications/") {
+            return Ok(dir.to_path_buf());
+        }
+    }
+    let homes: Vec<PathBuf> = ["LC_HOME_PATH", "HOME", "CFFIXED_USER_HOME"].iter().filter_map(std::env::var_os).map(PathBuf::from).collect();
+    for home in &homes {
+        for base in home.ancestors().take(6) {
+            for apps in [base.join("Applications"), base.join("Documents/Applications")] {
+                let Ok(entries) = std::fs::read_dir(&apps) else { continue };
+                if let Some(found) = entries.flatten().map(|e| e.path()).find(|p| p.extension().is_some_and(|e| e == "app") && is_tide(p)) {
+                    return Ok(found);
+                }
+            }
+        }
+    }
+    Err(format!("TIde's folder in LiveContainer wasn't found. Running from {}; home folders {:?}", exe.display(), homes))
+}
+
 /// Inside LiveContainer the app is a folder (Documents/Applications/TIde.app) that LiveContainer runs. An IPA is a zip
 /// with Payload/TIde.app in it, so the new app is unpacked over this folder (each file written beside the old one,
 /// then renamed over it, so the running binary is never half written). The page then calls `quit_app`.
@@ -468,12 +498,7 @@ async fn install_in_livecontainer(url: String) -> Result<u32, String> {
     tauri::async_runtime::spawn_blocking(move || {
         use std::io::{Cursor, Read, Write};
         use std::os::unix::fs::PermissionsExt;
-        let exe = std::env::current_exe().map_err(|e| e.to_string())?;
-        let app = exe.parent().ok_or("No app folder")?.to_path_buf();
-        let path = app.to_string_lossy().to_string();
-        if !path.ends_with(".app") || !path.contains("/Documents/Applications/") {
-            return Err("TIde isn't running from LiveContainer's Applications folder".to_string());
-        }
+        let app = livecontainer_app()?;
         let bytes = fetch_release(&url)?;
         let mut zip = zip::ZipArchive::new(Cursor::new(bytes)).map_err(|e| e.to_string())?;
         let mut written = 0u32;

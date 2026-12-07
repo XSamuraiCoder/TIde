@@ -95,7 +95,7 @@ async function downloadIpa(asset: { name: string; browser_download_url: string }
 
 /** Inside LiveContainer: the app unpacks the new IPA over its own folder (install_in_livecontainer in lib.rs), then
  * closes with exit code 0; the next launch from LiveContainer is the new version. If it isn't running from there,
- * or anything fails, the IPA goes to the share sheet instead. */
+ * or anything fails, it says why and offers the IPA for the share sheet. */
 async function installInLiveContainer(asset: { name: string; browser_download_url: string }, dlg: ReturnType<typeof progressDialog>) {
   const { invoke } = await import("@tauri-apps/api/core");
   dlg.lock(true);
@@ -109,8 +109,10 @@ async function installInLiveContainer(asset: { name: string; browser_download_ur
     await invoke<number>("install_in_livecontainer", { url: asset.browser_download_url });
   } catch (err) {
     clearInterval(timer);
-    dlg.say(`Couldn't install it in LiveContainer: ${err}. Downloading the file instead.`);
-    await downloadIpa(asset, dlg);
+    // Keep the reason on screen (it says where TIde is running from); the file is a button away.
+    dlg.lock(false);
+    dlg.say(`Couldn't install it in LiveContainer: ${err}`);
+    dlg.button("Get the file instead", () => void downloadIpa(asset, dlg), true);
     return;
   }
   clearInterval(timer);
