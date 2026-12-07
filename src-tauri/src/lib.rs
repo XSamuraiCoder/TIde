@@ -533,6 +533,16 @@ async fn install_in_livecontainer(url: String) -> Result<u32, String> {
         if written == 0 {
             return Err("The download has no app in it".to_string());
         }
+        // The new binary isn't patched or signed for LiveContainer. LiveContainer does both at the next launch when
+        // its record of the app (LCAppInfo.plist, LCPatchRevision) is out of date, so mark it that way.
+        let record = app.join("LCAppInfo.plist");
+        if record.exists() {
+            let mut info = plist::Value::from_file(&record).map_err(|e| e.to_string())?;
+            if let Some(info) = info.as_dictionary_mut() {
+                info.insert("LCPatchRevision".into(), plist::Value::Integer((-1i64).into()));
+            }
+            info.to_file_binary(&record).map_err(|e| e.to_string())?;
+        }
         Ok(written)
     })
     .await
