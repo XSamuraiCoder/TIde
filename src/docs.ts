@@ -4,6 +4,7 @@ import { BLOCKS, COMMANDS, usage, type Command } from "./commands";
 import { OTHER_COMMANDS, SYMBOL_ENTRIES, isCeOnly } from "./language";
 import { TI_CATEGORIES } from "./ti-docs";
 import { C_LIBRARY, C_SNIPPETS } from "./c-support";
+import { cParamDoc, parameters, pyParamDoc } from "./param-docs";
 import { PY_LIBRARY, PY_SNIPPETS } from "./py2ez80-support";
 import { ASM_LIBRARY, ASM_SNIPPETS } from "./asm-support";
 import { TI_PYTHON_SNIPPETS } from "./tipython-support";
@@ -44,12 +45,18 @@ export const DOCS: DocLang[] = [
   {
     id: "c", label: "C libraries",
     intro: "Every public function of the CE C toolchain's libraries, with the header's description. Include the library's header to use them.",
-    groups: [snippets(C_SNIPPETS), ...C_LIBRARY.map(g => ({ group: g.group, entries: g.entries.map(e => ({ name: e.name, usage: [e.sig], doc: e.doc })) }))],
+    groups: [snippets(C_SNIPPETS), ...C_LIBRARY.map(g => ({ group: g.group, entries: g.entries.map(e => ({
+      name: e.name, usage: [e.sig], doc: e.doc,
+      params: parameters(e.sig).map(p => ({ name: p, doc: cParamDoc(e.name, p) })),
+    })) }))],
   },
   {
     id: "python", label: "py2ez80",
     intro: "The Python subset that py2ez80 turns into C: its built-ins and the graphics, math and random modules.",
-    groups: [snippets(PY_SNIPPETS), ...PY_LIBRARY.map(g => ({ group: g.group, entries: g.entries.map(e => ({ name: e.name, usage: [e.sig], doc: e.doc })) }))],
+    groups: [snippets(PY_SNIPPETS), ...PY_LIBRARY.map(g => ({ group: g.group, entries: g.entries.map(e => ({
+      name: e.name, usage: [e.sig], doc: e.doc,
+      params: e.params.map(p => ({ name: p, doc: pyParamDoc(e.name, p) })),
+    })) }))],
   },
   {
     id: "tipython", label: "TI-Python",
@@ -124,7 +131,7 @@ export function createDocs(root: HTMLElement): DocsView {
           ...(e.usage.length ? [el("pre", {}, e.usage.join("\n"))] : []),
           el("p", {}, ...rich(e.doc)),
           ...(e.params?.length ? [el("ul", {}, ...e.params.map(p =>
-            el("li", {}, el("code", {}, p.name), p.optional ? " (optional)" : "", ": ", p.doc)))] : []),
+            el("li", {}, el("code", {}, p.name), p.optional ? " (optional)" : "", ...(p.doc ? [": ", ...rich(p.doc)] : []))))] : []),
         )),
       )) : [el("p", { className: "hint" }, "Nothing matches.")]),
     );
