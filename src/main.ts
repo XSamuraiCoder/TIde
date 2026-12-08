@@ -5764,7 +5764,7 @@ store
 applyEditorMode();
 showPane("files");
 renderTree();
-if (PHONE_APP || window.matchMedia(PHONE_QUERY).matches) extUi.useHtmlDropdowns();
+extUi.useHtmlDropdowns();
 if (PHONE_APP) setTimeout(() => void checkJit(), 4000); // once things have settled, so the test isn't slowed by start-up
 
 // Desktop builds check their update channel for an update; the status bar shows the version and

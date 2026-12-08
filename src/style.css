@@ -3566,3 +3566,6 @@ select:is([aria-expanded="true"]) {
     .docs-head { gap: 6px; }
     .docs-calcs { padding-bottom: 6px; }
 }
+
+/* TIde's own dropdown lists (ext-ui.ts): the select shows the value but takes no taps, so the system's picker never opens. */
+html.html-dropdowns select:not([multiple]) { pointer-events: none; }

@@ -169,45 +169,47 @@ function stack() {
   }
 }
 
-/** On a phone, a `<select>` opens the system's own picker, which looks different on every phone and can't be
- * styled or read the same way. Open TIde's own list instead and put the choice back in the select. */
+/** A `<select>` opens the system's own picker, which looks different on every system and can't be styled. TIde
+ * shows its own list instead and puts the choice back in the select. The select takes no taps at all (a class
+ * on the page, style.css): iOS opens its picker whatever a touch handler cancels, so the tap has to land on
+ * what's around it. For the same reason nothing here gives the select focus after a tap. */
 export function useHtmlDropdowns(): void {
+  document.documentElement.classList.add("html-dropdowns");
+  let showing = false;
   const open = async (select: HTMLSelectElement) => {
-    if (select.disabled || select.multiple) return;
+    if (showing || select.disabled || select.multiple) return;
+    showing = true;
     const items = [...select.options].filter((o) => !o.hidden).map((o) => ({ label: o.textContent ?? o.value, value: o.value, detail: o.disabled ? "Unavailable" : undefined }));
-    const label = select.getAttribute("aria-label") || select.labels?.[0]?.textContent?.trim() || undefined;
-    const chosen = await pick(items, { title: label, placeholder: "Type to filter", selected: select.value });
-    if (chosen === undefined || chosen === select.value) { select.focus(); return; }
+    const label = select.getAttribute("aria-label") || select.title || select.labels?.[0]?.textContent?.trim() || undefined;
+    const chosen = await pick(items, { title: label, placeholder: "Type to filter", selected: select.value }).finally(() => { showing = false; });
+    if (chosen === undefined || chosen === select.value) return;
     select.value = String(chosen);
     select.dispatchEvent(new Event("input", { bubbles: true }));
     select.dispatchEvent(new Event("change", { bubbles: true }));
-    select.focus();
   };
-  const selectAt = (e: Event) => {
-    const select = (e.target as Element | null)?.closest?.("select");
-    return select instanceof HTMLSelectElement && !select.multiple ? select : null;
+  /** The select a click was meant for: the one under the point inside what was hit, or the one its label names. */
+  const clicked = (e: MouseEvent): HTMLSelectElement | undefined => {
+    const target = e.target as Element | null;
+    if (!target?.querySelectorAll) return undefined;
+    const under = [...target.querySelectorAll("select")].find((s) => {
+      const r = s.getBoundingClientRect();
+      return r.width > 0 && e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom;
+    });
+    const named = target.closest("label")?.control;
+    return under ?? (named instanceof HTMLSelectElement ? named : undefined);
   };
-  // iOS opens its picker whatever pointerdown does: only cancelling the touch itself stops it. A touch that moved
-  // was a scroll that started on the box, not a tap.
-  let start: { x: number; y: number } | null = null;
-  document.addEventListener("touchstart", (e) => { start = { x: e.touches[0].clientX, y: e.touches[0].clientY }; }, { capture: true, passive: true });
-  document.addEventListener("touchend", (e) => {
-    const select = selectAt(e);
-    const t = e.changedTouches[0];
-    if (!select || !start || Math.hypot(t.clientX - start.x, t.clientY - start.y) > 10) return;
-    e.preventDefault();
+  document.addEventListener("click", (e) => {
+    const select = clicked(e);
+    if (!select || select.multiple) return;
+    e.preventDefault(); // a label would otherwise pass the click, and focus, on to the select
     void open(select);
-  }, { capture: true, passive: false });
-  // A mouse (a narrow desktop window).
-  document.addEventListener("mousedown", (e) => {
-    const select = selectAt(e);
-    if (select) {
-      e.preventDefault();
-      void open(select);
-    }
   }, true);
   document.addEventListener("keydown", (e) => {
     const select = e.target instanceof HTMLSelectElement ? e.target : null;
     if (select && (e.key === " " || e.key === "Enter" || e.key === "ArrowDown" || e.key === "ArrowUp")) { e.preventDefault(); void open(select); }
   }, true);
+  // iOS also opens its picker when the keyboard's arrows move to a select.
+  if (window.matchMedia("(pointer: coarse)").matches) {
+    document.addEventListener("focusin", (e) => { if (e.target instanceof HTMLSelectElement) e.target.blur(); }, true);
+  }
 }
