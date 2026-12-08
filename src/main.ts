@@ -5190,7 +5190,7 @@ window.addEventListener("keydown", (e) => {
   if (!els.run.hidden) void runInEmulator();
 });
 $("act-files").addEventListener("click", () => showPane("files", true));
-$("act-docs").addEventListener("click", () => showPane("docs", true));
+$("act-docs").addEventListener("click", () => openDocs());
 $("act-scm").addEventListener("click", () => showPane("scm", true));
 $("act-ext").addEventListener("click", () => showPane("ext", true));
 $("act-calc").addEventListener(
@@ -5423,7 +5423,7 @@ function viewMenu(): MenuItem[] {
     // The phone layout has no bottom view bar, so the calculator opens from here too.
     { label: "Calculator", run: () => $("act-calc").click() },
     ...(fs.desktop ? [{ label: "Source Control", shortcut: "Ctrl+Shift+G", run: () => showPane("scm") }] : []),
-    { label: "Docs", shortcut: "Ctrl+Shift+J", run: () => showPane("docs") },
+    { label: "Docs", shortcut: "Ctrl+Shift+J", run: () => openDocs() },
     { label: "Extensions", shortcut: "Ctrl+Shift+X", run: () => showPane("ext") },
     { label: "Side bar", shortcut: "Ctrl+B", checked: sideShown, run: () => showPane(pane, true) },
     "-",
