@@ -36,7 +36,9 @@ function modal<T>(build: (finish: (value: T | undefined) => void) => { dialog: H
 }
 
 /** A list to choose from, with a filter box. Resolves with the item's value (or the string chosen). */
-export function pick(items: (string | PickItem)[], opts: { title?: string; placeholder?: string } = {}): Promise<unknown> {
+export function pick(items: (string | PickItem)[], opts: { title?: string; placeholder?: string; selected?: unknown } = {}): Promise<unknown> {
+  // With a finger there is no double click: one tap chooses, and the keyboard doesn't jump up over the list.
+  const touch = window.matchMedia("(pointer: coarse)").matches;
   const all: PickItem[] = items.map(i => (typeof i === "string" ? { label: i, value: i } : { ...i, label: String(i.label) }));
   return modal<unknown>(finish => {
     const filter = el("input", { type: "search", placeholder: opts.placeholder ?? "Type to filter", className: "ext-pick-filter" });
@@ -58,12 +60,12 @@ export function pick(items: (string | PickItem)[], opts: { title?: string; place
       list.replaceChildren(...(shown.length
         ? shown.map((item, i) => {
             const row = el("div", { className: "chooser-item", role: "option" }, el("strong", {}, item.label), ...(item.detail ? [el("span", {}, item.detail)] : []));
-            row.addEventListener("click", () => select(i));
+            row.addEventListener("click", () => (touch ? finish(valueOf(item)) : select(i)));
             row.addEventListener("dblclick", () => finish(valueOf(item)));
             return row;
           })
         : [el("p", { className: "chooser-empty" }, "Nothing matches.")]));
-      select(0);
+      select(Math.max(0, shown.findIndex(i => opts.selected !== undefined && valueOf(i) === opts.selected)));
     };
     filter.addEventListener("input", render);
     filter.addEventListener("keydown", e => {
@@ -72,11 +74,13 @@ export function pick(items: (string | PickItem)[], opts: { title?: string; place
     });
     ok.addEventListener("click", () => shown[at] && finish(valueOf(shown[at])));
     cancel.addEventListener("click", () => finish(undefined));
+    filter.hidden = touch && all.length <= 12;
+    ok.hidden = touch;
     render();
     const dialog = el("dialog", { className: "update-dialog chooser ext-dialog" },
       ...(opts.title ? [el("h2", {}, opts.title)] : []), filter, list,
       el("div", { className: "actions" }, el("span", { className: "spacer" }), cancel, ok));
-    return { dialog, focus: filter };
+    return { dialog, focus: touch ? list : filter };
   });
 }
 
@@ -172,7 +176,7 @@ export function useHtmlDropdowns(): void {
     if (select.disabled || select.multiple) return;
     const items = [...select.options].filter((o) => !o.hidden).map((o) => ({ label: o.textContent ?? o.value, value: o.value, detail: o.disabled ? "Unavailable" : undefined }));
     const label = select.getAttribute("aria-label") || select.labels?.[0]?.textContent?.trim() || undefined;
-    const chosen = await pick(items, { title: label, placeholder: "Type to filter" });
+    const chosen = await pick(items, { title: label, placeholder: "Type to filter", selected: select.value });
     if (chosen === undefined || chosen === select.value) { select.focus(); return; }
     select.value = String(chosen);
     select.dispatchEvent(new Event("input", { bubbles: true }));

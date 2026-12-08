@@ -3547,3 +3547,22 @@ select:is([aria-expanded="true"]) {
 
 /* TIde's own question windows: keep the line breaks of a longer question. */
 .ext-dialog p { white-space: pre-line; overflow-wrap: anywhere; }
+
+/* Dialogs' titles keep clear of what follows. */
+.ext-dialog h2 { margin-bottom: 10px; }
+@media (max-width: 700px) {
+    /* Extensions on a phone: the description gets two lines across the whole row, and Install sits by the author. */
+    .ext { position: relative; align-items: flex-start; padding-block: 12px; }
+    .ext-icon { width: 40px; height: 40px; flex: none; }
+    .ext-body { min-width: 0; }
+    .ext-name { font-size: 14px; white-space: normal; }
+    .ext-desc { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; white-space: normal; overflow: hidden; line-height: 1.4; margin-top: 2px; }
+    .ext.open .ext-desc { display: block; }
+    .ext-pub { min-height: 36px; display: flex; align-items: center; margin-top: 4px; }
+    .ext-top > :not(.ext-name) { position: absolute; right: 12px; bottom: 12px; }
+    .ext-more { padding-bottom: 40px; }
+    .ext .ext-install { min-height: 34px; padding: 0 16px; font-size: 13px; }
+    #pane-ext .side-title { font-size: 15px; font-weight: 600; color: var(--ink); }
+    .docs-head { gap: 6px; }
+    .docs-calcs { padding-bottom: 6px; }
+}
