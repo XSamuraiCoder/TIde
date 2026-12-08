@@ -4,7 +4,7 @@ import { BLOCKS, COMMANDS, usage, type Command } from "./commands";
 import { OTHER_COMMANDS, SYMBOL_ENTRIES, isCeOnly } from "./language";
 import { TI_CATEGORIES } from "./ti-docs";
 import { C_LIBRARY, C_SNIPPETS } from "./c-support";
-import { cParamDoc, parameters, pyParamDoc } from "./param-docs";
+import { cParamDoc, paramName, parameters, pyParamDoc } from "./param-docs";
 import { PY_LIBRARY, PY_SNIPPETS } from "./py2ez80-support";
 import { ASM_LIBRARY, ASM_SNIPPETS } from "./asm-support";
 import { TI_PYTHON_SNIPPETS } from "./tipython-support";
@@ -93,6 +93,23 @@ function rich(text: string): (Node | string)[] {
   return text.split(/`([^`]+)`/).map((part, i) => (i % 2 ? el("code", {}, part) : part));
 }
 
+/** The signature with the entry's own name picked out. */
+function signatureText(usage: string, name: string): (Node | string)[] {
+  const key = name.replace(/\($/, "");
+  const at = key ? usage.indexOf(key) : -1;
+  return at < 0 ? [usage] : [usage.slice(0, at), el("b", {}, key), usage.slice(at + key.length)];
+}
+
+/** A parameter: its name, its type where the declaration has one, and what it is. */
+function parameterRow(p: { name: string; doc: string; optional?: boolean }): Node[] {
+  const name = paramName(p.name);
+  const type = name !== p.name && !p.name.includes("(") ? p.name.slice(0, p.name.lastIndexOf(name)).trim() : p.name.includes("(") ? p.name : "";
+  return [
+    el("dt", {}, el("code", {}, name), ...(type ? [el("span", { className: "type" }, type)] : []), ...(p.optional ? [el("span", { className: "type" }, "optional")] : [])),
+    el("dd", {}, ...rich(p.doc)),
+  ];
+}
+
 export interface DocsView {
   /** Shows a language's page, at the named entry if given. `root` must be on the page already. */
   open(lang?: DocLangId, name?: string): void;
@@ -105,7 +122,20 @@ export function createDocs(root: HTMLElement): DocsView {
   const search = el("input", { type: "search", placeholder: "Search these docs…", spellcheck: false });
   const jump = el("select", { title: "Jump to a section" });
   const body = el("div", { className: "docs-body", tabIndex: -1 });
-  root.replaceChildren(el("div", { className: "docs-head" }, tabs, el("div", { className: "docs-tools" }, search, jump)), body);
+  const nav = el("nav", { className: "docs-nav", ariaLabel: "Sections" });
+  root.replaceChildren(el("div", { className: "docs-head" }, tabs, el("div", { className: "docs-tools" }, search, jump)), el("div", { className: "docs-main" }, nav, body));
+
+  /** Marks the section being read in the list at the side. */
+  const mark = () => {
+    const sections = [...body.querySelectorAll<HTMLElement>("section")];
+    const top = body.getBoundingClientRect().top + 60;
+    const here = sections.filter(x => x.getBoundingClientRect().top <= top).pop() ?? sections[0];
+    for (const b of nav.querySelectorAll("button")) {
+      if (b.dataset.to === here?.id) b.setAttribute("aria-current", "true");
+      else b.removeAttribute("aria-current");
+    }
+  };
+  body.addEventListener("scroll", mark, { passive: true });
 
   function render() {
     const page = DOCS.find(l => l.id === lang)!;
@@ -121,6 +151,12 @@ export function createDocs(root: HTMLElement): DocsView {
     const count = groups.reduce((n, g) => n + g.entries.length, 0);
 
     jump.replaceChildren(el("option", { value: "" }, "Jump to…"), ...groups.map(g => el("option", { value: slug(g.group) }, `${g.group} (${g.entries.length})`)));
+    nav.replaceChildren(...groups.map(g => {
+      const b = el("button", { type: "button", onclick: () => document.getElementById(`docs-${slug(g.group)}`)?.scrollIntoView({ block: "start" }) },
+        el("span", {}, g.group), el("span", { className: "count" }, String(g.entries.length)));
+      b.dataset.to = `docs-${slug(g.group)}`;
+      return b;
+    }));
     body.replaceChildren(
       el("h1", {}, page.label),
       el("p", { className: "docs-intro" }, page.intro, " ", el("span", { className: "hint" }, q ? `${count} matching.` : `${count} entries.`)),
@@ -128,13 +164,13 @@ export function createDocs(root: HTMLElement): DocsView {
         el("h2", {}, g.group),
         ...g.entries.map(e => el("article", { className: "docs-entry", id: `docs-${lang}-${slug(e.name)}` },
           el("h3", {}, el("code", {}, e.name), ...(e.tags ?? []).map(t => el("span", { className: "tag" }, t))),
-          ...(e.usage.length ? [el("pre", {}, e.usage.join("\n"))] : []),
-          el("p", {}, ...rich(e.doc)),
-          ...(e.params?.length ? [el("ul", {}, ...e.params.map(p =>
-            el("li", {}, el("code", {}, p.name), p.optional ? " (optional)" : "", ...(p.doc ? [": ", ...rich(p.doc)] : []))))] : []),
+          el("p", { className: "docs-what" }, ...rich(e.doc)),
+          ...(e.usage.length ? [el("pre", {}, ...(e.usage.length === 1 ? signatureText(e.usage[0], e.name) : [e.usage.join("\n")]))] : []),
+          ...(e.params?.length ? [el("dl", { className: "docs-params" }, ...e.params.flatMap(parameterRow))] : []),
         )),
       )) : [el("p", { className: "hint" }, "Nothing matches.")]),
     );
+    mark();
   }
 
   search.addEventListener("input", () => { render(); body.scrollTop = 0; });
