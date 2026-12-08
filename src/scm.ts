@@ -1,3 +1,4 @@
+import { confirmBox } from "./ext-ui";
 // The Source Control view: git status of the open folder, staging, commit, push and pull.
 // The markup is in index.html; this fills in the file lists and runs the git commands.
 import { fs, gitTop, type GitBranch, type GitFile, type GitResult, type GitStatus } from "./store";
@@ -129,7 +130,7 @@ export function createScm(opts: {
     const deletes = untracked.length
       ? untracked.length === files.length ? " It's untracked, so it will be deleted." : ` ${untracked.length} untracked will be deleted.`
       : "";
-    if (!confirm(`Discard the changes to ${what}? This can't be undone.${files.length === 1 ? deletes : deletes.replace("It's", "They're")}`)) return;
+    if (!await confirmBox(`Discard the changes to ${what}? This can't be undone.${files.length === 1 ? deletes : deletes.replace("It's", "They're")}`)) return;
     await run("Discarding", r => fs.git.discard(r, tracked, untracked), `Discarded the changes to ${what}`);
   }
 
@@ -150,7 +151,7 @@ export function createScm(opts: {
   async function commit(amend = false) {
     const message = ui.message.value.trim();
     if (amend) {
-      if (!confirm(message ? "Replace the last commit with one that has the staged changes too, and this message?" : "Add the staged changes to the last commit, keeping its message?")) return;
+      if (!await confirmBox(message ? "Replace the last commit with one that has the staged changes too, and this message?" : "Add the staged changes to the last commit, keeping its message?")) return;
       await run("Amending", r => fs.git.commit(r, message, true), "Amended the last commit");
       const after = await fs.git.status(opts.root() ?? "").catch(() => null);
       if (after && !after.files.some(f => f.index !== " " && f.index !== "?")) ui.message.value = "";

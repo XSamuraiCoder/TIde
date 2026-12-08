@@ -3,7 +3,7 @@
 // it; opening the download installs it over this app (every release is signed with the same key,
 // see the Android job in build.yml). The desktop app's updater (updater.ts) doesn't exist on Android.
 import { getVersion } from "@tauri-apps/api/app";
-import { ask } from "@tauri-apps/plugin-dialog";
+import { confirmBox } from "./ext-ui";
 import { openUrl } from "@tauri-apps/plugin-opener";
 import { settings } from "./settings";
 import { IOS_APP } from "./platform";
@@ -155,7 +155,7 @@ export async function checkAndroidUpdate(report: (text: string) => void, quiet =
       const store = stores[which];
       const how = which === "livecontainer" ? "Install it in LiveContainer?" : store ? `Install it with ${store[0]}?` : "Download it? Then open the file in your sideloading app.";
       const ok = which === "livecontainer" ? "Update" : store ? `Update with ${store[0]}` : "Download";
-      const go = await ask(`TIde ${version} is available (you have ${current}). ${how}`, { title: "Update TIde", okLabel: ok, cancelLabel: "Not now" });
+      const go = await confirmBox(`TIde ${version} is available (you have ${current}). ${how}`, { title: "Update TIde", ok: ok, cancel: "Not now" });
       if (!go) { try { localStorage.setItem(SKIP_PREF, version); } catch { /* storage unavailable */ } return; }
       const dlg = progressDialog(`Updating to TIde ${version}`);
       if (which === "livecontainer") { await installInLiveContainer(apk, dlg); return; }
@@ -172,10 +172,10 @@ export async function checkAndroidUpdate(report: (text: string) => void, quiet =
       });
       return;
     }
-    const yes = await ask(`TIde ${version} is available (you have ${current}). Download and install it now? It keeps your projects.`, {
+    const yes = await confirmBox(`TIde ${version} is available (you have ${current}). Download and install it now? It keeps your projects.`, {
       title: "Update TIde",
-      okLabel: "Download",
-      cancelLabel: "Not now",
+      ok: "Download",
+      cancel: "Not now",
     });
     if (yes) {
       // The app's own installer (MainActivity, see build.yml) downloads it and opens Android's installer; a

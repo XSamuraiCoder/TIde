@@ -1,3 +1,4 @@
+import { input } from "./ext-ui";
 // Files in the web version. Two kinds of folders, both as paths the rest of TIde uses unchanged:
 // - real folders on your computer, opened with the browser's folder picker (Chrome and Edge), as
 //   "/<folder name>/…"; TIde remembers them (in IndexedDB) and asks to reopen them after a reload;
@@ -226,9 +227,9 @@ export const webFs = {
   /** Opens or makes a project kept in this browser's storage. */
   async pickBrowserProject(): Promise<string | null> {
     const existing = await browserProjects();
-    const name = prompt(existing.length
+    const name = (await input({ prompt: existing.length
       ? `Open a project kept in this browser (${existing.join(", ")}), or type a new name to make one:`
-      : "Name a new project, kept in this browser's storage:", existing[0] ?? "MyProject")?.trim();
+      : "Name a new project, kept in this browser's storage:", value: existing[0] ?? "MyProject" }))?.trim();
     if (!name) return null;
     if (/[\\/:*?"<>|]/.test(name)) throw new Error(`A project name can't contain \\ / : * ? " < > |`);
     await (await browserRoot()).getDirectoryHandle(name, { create: true });

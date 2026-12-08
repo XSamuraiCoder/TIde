@@ -1,3 +1,4 @@
+import { confirmBox } from "./ext-ui";
 // The calculator panel. Three emulator cores, compiled to WebAssembly and built into TIde, run here:
 // - CEmu's (WebCEmu) for the TI-84 Plus CE, which sends over the emulated USB link and launches
 //   programs the way CEmu's --launch does;
@@ -1231,7 +1232,7 @@ export function createCalc(opts: {
   async function removeRomImage(key: string) {
     const name = key.replace(/^ce\//, "");
     const value = key.startsWith("ce/") ? `ce:${name}` : `rom:${name}`;
-    if (!confirm(`Remove ${name} from TIde? The file you added it from stays where it is.`)) return;
+    if (!await confirmBox(`Remove ${name} from TIde? The file you added it from stays where it is.`)) return;
     try {
       if (choice === value) await stop();
       await fs.calc.removeRom(key);
@@ -1249,7 +1250,7 @@ export function createCalc(opts: {
   }
 
   async function removeNspireImages() {
-    if (!confirm("Remove the Nspire boot1 and flash images from TIde? The files you added them from stay where they are.")) return;
+    if (!await confirmBox("Remove the Nspire boot1 and flash images from TIde? The files you added them from stay where they are.")) return;
     try {
       if (choice === "nspire") await stop();
       await fs.calc.removeNspire();

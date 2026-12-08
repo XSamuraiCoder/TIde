@@ -179,10 +179,26 @@ export function useHtmlDropdowns(): void {
     select.dispatchEvent(new Event("change", { bubbles: true }));
     select.focus();
   };
-  document.addEventListener("pointerdown", (e) => {
+  const selectAt = (e: Event) => {
     const select = (e.target as Element | null)?.closest?.("select");
-    if (select instanceof HTMLSelectElement && !select.closest("dialog.phone-menu")) {
-      e.preventDefault(); // stops the system picker
+    return select instanceof HTMLSelectElement && !select.multiple ? select : null;
+  };
+  // iOS opens its picker whatever pointerdown does: only cancelling the touch itself stops it. A touch that moved
+  // was a scroll that started on the box, not a tap.
+  let start: { x: number; y: number } | null = null;
+  document.addEventListener("touchstart", (e) => { start = { x: e.touches[0].clientX, y: e.touches[0].clientY }; }, { capture: true, passive: true });
+  document.addEventListener("touchend", (e) => {
+    const select = selectAt(e);
+    const t = e.changedTouches[0];
+    if (!select || !start || Math.hypot(t.clientX - start.x, t.clientY - start.y) > 10) return;
+    e.preventDefault();
+    void open(select);
+  }, { capture: true, passive: false });
+  // A mouse (a narrow desktop window).
+  document.addEventListener("mousedown", (e) => {
+    const select = selectAt(e);
+    if (select) {
+      e.preventDefault();
       void open(select);
     }
   }, true);

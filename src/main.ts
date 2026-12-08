@@ -778,7 +778,7 @@ async function reopenWith(encoding: Encoding) {
   if (!doc?.encoding || !doc.hint) return;
   if (
     isDirty(doc) &&
-    !confirm(
+    !await extUi.confirmBox(
       `Reopening ${doc.label} as ${encoding.label} discards your unsaved changes. Continue?`,
     )
   )
@@ -1542,7 +1542,7 @@ function renderScripts() {
 async function importProgram(name: string, source: string) {
   if (
     names.includes(name) &&
-    !confirm(`Replace your program ${name} with the one in this file?`)
+    !await extUi.confirmBox(`Replace your program ${name} with the one in this file?`)
   )
     return;
   await store.save(name, source);
@@ -1924,8 +1924,8 @@ function settingRows(): Row[] {
       control: {
         kind: "button",
         label: "Restore defaults",
-        run: () => {
-          if (confirm("Restore every setting to its default?")) {
+        run: async () => {
+          if (await extUi.confirmBox("Restore every setting to its default?")) {
             resetSettings();
             openSettings();
           }
@@ -2077,7 +2077,7 @@ async function saveDoc(doc: Doc): Promise<boolean> {
   if (
     doc.diskChanged &&
     doc.diskChanged !== "deleted" &&
-    !confirm(
+    !await extUi.confirmBox(
       `${doc.label} changed on disk since TIde read it.\n\nSave your version over it? Cancel keeps both: File → Reload from disk shows the disk's.`,
     )
   ) {
@@ -2226,7 +2226,7 @@ async function buildProject(): Promise<boolean> {
 async function ensureEmulator(): Promise<boolean> {
   if (await fs.emulator.status()) return true;
   if (
-    !confirm(
+    !await extUi.confirmBox(
       "Running needs CEmu, the TI-84 Plus CE emulator. Download it from its GitHub releases (about 20 MB)?\n\nThe first time it starts, CEmu asks for your calculator's ROM.",
     )
   )
@@ -2537,14 +2537,19 @@ async function checkPrograms() {
   renderList();
 }
 
-function closeTab(id: string) {
+/** Tabs whose "close without saving?" question is up, so pressing Close again doesn't ask twice. */
+const closing = new Set<string>();
+function closeTab(id: string, discard = false) {
   const doc = docs.get(id);
-  if (
-    doc &&
-    isDirty(doc) &&
-    !confirm(`${doc.label} has unsaved changes. Close without saving?`)
-  )
+  if (doc && isDirty(doc) && !discard) {
+    if (closing.has(id)) return;
+    closing.add(id);
+    void extUi.confirmBox(`${doc.label} has unsaved changes. Close without saving?`, { ok: "Close", danger: true }).then((ok) => {
+      closing.delete(id);
+      if (ok) closeTab(id, true);
+    });
     return;
+  }
   const index = tabOrder.indexOf(id);
   tabOrder = tabOrder.filter((n) => n !== id);
   const view = views.get(id);
@@ -2572,7 +2577,7 @@ function closeTab(id: string) {
 }
 
 async function deleteProgram(name: string) {
-  if (!confirm(`Delete ${name}? This can't be undone.`)) return;
+  if (!await extUi.confirmBox(`Delete ${name}? This can't be undone.`)) return;
   try {
     await store.remove(name);
   } catch (err) {
@@ -4371,10 +4376,10 @@ async function deleteEntry(path: string, isDir: boolean, permanent: boolean) {
     what = isDir ? `the folder ${name} and everything in it` : name;
   const bin = navigator.userAgent.includes("Mac") ? "Trash" : "Recycle Bin";
   const ok = permanent
-    ? confirm(`Permanently delete ${what}?
+    ? await extUi.confirmBox(`Permanently delete ${what}?
 
 This can't be undone.`)
-    : confirm(`Move ${what} to the ${bin}?
+    : await extUi.confirmBox(`Move ${what} to the ${bin}?
 
 You can restore it from there.`);
   if (!ok) return;
@@ -4571,7 +4576,7 @@ async function copyInto(data: DataTransfer, dir: string) {
   );
   if (
     clash.length &&
-    !confirm(
+    !await extUi.confirmBox(
       `${clash.join(", ")} already ${clash.length === 1 ? "exists" : "exist"} in ${baseName(dir)}. Replace ${clash.length === 1 ? "it" : "them"}?`,
     )
   )
@@ -5305,11 +5310,11 @@ function fileMenu(): MenuItem[] {
     {
       label: "Reload from disk",
       disabled: !doc?.id.startsWith("file:") || !doc.encoding,
-      run: () => {
+      run: async () => {
         if (!doc) return;
         if (
           isDirty(doc) &&
-          !confirm(
+          !await extUi.confirmBox(
             `Reload ${doc.label} from disk? Your unsaved changes in it are lost.`,
           )
         )
@@ -5984,7 +5989,7 @@ async function handleLink(raw: string) {
     } else if (what === "open") {
       const path = url.searchParams.get("path");
       if (!path) return;
-      if (!confirm(`Open ${path} in TIde?`)) return;
+      if (!await extUi.confirmBox(`Open ${path} in TIde?`)) return;
       if ((await fs.readDir(path).then(() => true, () => false))) await loadProject(path);
       else await openFile({ name: baseName(path), path, isDir: false });
     }

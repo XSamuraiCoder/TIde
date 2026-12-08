@@ -1,3 +1,4 @@
+import { confirmBox } from "./ext-ui";
 // The Extensions view in the side bar: every extension with its switch, what it adds and any error,
 // plus New extension, the extensions folder and Reload in its menu.
 import { createExtension, extensions, extensionsFolder, installPackage, onExtensionsChange, packageExtension, readPackage, reloadExtensions,
@@ -123,7 +124,7 @@ export function createExtensionsView(opts: {
   async function uninstall(ext: Extension) {
     const m = ext.manifest;
     const again = Array.isArray(online) && online.some(e => e.id === ext.id) ? " You can install it again from Available." : "";
-    if (!confirm(`Uninstall ${m.name}?${opts.desktop ? " Its folder goes to the Recycle Bin." : ""}${again}`)) return;
+    if (!await confirmBox(`Uninstall ${m.name}?${opts.desktop ? " Its folder goes to the Recycle Bin." : ""}${again}`)) return;
     try {
       await uninstallExtension(ext);
       opts.say(`Uninstalled ${m.name}.`);
@@ -210,7 +211,7 @@ export function createExtensionsView(opts: {
         ...(pkg.replaces ? ["", `It replaces the installed ${pkg.replaces.manifest.name}${pkg.replaces.manifest.version ? ` ${pkg.replaces.manifest.version}` : ""}.`] : []),
         ...(m.main ? ["", "It runs its own code in TIde, with TIde's access to your files. Only install extensions you trust."] : []),
       ];
-      if (!confirm(lines.join("\n"))) return;
+      if (!await confirmBox(lines.join("\n"))) return;
       const ext = await installPackage(pkg);
       opts.say(ext.error ? `Installed ${m.name}, but it has a problem: ${ext.error}` : `Installed ${m.name}.`);
     } catch (err) {

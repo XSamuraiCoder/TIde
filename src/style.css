@@ -3541,3 +3541,6 @@ select:is([aria-expanded="true"]) {
 }
 
 #tree .revealed { outline: 1px solid var(--accent, #4da3ff); outline-offset: -1px; background: color-mix(in srgb, var(--accent, #4da3ff) 25%, transparent); }
+
+/* TIde's own question windows: keep the line breaks of a longer question. */
+.ext-dialog p { white-space: pre-line; overflow-wrap: anywhere; }
