@@ -3882,7 +3882,7 @@ function openDocs(name?: string) {
     hint: keys("Documentation for TI-BASIC, the C libraries, py2ez80 and eZ80 assembly (Ctrl+Shift+J)"),
     el: docsEl,
   });
-  docsView.open(lang, name);
+  docsView.open(lang, name, getTarget(), !!project);
 }
 
 /** The Docs view: every entry for the active tab's language. Click opens its page; Enter or + inserts it. */
@@ -4132,6 +4132,7 @@ function renderProblems() {
 
 const statusBar = document.querySelector<HTMLElement>(".status")!;
 const KIND_LABEL: Record<DocLangId, string> = {
+  z80: "z80", lua: "Lua", nspy: "Python", ndless: "Ndless",
   tibasic: "TI-BASIC",
   c: "C",
   python: "py2ez80",

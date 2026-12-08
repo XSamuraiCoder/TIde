@@ -8,8 +8,10 @@ import { cParamDoc, paramName, parameters, pyParamDoc } from "./param-docs";
 import { PY_LIBRARY, PY_SNIPPETS } from "./py2ez80-support";
 import { ASM_LIBRARY, ASM_SNIPPETS } from "./asm-support";
 import { TI_PYTHON_SNIPPETS } from "./tipython-support";
+import { LUA_DOCS, NDLESS_DOCS, NSPIRE_PY_DOCS, Z80_DOCS } from "./docs-more";
+import { TARGETS, type Target } from "./target";
 
-export type DocLangId = "tibasic" | "c" | "python" | "tipython" | "ez80";
+export type DocLangId = "tibasic" | "c" | "python" | "tipython" | "ez80" | "z80" | "lua" | "nspy" | "ndless";
 interface DocEntry { name: string; usage: string[]; doc: string; params?: Command["params"]; tags?: string[] }
 interface DocGroup { group: string; entries: DocEntry[] }
 interface DocLang { id: DocLangId; label: string; intro: string; groups: DocGroup[] }
@@ -77,7 +79,22 @@ export const DOCS: DocLang[] = [
     intro: "The CE's eZ80 instruction set, the fasmg directives the CE toolchain uses, and common TI-OS routines and addresses from ti84pceg.inc. CE programs run in ADL mode, so register pairs and addresses are 24-bit.",
     groups: [snippets(ASM_SNIPPETS), ...ASM_LIBRARY.map(g => ({ group: g.group, entries: g.entries.map(e => ({ name: e.name, usage: e.forms, doc: e.doc })) }))],
   },
+  { id: "z80", label: "z80 assembly", intro: "Assembly for the TI-83 Plus and TI-84 Plus, built with spasm-ng: the common instructions and TI-OS routines.", groups: Z80_DOCS },
+  { id: "lua", label: "Lua", intro: "TI-Nspire Lua scripts, which TIde packs into a .tns with Luna: the events, drawing and variables most scripts use.", groups: LUA_DOCS },
+  { id: "nspy", label: "Python", intro: "The Nspire's Python modules most programs use. TIde packs a .py into a .tns with Luna.", groups: NSPIRE_PY_DOCS },
+  { id: "ndless", label: "C (Ndless)", intro: "C and C++ for a TI-Nspire with Ndless: the libndls calls most programs use.", groups: NDLESS_DOCS },
 ];
+
+/** Which languages each calculator has, in tab order. */
+export const CALC_DOCS: Record<Target, DocLangId[]> = {
+  ce: ["tibasic", "c", "python", "tipython", "ez80"],
+  plus: ["tibasic", "z80"],
+  nspire: ["lua", "nspy", "ndless"],
+};
+/** The same kind of language on another calculator: C on the Nspire is Ndless, assembly on the Plus is z80. */
+const ALIKE: DocLangId[][] = [["c", "ndless"], ["tipython", "nspy", "python"], ["ez80", "z80"]];
+const forCalc = (calc: Target, lang: DocLangId): DocLangId =>
+  CALC_DOCS[calc].includes(lang) ? lang : ALIKE.find(a => a.includes(lang))?.find(l => CALC_DOCS[calc].includes(l)) ?? CALC_DOCS[calc][0];
 
 /** An id-safe form of a name that keeps ≠ and ≤ (and sin( and sinh) apart. */
 const slug = (s: string) => s.replace(/[^A-Za-z0-9]/g, c => `_${c.codePointAt(0)!.toString(16)}`);
@@ -111,19 +128,23 @@ function parameterRow(p: { name: string; doc: string; optional?: boolean }): Nod
 }
 
 export interface DocsView {
-  /** Shows a language's page, at the named entry if given. `root` must be on the page already. */
-  open(lang?: DocLangId, name?: string): void;
+  /** Shows a language's page, at the named entry if given. `root` must be on the page already. With `fixed`
+   * (a project is open) only its calculator's languages show; without, there are calculator tabs too. */
+  open(lang?: DocLangId, name?: string, calc?: Target, fixed?: boolean): void;
 }
 
 /** Builds the docs page inside `root`. */
 export function createDocs(root: HTMLElement): DocsView {
   let lang: DocLangId = "tibasic";
+  let calc: Target = "ce";
+  let fixed = false;
+  const calcs = el("div", { className: "docs-calcs", role: "tablist", ariaLabel: "Calculator" });
   const tabs = el("div", { className: "docs-langs", role: "tablist" });
   const search = el("input", { type: "search", placeholder: "Search these docs…", spellcheck: false });
   const jump = el("select", { title: "Jump to a section" });
   const body = el("div", { className: "docs-body", tabIndex: -1 });
   const nav = el("nav", { className: "docs-nav", ariaLabel: "Sections" });
-  root.replaceChildren(el("div", { className: "docs-head" }, tabs, el("div", { className: "docs-tools" }, search, jump)), el("div", { className: "docs-main" }, nav, body));
+  root.replaceChildren(el("div", { className: "docs-head" }, calcs, tabs, el("div", { className: "docs-tools" }, search, jump)), el("div", { className: "docs-main" }, nav, body));
 
   /** Marks the section being read in the list at the side. */
   const mark = () => {
@@ -138,27 +159,39 @@ export function createDocs(root: HTMLElement): DocsView {
   body.addEventListener("scroll", mark, { passive: true });
 
   function render() {
+    lang = forCalc(calc, lang);
     const page = DOCS.find(l => l.id === lang)!;
-    tabs.replaceChildren(...DOCS.map(l => el("button", {
+    calcs.hidden = fixed;
+    calcs.replaceChildren(...(Object.keys(CALC_DOCS) as Target[]).map(c => el("button", {
+      type: "button", role: "tab", ariaSelected: String(c === calc),
+      onclick: () => { calc = c; search.value = ""; render(); body.scrollTop = 0; },
+    }, TARGETS[c].name)));
+    tabs.replaceChildren(...CALC_DOCS[calc].map(id => DOCS.find(d => d.id === id)!).map(l => el("button", {
       type: "button", role: "tab", ariaSelected: String(l.id === lang),
       onclick: () => { lang = l.id; search.value = ""; render(); body.scrollTop = 0; },
     }, l.label)));
 
     const q = search.value.trim().toLowerCase();
     const groups = page.groups
-      .map(g => ({ ...g, entries: g.entries.filter(e => !q || `${e.name} ${e.usage.join(" ")} ${e.doc}`.toLowerCase().includes(q)) }))
+      .map(g => ({ ...g, entries: g.entries.filter(e => !(calc === "plus" && e.tags?.includes("CE only")) && (!q || `${e.name} ${e.usage.join(" ")} ${e.doc}`.toLowerCase().includes(q))) }))
       .filter(g => g.entries.length);
     const count = groups.reduce((n, g) => n + g.entries.length, 0);
 
     jump.replaceChildren(el("option", { value: "" }, "Jump to…"), ...groups.map(g => el("option", { value: slug(g.group) }, `${g.group} (${g.entries.length})`)));
+    // The outline: each section's title, with its entries under it as subtitles when it is the one being read.
     nav.replaceChildren(...groups.map(g => {
-      const b = el("button", { type: "button", onclick: () => document.getElementById(`docs-${slug(g.group)}`)?.scrollIntoView({ block: "start" }) },
+      const id = `docs-${slug(g.group)}`;
+      const title = el("button", { type: "button", className: "title", onclick: () => document.getElementById(id)?.scrollIntoView({ block: "start" }) },
         el("span", {}, g.group), el("span", { className: "count" }, String(g.entries.length)));
-      b.dataset.to = `docs-${slug(g.group)}`;
-      return b;
+      title.dataset.to = id;
+      const subs = el("div", { className: "subs" }, ...g.entries.map(e => el("button", {
+        type: "button", onclick: () => document.getElementById(`docs-${lang}-${slug(e.name)}`)?.scrollIntoView({ block: "start" }),
+      }, e.name)));
+      return el("div", { className: "outline-group" }, title, subs);
     }));
     body.replaceChildren(
       el("h1", {}, page.label),
+      el("p", { className: "docs-sub" }, TARGETS[calc].name),
       el("p", { className: "docs-intro" }, page.intro, " ", el("span", { className: "hint" }, q ? `${count} matching.` : `${count} entries.`)),
       ...(groups.length ? groups.map(g => el("section", { id: `docs-${slug(g.group)}` },
         el("h2", {}, g.group),
@@ -180,7 +213,9 @@ export function createDocs(root: HTMLElement): DocsView {
   });
 
   const view: DocsView = {
-    open(to, name) {
+    open(to, name, forTarget, isFixed) {
+      if (forTarget) calc = forTarget;
+      fixed = !!isFixed;
       if (to) lang = to;
       search.value = "";
       render();
