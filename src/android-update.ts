@@ -122,7 +122,7 @@ async function installInLiveContainer(asset: { name: string; browser_download_ur
 const megabytes = (n: number) => `${(n / 1048576).toFixed(1)} MB`;
 
 /** Checks for a newer release. On start-up (`quiet`) it says nothing unless one is found and skips a declined version. */
-export async function checkAndroidUpdate(report: (text: string) => void, quiet = false, force = false): Promise<void> {
+export async function checkAndroidUpdate(report: (text: string) => void, quiet = false): Promise<void> {
   if (!quiet) report("Checking for updates…");
   try {
     const nightly = settings().updateChannel === "nightly";
@@ -134,13 +134,13 @@ export async function checkAndroidUpdate(report: (text: string) => void, quiet =
     // The rolling release is tagged "latest": its version is in the APK's name (TIde_2.4.0-124_android.apk).
     const version = nightly ? (apk?.name.match(/^TIde_(.+)_(?:android\.apk|ios\.ipa)$/)?.[1] ?? "0") : release.tag_name.replace(/^v/, "");
     const current = await getVersion();
-    if (!apk || (!force && !newer(version, current))) {
+    if (!apk || !newer(version, current)) {
       if (!quiet) report(`TIde ${current} is up to date.`);
       return;
     }
     let skipped: string | null = null;
     try { skipped = localStorage.getItem(SKIP_PREF); } catch { /* storage unavailable */ }
-    if (quiet && !force && skipped === version) return;
+    if (quiet && skipped === version) return;
     if (IOS_APP) {
       // AltStore and SideStore install from a link: each opens its own scheme with the IPA's address, downloads it
       // and replaces TIde. LiveContainer runs TIde itself, so TIde unpacks over its own folder. Otherwise: download.
