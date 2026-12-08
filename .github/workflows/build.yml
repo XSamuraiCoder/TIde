@@ -311,6 +311,13 @@ jobs:
       - name: Generate the Android project (src-tauri/gen/android)
         run: npm run tauri android init -- --ci
 
+      # `tauri android init` writes Tauri's own launcher icons; TIde's go over them.
+      - name: Use TIde's app icon
+        run: |
+          res=src-tauri/gen/android/app/src/main/res
+          [ -d "$res" ] || { echo "::error::No res folder in the Android project."; exit 1; }
+          cp -R src-tauri/icons/android/. "$res/"
+
       # Android 10 and later won't run a program from a folder the app can write to, unless the app
       # targets Android 9 (API 28), as Termux does. TIde isn't on the Play Store, which would refuse
       # that, so the app targets 28: the CE toolchain it downloads on first run (toolchain/android)
@@ -577,6 +584,15 @@ jobs:
 
       - name: Generate the Xcode project (src-tauri/gen/apple)
         run: npm run tauri ios init -- --ci
+
+      # `tauri ios init` writes Tauri's own app icon; TIde's goes over it.
+      - name: Use TIde's app icon
+        run: |
+          set -euo pipefail
+          set_dir="$(find src-tauri/gen/apple -type d -name 'AppIcon.appiconset' | head -n 1)"
+          [ -n "$set_dir" ] || { echo "::error::No app icon set in the Xcode project."; exit 1; }
+          cp src-tauri/icons/ios/*.png "$set_dir/"
+          ls "$set_dir"
 
       # There's no Apple developer account to sign with, so Xcode is told not to: the app is archived
       # unsigned, and packed into an IPA by hand below. Sideloading tools (AltStore, Sideloadly,
