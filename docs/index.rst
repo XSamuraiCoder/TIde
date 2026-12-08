@@ -37,6 +37,10 @@ to a real one over a cable.
    :maxdepth: 2
    :caption: Reference
 
+   reference/c
+   reference/ti-basic
+   reference/python
+   reference/assembly
    tide-json
    settings
    shortcuts

@@ -4,6 +4,7 @@
 // - a library function whose header isn't included (a warning, with a quick fix that adds it);
 // - a near-miss of a library function's name (a warning, with "did you mean" as a quick fix).
 // Plus the file's functions in the outline (Ctrl+Shift+O).
+import { cParamDoc, parameters } from "./param-docs";
 import * as monaco from "monaco-editor/editor/editor.api.js";
 import { C_LIBRARY, type LibFn } from "./c-support";
 import { closest, replaceFix, watchLanguage } from "./lint";
@@ -17,23 +18,6 @@ const HEADERS: Record<string, string> = {
 };
 
 interface Fn extends LibFn { header: string | null; library: string; params: string[]; variadic: boolean }
-
-/** The parameters in a signature, split at its top-level commas (a function-pointer parameter has its own). */
-function parameters(sig: string): string[] {
-  const open = sig.indexOf("("), close = sig.lastIndexOf(")");
-  const inside = sig.slice(open + 1, close).trim();
-  if (!inside || inside === "void") return [];
-  const out: string[] = [];
-  let depth = 0, start = 0;
-  for (let i = 0; i < inside.length; i++) {
-    const c = inside[i];
-    if (c === "(") depth++;
-    else if (c === ")") depth--;
-    else if (c === "," && depth === 0) { out.push(inside.slice(start, i).trim()); start = i + 1; }
-  }
-  out.push(inside.slice(start).trim());
-  return out;
-}
 
 const FNS = new Map<string, Fn>(C_LIBRARY.flatMap(g => {
   const library = g.group.split(" ")[0];
@@ -146,7 +130,7 @@ export function registerCChecks(): monaco.IDisposable[] {
         const params = [...fn.params, ...(fn.variadic ? ["..."] : [])];
         return {
           value: {
-            signatures: [{ label: fn.sig, documentation: { value: `${fn.doc}${fn.header ? `\n\nIn \`${fn.header}\`.` : ""}` }, parameters: params.map(p => ({ label: p })) }],
+            signatures: [{ label: fn.sig, documentation: { value: `${fn.doc}${fn.header ? `\n\nIn \`${fn.header}\`.` : ""}` }, parameters: params.map(p => ({ label: p, documentation: { value: cParamDoc(fn.name, p) } })) }],
             activeSignature: 0,
             activeParameter: Math.min(call.arg, params.length - 1),
           },

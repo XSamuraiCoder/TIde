@@ -2,6 +2,7 @@
 // emits C and calls CEdev. Everything here is derived from that project's README and documentation.md:
 // the `graphics`, `math` and `random` modules, the built-ins, and a checker for the Python features
 // the transpiler documents as unsupported. Monaco already tokenizes Python, so only the extras live here.
+import { paramList, pyParamDoc } from "./param-docs";
 import * as monaco from "monaco-editor/editor/editor.api.js";
 import { Severity, type Marker } from "./analysis";
 
@@ -161,7 +162,10 @@ export function registerPy2ez80(): void {
         if (!fn) return null;
         return {
           range: new monaco.Range(pos.lineNumber, start, pos.lineNumber, end),
-          contents: [{ value: "```python\n" + fn.sig + "\n```" }, { value: fn.doc }],
+          contents: [
+            { value: "```python\n" + fn.sig + "\n```" }, { value: fn.doc },
+            ...(fn.params.length ? [{ value: paramList(fn.params, (p) => pyParamDoc(fn.name, p)) }] : []),
+          ],
         };
       }
       return null;
@@ -197,7 +201,7 @@ export function registerPy2ez80(): void {
         value: {
           signatures: [{
             label, documentation: { value: fn.doc },
-            parameters: offsets.map(range => ({ label: range })),
+            parameters: offsets.map((range, i) => ({ label: range, documentation: { value: pyParamDoc(fn.name, fn.params[i]) } })),
           }],
           activeSignature: 0,
           activeParameter: Math.min(call.commas, fn.params.length - 1),

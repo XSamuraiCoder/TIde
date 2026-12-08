@@ -35,6 +35,9 @@ which of these it is.
      - TI-Nspire CX
      - Packed into a ``.tns`` with Luna.
 
+Every function and command, with what each parameter means: :doc:`reference/c`,
+:doc:`reference/ti-basic`, :doc:`reference/python` and :doc:`reference/assembly`.
+
 TI-BASIC
 --------
 

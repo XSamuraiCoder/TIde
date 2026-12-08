@@ -2,6 +2,7 @@
 // graphx.h fontlibc.h fileioc.h keypadc.h lcddrvce.h usbdrvce.h srldrvce.h msddrvce.h fatdrvce.h
 // plus the ti/ OS essentials. Every public function of each library is included (functions only;
 // constants and macros are left to Monaco's C tokenizer). Docs are the header briefs.
+import { cParamDoc, paramList, parameters } from "./param-docs";
 import * as monaco from "monaco-editor/editor/editor.api.js";
 
 // Monaco already tokenizes C (and folds it by indentation). This adds the editing helpers it lacks:
@@ -441,6 +442,7 @@ export function registerC(): void {
         contents: [
           { value: "```c\n" + fn.sig + "\n```" },
           { value: fn.doc },
+          ...(parameters(fn.sig).length ? [{ value: paramList(parameters(fn.sig), (p) => cParamDoc(fn.name, p)) }] : []),
         ],
       };
     },
