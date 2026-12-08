@@ -138,6 +138,8 @@ progress bar, unpacks the app over its own folder in LiveContainer's Application
 again from LiveContainer to run the new version. If that fails it offers the IPA to the share sheet.
 If the app can't tell what installed it, it downloads the IPA for you to open in your sideloading app.
 
+The Nightly channel also offers a release when it is newer than the newest nightly.
+
 **Settings → Updates → Update channel** switches to **Nightly**: every build of TIde's ``main``
 branch, with the newest changes before they're released. A nightly is numbered after the release it
 leads to (``2.0.2-51`` comes before ``2.0.2``), so the next stable release still reaches nightly

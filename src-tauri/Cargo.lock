@@ -4506,6 +4506,7 @@ dependencies = [
  "nusb",
  "plist",
  "portable-pty",
+ "semver",
  "serde",
  "serde_json",
  "serialport",

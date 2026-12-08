@@ -10,12 +10,55 @@ use tauri_plugin_updater::UpdaterExt;
 const STABLE: &str = "https://github.com/XSamuraiCoder/TIde/releases/latest/download/latest.json";
 const NIGHTLY: &str = "https://github.com/XSamuraiCoder/TIde/releases/download/latest/nightly.json";
 
-/// The update file a channel reads.
-fn endpoint(channel: &str) -> &'static str {
+/// The files a channel looks at. Nightly looks at Stable's too, so a nightly moves on to a release that is newer
+/// than the newest nightly; Stable never looks at nightlies.
+fn endpoints(channel: &str) -> &'static [&'static str] {
     if channel == "nightly" {
-        NIGHTLY
+        &[NIGHTLY, STABLE]
     } else {
-        STABLE
+        &[STABLE]
+    }
+}
+
+/// The newest update among the channel's files, for `target` if given. A file that can't be read is passed over,
+/// unless none can.
+async fn newest(
+    webview: &tauri::Webview,
+    channel: &str,
+    target: Option<String>,
+) -> Result<Option<tauri_plugin_updater::Update>, String> {
+    let mut best: Option<tauri_plugin_updater::Update> = None;
+    let mut failed = None;
+    let mut read = false;
+    for address in endpoints(channel) {
+        let url = address.parse().map_err(|e| format!("{e}"))?;
+        let mut builder = webview.updater_builder().endpoints(vec![url]).map_err(|e| e.to_string())?;
+        if let Some(target) = &target {
+            builder = builder.target(target.clone());
+        }
+        match builder.build().map_err(|e| e.to_string())?.check().await {
+            Ok(found) => {
+                read = true;
+                if let Some(update) = found {
+                    if best.as_ref().is_none_or(|b| later(&update.version, &b.version)) {
+                        best = Some(update);
+                    }
+                }
+            }
+            Err(e) => failed = Some(e.to_string()),
+        }
+    }
+    match failed {
+        Some(e) if !read => Err(e),
+        _ => Ok(best),
+    }
+}
+
+/// Whether version `a` is later than `b` (2.4.0 is later than the nightly 2.4.0-134, and 2.5.0-1 than 2.4.0).
+fn later(a: &str, b: &str) -> bool {
+    match (semver::Version::parse(a), semver::Version::parse(b)) {
+        (Ok(a), Ok(b)) => a > b,
+        _ => false,
     }
 }
 
@@ -37,14 +80,7 @@ pub async fn update_check(
     webview: tauri::Webview,
     channel: String,
 ) -> Result<Option<UpdateFound>, String> {
-    let url = endpoint(&channel).parse().map_err(|e| format!("{e}"))?;
-    let updater = webview
-        .updater_builder()
-        .endpoints(vec![url])
-        .map_err(|e| e.to_string())?
-        .build()
-        .map_err(|e| e.to_string())?;
-    let Some(update) = updater.check().await.map_err(|e| e.to_string())? else {
+    let Some(update) = newest(&webview, &channel, None).await? else {
         return Ok(None);
     };
     Ok(Some(UpdateFound {
@@ -71,18 +107,8 @@ pub async fn update_install_tar(webview: tauri::Webview, channel: String) -> Res
     }
     #[cfg(target_os = "linux")]
     {
-        let url = endpoint(&channel).parse().map_err(|e| format!("{e}"))?;
-        let updater = webview
-            .updater_builder()
-            .endpoints(vec![url])
-            .map_err(|e| e.to_string())?
-            .target(format!("linux-{}-tar", std::env::consts::ARCH))
-            .build()
-            .map_err(|e| e.to_string())?;
-        let update = updater
-            .check()
-            .await
-            .map_err(|e| e.to_string())?
+        let update = newest(&webview, &channel, Some(format!("linux-{}-tar", std::env::consts::ARCH)))
+            .await?
             .ok_or("There's no newer TIde to install.")?;
         let archive = update.download(|_, _| {}, || {}).await.map_err(|e| e.to_string())?;
         let version = update.version.clone();
@@ -159,11 +185,14 @@ mod tests {
     use super::*;
 
     #[test]
-    fn each_channel_reads_its_own_update_file() {
-        assert!(endpoint("stable").ends_with("/releases/latest/download/latest.json"));
-        assert!(endpoint("nightly").ends_with("/releases/download/latest/nightly.json"));
+    fn stable_reads_only_releases_and_nightly_reads_both() {
+        assert_eq!(endpoints("stable"), [STABLE]);
+        assert_eq!(endpoints("nightly"), [NIGHTLY, STABLE]);
         // Anything else is Stable: an old or bad setting never moves anyone to nightlies.
-        assert_eq!(endpoint("beta"), STABLE);
+        assert_eq!(endpoints("beta"), [STABLE]);
+        assert!(later("2.4.0", "2.4.0-134"));
+        assert!(later("2.5.0-1", "2.4.0"));
+        assert!(!later("2.4.0-9", "2.4.0-10"));
     }
 
     #[cfg(target_os = "linux")]

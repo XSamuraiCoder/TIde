@@ -125,14 +125,27 @@ const megabytes = (n: number) => `${(n / 1048576).toFixed(1)} MB`;
 export async function checkAndroidUpdate(report: (text: string) => void, quiet = false): Promise<void> {
   if (!quiet) report("Checking for updates…");
   try {
-    const nightly = settings().updateChannel === "nightly";
-    const res = await fetch(`https://api.github.com/repos/${REPO}/releases/${nightly ? "tags/latest" : "latest"}`, { headers: { Accept: "application/vnd.github+json" } });
-    if (!res.ok) throw new Error(`GitHub answered ${res.status}`);
-    const release = (await res.json()) as Release;
     const kind = IOS_APP ? "ios.ipa" : "android.apk";
-    const apk = release.assets.find((a) => a.name.endsWith(`_${kind}`));
-    // The rolling release is tagged "latest": its version is in the APK's name (TIde_2.4.0-124_android.apk).
-    const version = nightly ? (apk?.name.match(/^TIde_(.+)_(?:android\.apk|ios\.ipa)$/)?.[1] ?? "0") : release.tag_name.replace(/^v/, "");
+    const fetchRelease = async (path: string) => {
+      const res = await fetch(`https://api.github.com/repos/${REPO}/releases/${path}`, { headers: { Accept: "application/vnd.github+json" } });
+      if (!res.ok) throw new Error(`GitHub answered ${res.status}`);
+      return (await res.json()) as Release;
+    };
+    const fileIn = (r: Release) => r.assets.find((a) => a.name.endsWith(`_${kind}`));
+    const nightly = settings().updateChannel === "nightly";
+    // The rolling release is tagged "latest": its version is in the file's name (TIde_2.4.0-124_android.apk).
+    let release = await fetchRelease(nightly ? "tags/latest" : "latest");
+    let version = nightly ? (fileIn(release)?.name.match(/^TIde_(.+)_(?:android\.apk|ios\.ipa)$/)?.[1] ?? "0") : release.tag_name.replace(/^v/, "");
+    // Nightly moves on to a release that is newer than the newest nightly.
+    if (nightly) {
+      const stable = await fetchRelease("latest").catch(() => null);
+      const stableVersion = stable?.tag_name.replace(/^v/, "") ?? "0";
+      if (stable && fileIn(stable) && newer(stableVersion, version)) {
+        release = stable;
+        version = stableVersion;
+      }
+    }
+    const apk = fileIn(release);
     const current = await getVersion();
     if (!apk || !newer(version, current)) {
       if (!quiet) report(`TIde ${current} is up to date.`);
