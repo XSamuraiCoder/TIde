@@ -136,6 +136,7 @@ The iPhone app asks the app it was installed with to do it: AltStore and SideSto
 link and install it over the old TIde. Inside LiveContainer the app downloads the IPA itself, with a
 progress bar, unpacks the app over its own folder in LiveContainer's Applications, and closes. Open TIde
 again from LiveContainer to run the new version. If that fails it offers the IPA to the share sheet.
+If the app can't tell what installed it, it downloads the IPA for you to open in your sideloading app.
 
 **Settings → Updates → Update channel** switches to **Nightly**: every build of TIde's ``main``
 branch, with the newest changes before they're released. A nightly is numbered after the release it

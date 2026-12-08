@@ -397,7 +397,7 @@ pub fn run() {
 }
 
 /// Which app installed this one: "altstore", "sidestore" or "livecontainer", or "" when it can't tell. A
-/// sideloader signs the app with its own marks in Info.plist, and LiveContainer runs it from its own folder.
+/// sideloader writes its own marks into Info.plist, and LiveContainer runs it from its own folder.
 #[cfg(all(mobile, not(target_os = "android")))]
 #[tauri::command]
 fn ios_sideloader() -> &'static str {
@@ -407,10 +407,11 @@ fn ios_sideloader() -> &'static str {
         return "livecontainer";
     }
     let plist = exe.parent().map(|d| d.join("Info.plist")).and_then(|p| std::fs::read(p).ok()).unwrap_or_default();
+    // Both add a URL scheme to an app they install, so they can open it: "sidestore-<bundle id>" or "altstore-<bundle id>".
     let has = |needle: &str| plist.windows(needle.len()).any(|w| w == needle.as_bytes());
-    if has("SideStore") {
+    if has("sidestore-") {
         "sidestore"
-    } else if has("ALTDeviceID") || has("ALTServerID") || has("ALTCertificateID") {
+    } else if has("altstore-") {
         "altstore"
     } else {
         ""

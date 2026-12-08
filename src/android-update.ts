@@ -9,7 +9,6 @@ import { settings } from "./settings";
 import { IOS_APP } from "./platform";
 
 const REPO = "XSamuraiCoder/TIde";
-const INSTALLER_PREF = "tide-pref-ios-installer";
 const SKIP_PREF = "tide-pref-skip-update"; // not "tide:", which the browser store treats as a program
 
 interface Release { tag_name: string; body?: string; assets: { name: string; url: string; browser_download_url: string }[] }
@@ -143,49 +142,34 @@ export async function checkAndroidUpdate(report: (text: string) => void, quiet =
     try { skipped = localStorage.getItem(SKIP_PREF); } catch { /* storage unavailable */ }
     if (quiet && !force && skipped === version) return;
     if (IOS_APP) {
-      // The sideloading apps install from a link: AltStore, SideStore and LiveContainer each open their own
-      // scheme with the IPA's address, download it and replace TIde, with no file to find and open.
-      const { pick } = await import("./ext-ui");
+      // AltStore and SideStore install from a link: each opens its own scheme with the IPA's address, downloads it
+      // and replaces TIde. LiveContainer runs TIde itself, so TIde unpacks over its own folder. Otherwise: download.
       const { invoke } = await import("@tauri-apps/api/core");
       const link = encodeURIComponent(apk.browser_download_url);
-      const schemes: Record<string, [label: string, url: string]> = {
+      const stores: Record<string, [label: string, url: string]> = {
         altstore: ["AltStore", `altstore://install?url=${link}`],
         sidestore: ["SideStore", `sidestore://install?url=${link}`],
-        livecontainer: ["LiveContainer", `livecontainer://install?url=${link}`],
       };
-      // Which one installed TIde, if it can tell (see ios_sideloader in lib.rs), else the one used last.
-      let which = await invoke<string>("ios_sideloader").catch(() => "");
-      let remembered = "";
-      try { remembered = localStorage.getItem(INSTALLER_PREF) ?? ""; } catch { /* storage unavailable */ }
-      if (!schemes[which]) which = schemes[remembered] ? remembered : "";
-      let chosenUrl: string;
-      if (which) {
-        const go = await ask(`TIde ${version} is available (you have ${current}). Install it with ${schemes[which][0]}, which this app was installed with?`, {
-          title: "Update TIde", okLabel: `Update with ${schemes[which][0]}`, cancelLabel: "Not now",
-        });
-        if (!go) { try { localStorage.setItem(SKIP_PREF, version); } catch { /* storage unavailable */ } return; }
-        chosenUrl = schemes[which][1];
-      } else {
-        const choices = [
-          ...Object.entries(schemes).map(([id, [label, url]]) => ({ label, detail: "Installs it over this app", value: url, id })),
-          { label: "Download the file", detail: "Open it in a sideloading app yourself", value: apk.browser_download_url, id: "file" },
-        ];
-        const chosen = await pick(choices, { title: `TIde ${version} is available (you have ${current}). Install with:` });
-        if (chosen === undefined) { try { localStorage.setItem(SKIP_PREF, version); } catch { /* storage unavailable */ } return; }
-        which = choices.find((c) => c.value === chosen)!.id;
-        chosenUrl = String(chosen);
-      }
-      try { localStorage.setItem(INSTALLER_PREF, which); } catch { /* storage unavailable */ }
-      const label = schemes[which]?.[0] ?? "the browser";
+      // Which one installed TIde (see ios_sideloader in lib.rs), or "" when it can't tell.
+      const which = await invoke<string>("ios_sideloader").catch(() => "");
+      const store = stores[which];
+      const how = which === "livecontainer" ? "Install it in LiveContainer?" : store ? `Install it with ${store[0]}?` : "Download it? Then open the file in your sideloading app.";
+      const ok = which === "livecontainer" ? "Update" : store ? `Update with ${store[0]}` : "Download";
+      const go = await ask(`TIde ${version} is available (you have ${current}). ${how}`, { title: "Update TIde", okLabel: ok, cancelLabel: "Not now" });
+      if (!go) { try { localStorage.setItem(SKIP_PREF, version); } catch { /* storage unavailable */ } return; }
       const dlg = progressDialog(`Updating to TIde ${version}`);
       if (which === "livecontainer") { await installInLiveContainer(apk, dlg); return; }
-      dlg.say(which === "file" ? "Downloading the file. Open it in AltStore, Sideloadly or LiveContainer to install it." : `Opening ${label}. It downloads and installs TIde ${version}; come back when it's done.`);
-      await openUrl(chosenUrl).catch((err) => {
-        dlg.say(`Couldn't open ${label}: ${err}. Is it installed? You can download the file instead.`);
-        dlg.button("Download the file", () => void openUrl(apk.browser_download_url));
+      const download = () => {
+        dlg.say("Downloading the file. Open it in your sideloading app to install it.");
+        void openUrl(apk.browser_download_url);
+        dlg.button("Open the Files app", () => void openUrl("shareddocuments://"));
+      };
+      if (!store) { download(); return; }
+      dlg.say(`Opening ${store[0]}. It downloads and installs TIde ${version}; come back when it's done.`);
+      await openUrl(store[1]).catch((err) => {
+        dlg.say(`Couldn't open ${store[0]}: ${err}`);
+        dlg.button("Download the file", download, true);
       });
-      // The downloaded file lands in the Files app (Downloads), where AltStore, SideStore and LiveContainer can open it.
-      if (which === "file") dlg.button("Open the Files app", () => void openUrl("shareddocuments://"));
       return;
     }
     const yes = await ask(`TIde ${version} is available (you have ${current}). Download and install it now? It keeps your projects.`, {
