@@ -13,7 +13,7 @@ const SKIP_PREF = "tide-pref-skip-update"; // not "tide:", which the browser sto
 
 interface Release { tag_name: string; body?: string; assets: { name: string; url: string; browser_download_url: string }[] }
 
-/** Whether version `a` is newer than `b`: "2.3.1" > "2.3.0", and 2.4.0 > 2.4.0-120 (a nightly is below its release) > 2.4.0-119. */
+/** Whether version `a` is newer than `b`: 2.4.2 > 2.4.1-120 > 2.4.1-119 > 2.4.1 (a nightly follows its release). */
 function newer(a: string, b: string): boolean {
   const [ma, pa] = a.split("-"), [mb, pb] = b.split("-");
   const x = ma.split(".").map((n) => parseInt(n, 10) || 0), y = mb.split(".").map((n) => parseInt(n, 10) || 0);
@@ -21,7 +21,7 @@ function newer(a: string, b: string): boolean {
     const d = (x[i] ?? 0) - (y[i] ?? 0);
     if (d) return d > 0;
   }
-  if (pa === undefined || pb === undefined) return pa === undefined && pb !== undefined;
+  // A nightly is numbered after the release it follows: 2.4.1-99 is after 2.4.1 (see update.rs).
   return (parseInt(pa, 10) || 0) > (parseInt(pb, 10) || 0);
 }
 

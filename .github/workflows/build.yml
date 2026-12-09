@@ -2,8 +2,8 @@ name: Build
 
 # Three kinds of release:
 # - every push to main refreshes the rolling "latest" prerelease: a nightly build, versioned as the
-#   next patch release with a number that starts again at 99 after every stable release (after 2.4.1:
-#   2.4.2-99, 2.4.2-100, ...: above 2.4.1, below 2.4.2), with nightly.json, which
+#   latest release with a number that starts again at 99 after every release (after 2.4.1: 2.4.1-99,
+#   2.4.1-100, ...: TIde counts these as after 2.4.1, see src-tauri/src/update.rs), with nightly.json, which
 #   installed apps on the Nightly update channel read (releases/download/latest/nightly.json);
 # - a version tag (v1.5.0) builds that version as a stable release, with latest.json, which installed
 #   apps on the Stable channel read: releases/latest/download/latest.json, the newest stable release.
@@ -80,18 +80,10 @@ jobs:
                 --title "TIde $tag" --notes "Building TIde $version…"
             fi
           else
-            # A nightly: 99 plus the commits since the last stable release, so it starts again at 99 after
-            # each one. Once the version in tauri.conf.json is released it's for the next patch (2.4.1 →
-            # 2.4.2-99); before that, for that version itself (2.5.0-104, below 2.5.0).
+            # A nightly: the latest release's number, then 99 plus the commits since it (2.4.1-99, 2.4.1-100).
             # Windows' MSI takes only a number there, of at most 65535.
-            if git rev-parse -q --verify "refs/tags/v$version" >/dev/null; then
-              since="v$version"
-              IFS=. read -r major minor patch <<< "$version"
-              version="$major.$minor.$((patch + 1))"
-            else
-              since="$(git describe --tags --abbrev=0 --match 'v[0-9]*' --exclude '*-web')"
-            fi
-            version="$version-$((99 + $(git rev-list --count "$since..HEAD")))"
+            since="$(git describe --tags --abbrev=0 --match 'v[0-9]*' --exclude '*-web')"
+            version="${since#v}-$((99 + $(git rev-list --count "$since..HEAD")))"
             echo "version=$version" >> "$GITHUB_OUTPUT"
             echo "release=latest" >> "$GITHUB_OUTPUT"
             echo "stable=false" >> "$GITHUB_OUTPUT"

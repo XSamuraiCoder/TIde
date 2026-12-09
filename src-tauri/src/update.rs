@@ -32,7 +32,11 @@ async fn newest(
     let mut read = false;
     for address in endpoints(channel) {
         let url = address.parse().map_err(|e| format!("{e}"))?;
-        let mut builder = webview.updater_builder().endpoints(vec![url]).map_err(|e| e.to_string())?;
+        let mut builder = webview
+            .updater_builder()
+            .endpoints(vec![url])
+            .map_err(|e| e.to_string())?
+            .version_comparator(|current, release| after(&release.version, &current));
         if let Some(target) = &target {
             builder = builder.target(target.clone());
         }
@@ -54,10 +58,16 @@ async fn newest(
     }
 }
 
-/// Whether version `a` is later than `b` (2.4.0 is later than the nightly 2.4.0-134, and 2.5.0-1 than 2.4.0).
+/// Whether `a` comes after `b`. A nightly is numbered after the release it follows (2.4.1-99 is after 2.4.1
+/// and before 2.4.2), which is the other way round from semver's pre-releases.
+fn after(a: &semver::Version, b: &semver::Version) -> bool {
+    let key = |v: &semver::Version| (v.major, v.minor, v.patch, v.pre.as_str().parse::<u64>().unwrap_or(0));
+    key(a) > key(b)
+}
+
 fn later(a: &str, b: &str) -> bool {
     match (semver::Version::parse(a), semver::Version::parse(b)) {
-        (Ok(a), Ok(b)) => a > b,
+        (Ok(a), Ok(b)) => after(&a, &b),
         _ => false,
     }
 }
@@ -190,8 +200,9 @@ mod tests {
         assert_eq!(endpoints("nightly"), [NIGHTLY, STABLE]);
         // Anything else is Stable: an old or bad setting never moves anyone to nightlies.
         assert_eq!(endpoints("beta"), [STABLE]);
-        assert!(later("2.4.0", "2.4.0-134"));
-        assert!(later("2.5.0-1", "2.4.0"));
+        assert!(later("2.4.1-99", "2.4.1"));
+        assert!(!later("2.4.1", "2.4.1-99"));
+        assert!(later("2.4.2", "2.4.1-150"));
         assert!(!later("2.4.0-9", "2.4.0-10"));
     }
 
