@@ -768,13 +768,10 @@ jobs:
           git tag -f latest "$SHA"
           git push -f origin refs/tags/latest
 
-          bash .github/changelog.sh "$SHA" > changes.md
           {
             echo "## TIde $VERSION (nightly)"
             echo
             echo "A nightly build of main, from commit ${SHA::7}. Installed apps on the Nightly update channel (Settings → Updates) update to it; the Stable channel updates from tagged releases."
-            echo
-            cat changes.md
             echo
             echo "### Downloads"
             echo
@@ -801,7 +798,7 @@ jobs:
           # nightly.json: what the Nightly channel installs, this build. Its notes are the commit's.
           mkdir -p sigs
           gh release download latest --repo "$REPO" --pattern "*_${VERSION}_*.sig" --dir sigs
-          { echo "Nightly build $VERSION, from commit ${SHA::7}:"; echo; cat changes.md; } > nightly-notes.md
+          echo "Nightly build $VERSION, from commit ${SHA::7}." > nightly-notes.md
           node .github/update-manifest.cjs sigs latest "$VERSION" nightly-notes.md nightly.json
           gh release upload latest nightly.json --repo "$REPO" --clobber
 
@@ -817,8 +814,7 @@ jobs:
           set -euo pipefail
           # The release text is RELEASE_NOTES.md, which the app also shows when it offers the update.
           # then what changed since the release before it, from the commits.
-          bash .github/changelog.sh "$SHA" > changes.md
-          printf '%s\n\n%s\n\n---\nTIde %s, built from commit %s.\n' "$(cat RELEASE_NOTES.md)" "$(cat changes.md)" "$VERSION" "$SHA" > body.md
+          printf '%s\n\n---\nTIde %s, built from commit %s.\n' "$(cat RELEASE_NOTES.md)" "$VERSION" "$SHA" > body.md
 
           # latest.json tells installed apps about this version: one signed download per platform,
           # from this release.
