@@ -1,5 +1,4 @@
-## TIde 2.4.1
+## TIde 2.4.2
 
-- **Extensions have a new home.** The Extensions view lists them from TIde's own registry. New extensions and updates appear there, so earlier versions won't get them.
-- **Publish your extension** from its gear menu. Each upload is checked by a person before it's listed.
-- **Dropdowns** no longer open the system's picker on iPhone.
+- **Nightly versions** are now numbered after the latest release (2.4.2-99, 2.4.2-100), and the Nightly channel offers them after it.
+- **On a 2.5.0 nightly?** TIde won't offer you this one: install it by hand once. On Android, back up your programs and uninstall first.
