@@ -1,6 +1,16 @@
-// The extensions published on the site, from the extensions branch: its index.json lists them, and each
-// has a .TIdeex next to it.
-export const EXTENSIONS_SITE = "https://xsamuraicoder.github.io/TIde/extensions/";
+// The published extensions, from TIde's registry (server/): its index.json lists them, and each has a
+// .TIdeex next to it.
+export const EXTENSIONS_SITE = "https://tide-extensions.xsamuraicoder.workers.dev/";
+/** Where people browse them. */
+export const EXTENSIONS_PAGE = "https://xsamuraicoder.github.io/TIde/extensions/";
+
+/** Sends a .TIdeex to be published. The GitHub token says who is sending it, and isn't kept anywhere. */
+export async function uploadExtension(bytes: Uint8Array, token: string): Promise<string> {
+  const r = await fetch(`${EXTENSIONS_SITE}publish`, { method: "POST", headers: { authorization: `Bearer ${token}` }, body: bytes as BodyInit });
+  const answer = (await r.json().catch(() => ({}))) as { status?: string; error?: string };
+  if (!r.ok) throw new Error(answer.error ?? `The registry answered ${r.status}.`);
+  return answer.status ?? "sent";
+}
 
 export interface IndexedExtension {
   id: string;

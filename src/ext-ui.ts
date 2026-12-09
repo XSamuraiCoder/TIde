@@ -85,9 +85,9 @@ export function pick(items: (string | PickItem)[], opts: { title?: string; place
 }
 
 /** Asks for a line of text. `validate` returns why a value won't do, or nothing when it will. */
-export function input(opts: { title?: string; prompt?: string; value?: string; placeholder?: string; validate?: (value: string) => string | void | undefined | null }): Promise<string | undefined> {
+export function input(opts: { title?: string; prompt?: string; value?: string; placeholder?: string; secret?: boolean; validate?: (value: string) => string | void | undefined | null }): Promise<string | undefined> {
   return modal<string>(finish => {
-    const field = el("input", { type: "text", value: opts.value ?? "", placeholder: opts.placeholder ?? "", className: "ext-input" });
+    const field = el("input", { type: opts.secret ? "password" : "text", value: opts.value ?? "", placeholder: opts.placeholder ?? "", className: "ext-input", autocomplete: "off" });
     const problem = el("p", { className: "hint ext-problem" });
     const ok = el("button", { type: "button", className: "primary" }, "OK");
     const cancel = el("button", { type: "button" }, "Cancel");

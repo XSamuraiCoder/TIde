@@ -16,7 +16,7 @@ Open it with :kbd:`Ctrl+Shift+X`, or **View → Extensions**. It works like VS C
 - **Marketplace** lists the published extensions you don't have, each with an **Install** button.
   An installed one with a newer version published shows **Update**.
 - The gear (or right-click) on an installed extension has **Disable** or **Enable**, **Uninstall**,
-  **Edit extension.json**, **Show in folder**, **Export as .TIdeex…** and **Copy extension id**.
+  **Edit extension.json**, **Show in folder**, **Publish…**, **Export as .TIdeex…** and **Copy extension id**.
 - The search box filters both lists. ``@installed`` shows only the installed ones; ``@enabled`` and
   ``@disabled`` narrow them further.
 - **More ▾** has **New extension…** (a starter folder to edit), **Install from .TIdeex…**,

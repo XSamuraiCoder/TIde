@@ -5944,7 +5944,7 @@ function addExtensionPane(view: ExtensionSideView): SideViewHandle {
 }
 
 // No extension comes inside TIde: they're installed from the Extensions view (Available lists the ones
-// published at xsamuraicoder.github.io/TIde/extensions/, built from the extensions branch).
+// in the registry; their sources are in extensions/, the registry in server/).
 const BUNDLED: BundledExtension[] = [];
 const extensionsReady = loadExtensions(extensionHost, BUNDLED);
 // .TIdeex files install when TIde is opened with one (double-click, or Open with), or one is dropped on

@@ -1,10 +1,10 @@
-import { confirmBox } from "./ext-ui";
+import { confirmBox, input } from "./ext-ui";
 // The Extensions view in the side bar: every extension with its switch, what it adds and any error,
 // plus New extension, the extensions folder and Reload in its menu.
 import { createExtension, extensions, extensionsFolder, installPackage, onExtensionsChange, packageExtension, readPackage, reloadExtensions,
   setExtensionEnabled, uninstallExtension, type Extension } from "./extensions";
 import { showMenu } from "./menu";
-import { downloadExtension, fetchIndex, EXTENSIONS_SITE, type IndexedExtension } from "./extension-index";
+import { downloadExtension, fetchIndex, uploadExtension, EXTENSIONS_SITE, type IndexedExtension } from "./extension-index";
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 const fileName = (path: string) => path.split(/[\\/]/).pop() ?? path;
@@ -66,6 +66,30 @@ export function createExtensionsView(opts: {
   }
 
   /** The gear's menu for an installed extension, as in VS Code: switch it off or on, uninstall, its files. */
+  /** Packs the extension and sends it to the registry, where it waits to be approved. */
+  async function publish(ext: Extension) {
+    const m = ext.manifest;
+    const missing = (["id", "version", "author", "description"] as const).filter((k) => !m[k]?.trim());
+    if (missing.length) {
+      await confirmBox(`Add ${missing.map((k) => `"${k}"`).join(", ")} to ${m.name}'s extension.json first.`, { title: "Not ready to publish" });
+      return;
+    }
+    const token = await input({
+      title: `Publish ${m.name} ${m.version}`,
+      prompt: "Everything in the extension's folder becomes public once approved.\n\nPaste a GitHub token with no permissions (github.com → Settings → Developer settings → Fine-grained tokens). It only shows who you are, and TIde doesn't keep it.",
+      secret: true,
+      validate: (v) => (v.trim() ? undefined : "A token is needed."),
+    });
+    if (!token) return;
+    try {
+      opts.say(`Publishing ${m.name}…`);
+      const status = await uploadExtension(await packageExtension(ext), token.trim());
+      await confirmBox(`${m.name} ${m.version} was sent: ${status}.`, { title: "Published" });
+    } catch (err) {
+      await confirmBox(err instanceof Error ? err.message : String(err), { title: "Couldn't publish" });
+    }
+  }
+
   function gearMenu(ext: Extension, at: DOMRect) {
     const m = ext.manifest;
     const dir = ext.dir, sep = dir?.includes("\\") ? "\\" : "/";
@@ -77,6 +101,7 @@ export function createExtensionsView(opts: {
         { label: "Edit extension.json", run: () => void opts.openFile(`${dir}${sep}extension.json`) },
         ...(m.main ? [{ label: `Edit ${m.main}`, run: () => void opts.openFile(`${dir}${sep}${m.main}`) }] : []),
         { label: "Show in folder", run: () => void opts.reveal(dir) },
+        { label: "Publish…", run: () => void publish(ext) },
         { label: "Export as .TIdeex…", run: () => void exportPackage(ext) },
       ] : []),
       "-" as const,

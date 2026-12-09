@@ -741,6 +741,4 @@ same ``id`` replaces the installed extension, so users can install future versio
 User-installed extensions are supported in the desktop app, and in the Android app with its native toolchain on. The browser
 build and the iPhone app have no writable extensions folder.
 
-To publish it for everyone, send it to the TIde project's ``extensions`` branch: put the folder in
-``extensions/``, and the branch's workflow packs every extension, writes the index the Extensions
-view reads, and republishes the `extensions page <https://xsamuraicoder.github.io/TIde/extensions/>`_.
+To publish it for everyone, see :doc:`publishing`.

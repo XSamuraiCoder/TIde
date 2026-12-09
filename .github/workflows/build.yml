@@ -703,7 +703,8 @@ jobs:
           # The site as it is. (None yet, the first time.)
           git clone -q --depth 1 --branch gh-pages "$REMOTE" site 2>/dev/null || mkdir site
           rm -rf site/.git
-          # tide-retro/ (the retro branch's docs) and extensions/ (the extensions branch's) have their own workflows: left alone.
+          # tide-retro/ (the retro branch's docs) has its own workflow: left alone. extensions/ keeps the old index and
+          # packages that earlier TIde versions read; only its page comes from pages/ now.
           # The download page and the file that clears the old web version's offline copy, from the root
           # (where the web version used to be), come with every deploy; so does the search console's file.
           find site -mindepth 1 -maxdepth 1 ! -name nightly ! -name docs ! -name web ! -name tide-retro ! -name extensions -exec rm -rf {} +

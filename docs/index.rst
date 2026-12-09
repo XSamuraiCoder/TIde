@@ -32,6 +32,7 @@ to a real one over a cable.
    :caption: Make extensions
 
    extensions
+   publishing
 
 .. toctree::
    :maxdepth: 2
