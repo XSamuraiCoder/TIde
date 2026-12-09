@@ -1853,7 +1853,7 @@ function settingRows(): Row[] {
       section: "Updates",
       label: "Update channel",
       description:
-        "Stable updates to each tagged release. Nightly updates to every build of TIde's main branch, with the newest changes before they're released, and less tested. Going back to Stable keeps the nightly until the next release is newer. Desktop app only.",
+        "Stable updates to each tagged release. Nightly updates to every build of TIde's main branch, with the newest changes before they're released, and less tested. Going back to Stable offers the latest release in place of the nightly.",
       control: {
         kind: "select",
         options: [

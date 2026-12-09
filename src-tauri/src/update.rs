@@ -30,13 +30,14 @@ async fn newest(
     let mut best: Option<tauri_plugin_updater::Update> = None;
     let mut failed = None;
     let mut read = false;
+    let nightly = channel == "nightly";
     for address in endpoints(channel) {
         let url = address.parse().map_err(|e| format!("{e}"))?;
         let mut builder = webview
             .updater_builder()
             .endpoints(vec![url])
             .map_err(|e| e.to_string())?
-            .version_comparator(|current, release| after(&release.version, &current));
+            .version_comparator(move |current, release| offered(nightly, &current, &release.version));
         if let Some(target) = &target {
             builder = builder.target(target.clone());
         }
@@ -63,6 +64,12 @@ async fn newest(
 fn after(a: &semver::Version, b: &semver::Version) -> bool {
     let key = |v: &semver::Version| (v.major, v.minor, v.patch, v.pre.as_str().parse::<u64>().unwrap_or(0));
     key(a) > key(b)
+}
+
+/// Whether to offer `release` to a TIde at `current`: anything after it, and on Stable, a nightly is also
+/// offered the latest release, though that goes back.
+fn offered(nightly: bool, current: &semver::Version, release: &semver::Version) -> bool {
+    after(release, current) || (!nightly && !current.pre.is_empty() && release.pre.is_empty())
 }
 
 fn later(a: &str, b: &str) -> bool {
@@ -204,6 +211,13 @@ mod tests {
         assert!(!later("2.4.1", "2.4.1-99"));
         assert!(later("2.4.2", "2.4.1-150"));
         assert!(!later("2.4.0-9", "2.4.0-10"));
+        let v = |s: &str| semver::Version::parse(s).unwrap();
+        // Stable takes a nightly back to the latest release; Nightly never goes back, and a release stays put.
+        assert!(offered(false, &v("2.4.3-105"), &v("2.4.3")));
+        assert!(offered(false, &v("2.5.0-153"), &v("2.4.3")));
+        assert!(!offered(true, &v("2.4.3-105"), &v("2.4.3")));
+        assert!(!offered(false, &v("2.4.3"), &v("2.4.3")));
+        assert!(!offered(false, &v("2.4.3"), &v("2.4.2")));
     }
 
     #[cfg(target_os = "linux")]

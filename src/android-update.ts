@@ -147,7 +147,9 @@ export async function checkAndroidUpdate(report: (text: string) => void, quiet =
     }
     const apk = fileIn(release);
     const current = await getVersion();
-    if (!apk || !newer(version, current)) {
+    // On Stable, a nightly is also offered the latest release, though that goes back (as in update.rs).
+    const goBack = !nightly && current.includes("-");
+    if (!apk || !(goBack || newer(version, current))) {
       if (!quiet) report(`TIde ${current} is up to date.`);
       return;
     }
