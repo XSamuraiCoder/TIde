@@ -41,10 +41,13 @@ export async function openWindow(start: WindowStart = { empty: true }) {
   });
 }
 
+/** The page's own title, which says what TIde is to search engines and bookmarks. */
+const pageTitle = document.title;
+
 /** Names this window (or browser tab) after what it has open. */
 export async function titleWindow(name: string | null, desktop: boolean, nightlyWeb: boolean) {
   const app = nightlyWeb ? "TIde Nightly" : "TIde";
-  const title = name ? `${name} — ${app}` : app;
+  const title = name ? `${name} — ${app}` : desktop || nightlyWeb ? app : pageTitle;
   document.title = title;
   if (!desktop) return;
   try {

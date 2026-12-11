@@ -246,14 +246,21 @@
         <button type="button" id="b-nightly" aria-pressed="false">Nightly</button>
       </div>
     </div>
-    <p class="which" id="which" aria-live="polite">Loading downloads…</p>
-    <div class="list" id="list"></div>
+    <!-- What shows without JavaScript, or if GitHub can't be asked; the script below replaces it with direct links. -->
+    <p class="which" id="which" aria-live="polite">Get the latest TIde from <a href="https://github.com/XSamuraiCoder/TIde/releases/latest">its release on GitHub</a>.</p>
+    <div class="list" id="list">
+      <div class="item"><h3>Windows</h3><div class="files"><a href="https://github.com/XSamuraiCoder/TIde/releases/latest">Installer or portable .exe, .msi</a></div></div>
+      <div class="item"><h3>macOS</h3><div class="files"><a href="https://github.com/XSamuraiCoder/TIde/releases/latest">.dmg for Apple Silicon or Intel</a></div></div>
+      <div class="item"><h3>Linux</h3><div class="files"><a href="https://github.com/XSamuraiCoder/TIde/releases/latest">AppImage, .deb, .rpm or .tar.gz</a></div></div>
+      <div class="item"><h3>Android</h3><div class="files"><a href="https://github.com/XSamuraiCoder/TIde/releases/latest">APK</a></div></div>
+      <div class="item"><h3>iPhone and iPad</h3><div class="files"><a href="https://github.com/XSamuraiCoder/TIde/releases/latest">IPA</a></div></div>
+    </div>
   </section>
 
   <section class="web" aria-label="In the browser">
     <div>
       <h2>No install needed</h2>
-      <p>The web version runs in any current browser, and works offline once opened. The nightly web version is <a href="nightly/">here</a>.</p>
+      <p>The web version runs in any current browser, and works offline once opened. There is also the <a href="nightly/">nightly web version</a>.</p>
     </div>
     <a class="btn" href="web/">Open TIde</a>
   </section>
@@ -298,8 +305,8 @@
     $("b-stable").setAttribute("aria-pressed", String(showing === "stable"));
     $("b-nightly").setAttribute("aria-pressed", String(showing === "nightly"));
     const list = $("list"), which = $("which");
-    list.textContent = "";
-    if (rel === undefined) { which.textContent = "Loading downloads…"; return; }
+    // Still asking GitHub: what's there stays. If it couldn't be asked, so does the page's own list.
+    if (rel === undefined) return;
     if (!rel) {
       which.textContent = "";
       which.append("Couldn't load the downloads. They're on ");
@@ -307,6 +314,7 @@
       which.append(a, ".");
       return;
     }
+    list.textContent = "";
     which.textContent = showing === "stable"
       ? `${rel.name || rel.tag_name}, ${when(rel)}.`
       : `${rel.name || rel.tag_name}, ${when(rel)}. Built from every change to main: newer, and less tested.`;

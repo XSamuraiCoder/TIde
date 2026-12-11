@@ -1357,7 +1357,7 @@ export function createCalc(opts: {
     imagesTabs,
     imagesBody,
     el("footer", { className: "images-foot" },
-      el("span", { className: "hint" }, "TIde keeps copies in its data folder; the files you choose stay where they are."),
+      el("span", { className: "hint" }, "TIde keeps its own copies; the files you choose stay where they are."),
       action("Done", () => closeImages(true), "primary")));
   imagesDialog.addEventListener("cancel", e => { e.preventDefault(); closeImages(true); }); // Escape
   let imagesOpen = false;
@@ -2397,11 +2397,11 @@ export function createCalc(opts: {
     if (choice === "nspire") {
       if (!have.nspire.boot1 || !have.nspire.flash) {
         const missing = !have.nspire.boot1 && !have.nspire.flash ? "its boot1 and flash images" : !have.nspire.flash ? "its flash image" : "its boot1 image";
-        showImages(`To run the TI-Nspire CX, choose ${missing} below, dumped from your own calculator. TIde keeps copies in its data folder.`);
+        showImages(`To run the TI-Nspire CX, choose ${missing} below, dumped from your own calculator. TIde keeps its own copies.`);
         return false;
       }
     } else if (!rom && !(ce && have.ces.includes(ce))) {
-      showImages("To run a TI-84 Plus CE or TI-83 Premium CE, choose its ROM below, dumped from your own calculator; or start another calculator you have images for. TIde keeps copies in its data folder.");
+      showImages("To run a TI-84 Plus CE or TI-83 Premium CE, choose its ROM below, dumped from your own calculator; or start another calculator you have images for. TIde keeps its own copies.");
       return false;
     }
     setup("", null);
