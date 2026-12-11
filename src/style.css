@@ -1499,6 +1499,8 @@ body {
 }
 .arrows {
     position: absolute;
+    /* Above the row it hangs over, which would otherwise take the clicks on ▼. */
+    z-index: 1;
     right: 0;
     top: 0;
     width: 31%;
