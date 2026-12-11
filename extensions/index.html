@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>TIde extensions</title>
+<meta name="description" content="Extensions for TIde, the IDE for TI calculators: language support, snippets, themes and tools." />
+<meta name="theme-color" content="#0c1934" />
+<link rel="canonical" href="https://xsamuraicoder.github.io/TIde/extensions/" />
+<link rel="icon" href="../web/pwa/icon-192.png" />
+<style>
+  /* TIde Dark: the app's own colors (src/style.css) */
+  :root { color-scheme: dark; --navy: #071027; --panel: #0c1934; --paper: #0f1f3f; --lcd: #13264b; --ink: #e3e9f3; --muted: #8b9cbb; --rule: #213a68; --key: #38bdf8; --warn: #f5a524; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--paper); color: var(--ink); font: 14px/1.5 Inter, system-ui, -apple-system, "Segoe UI", sans-serif; }
+  a { color: var(--key); }
+  .wrap { max-width: 860px; margin: 0 auto; padding: 0 20px; }
+  header { background: var(--panel); border-bottom: 1px solid var(--rule); }
+  nav { display: flex; gap: 20px; align-items: center; height: 46px; }
+  nav a { color: var(--ink); text-decoration: none; }
+  nav .brand { margin-right: auto; font-weight: 600; }
+  h1 { font-size: 22px; font-weight: 600; margin: 24px 0 12px; }
+  input { width: 100%; font: inherit; color: var(--ink); background: var(--navy); border: 1px solid var(--rule); border-radius: 4px; padding: 9px 12px; }
+  input:focus-visible, a:focus-visible { outline: 2px solid var(--key); outline-offset: 1px; }
+  ul { list-style: none; margin: 14px 0 40px; padding: 0; }
+  li { display: grid; grid-template-columns: 48px minmax(0, 1fr) auto; gap: 14px; padding: 16px 4px; border-top: 1px solid var(--rule); }
+  li img, li .letter { width: 48px; height: 48px; border-radius: 10px; }
+  .letter { display: grid; place-items: center; background: var(--lcd); font-size: 22px; font-weight: 600; }
+  h2 { font-size: 15px; margin: 0; }
+  p { margin: 2px 0; }
+  .meta { color: var(--muted); font-size: 12.5px; }
+  .code { color: var(--warn); }
+  .actions { display: flex; flex-direction: column; gap: 6px; align-items: flex-end; font-size: 13px; }
+  .install { background: var(--key); color: var(--navy); text-decoration: none; font-weight: 600; padding: 6px 16px; border-radius: 4px; }
+  @media (max-width: 560px) { li { grid-template-columns: 48px minmax(0, 1fr); } .actions { grid-column: 2; flex-direction: row; align-items: center; gap: 16px; } }
+</style>
+</head>
+<body>
+<header><nav class="wrap"><a class="brand" href="../">TIde</a><a href="../docs/publishing.html">Publish yours</a><a href="../docs/">Docs</a></nav></header>
+<main class="wrap">
+  <h1>Extensions</h1>
+  <input id="q" type="search" placeholder="Search extensions" aria-label="Search extensions" />
+  <p id="status" class="meta" role="status">Loading…</p>
+  <ul id="list"></ul>
+</main>
+<script>
+  const REGISTRY = "https://tide-extensions.xsamuraicoder.workers.dev/";
+  const list = document.getElementById("list"), status = document.getElementById("status"), q = document.getElementById("q");
+  // Everything from the registry is set as text, never as HTML: anyone can write it.
+  const el = (tag, props, ...kids) => { const n = Object.assign(document.createElement(tag), props); n.append(...kids); return n; };
+  let all = [];
+  function row(e) {
+    const picture = e.icon ? el("img", { src: REGISTRY + e.icon, alt: "" }) : el("span", { className: "letter", ariaHidden: "true" }, e.name[0].toUpperCase());
+    const meta = el("p", { className: "meta" }, [e.author, "version " + e.version, ...e.adds].join(", "));
+    if (e.runsCode) meta.append(el("span", { className: "code" }, ", runs its own code"));
+    return el("li", {}, picture,
+      el("div", {}, el("h2", {}, e.name), el("p", {}, e.description), meta),
+      el("div", { className: "actions" },
+        el("a", { className: "install", href: "tide://extension/" + encodeURIComponent(e.id), ariaLabel: "Install " + e.name + " in TIde" }, "Install"),
+        el("a", { href: REGISTRY + encodeURIComponent(e.file), ariaLabel: "Download " + e.name }, "Download")));
+  }
+  function render() {
+    const text = q.value.trim().toLowerCase();
+    const shown = all.filter((e) => !text || [e.name, e.description, e.author, e.id].join(" ").toLowerCase().includes(text));
+    list.replaceChildren(...shown.map(row));
+    status.textContent = shown.length ? "" : "Nothing matches.";
+  }
+  q.addEventListener("input", render);
+  fetch(REGISTRY + "index.json").then((r) => r.json()).then((j) => { all = j.extensions; render(); })
+    .catch(() => { status.textContent = "The extensions couldn't be loaded. Try again in a moment."; });
+</script>
+</body>
+</html>
