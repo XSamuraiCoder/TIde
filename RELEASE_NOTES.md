@@ -1,3 +1,3 @@
-## TIde 2.4.3
+## TIde 2.4.4
 
-- **Leaving Nightly.** Switching the update channel to Stable now offers the latest release in place of the nightly you have.
+- **Calculator keypad:** the ▼ key works again when clicked or tapped.
