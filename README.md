@@ -1,6 +1,6 @@
-# TIde
+# TIde: an IDE for TI calculators
 
-A desktop and web IDE for TI calculators, built with Tauri and the Monaco editor. Write TI-BASIC and build real `.8xp` files; work on CE C and C++, eZ80 and z80 assembly, TI-Python and py2ez80 projects; or build TI-Nspire CX programs with Ndless and Lua scripts with Luna. Every calculator runs in TIde, emulated or the real one over a cable.
+TIde is a free IDE for TI graphing calculators, such as the TI-84 Plus CE and TI-Nspire, on desktop, phones and the web, built with Tauri and the Monaco editor. Write TI-BASIC and build real `.8xp` files; work on CE C and C++, eZ80 and z80 assembly, TI-Python and py2ez80 projects; or build TI-Nspire CX programs with Ndless and Lua scripts with Luna. Every calculator runs in TIde, emulated or the real one over a cable.
 
 **Documentation:** [xsamuraicoder.github.io/TIde/docs](https://xsamuraicoder.github.io/TIde/docs/) · **What's coming:** [the roadmap](ROADMAP.md)
 

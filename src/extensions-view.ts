@@ -100,7 +100,7 @@ export function createExtensionsView(opts: {
         "-" as const,
         { label: "Edit extension.json", run: () => void opts.openFile(`${dir}${sep}extension.json`) },
         ...(m.main ? [{ label: `Edit ${m.main}`, run: () => void opts.openFile(`${dir}${sep}${m.main}`) }] : []),
-        { label: "Show in folder", run: () => void opts.reveal(dir) },
+        ...(opts.desktop ? [{ label: "Show in folder", run: () => void opts.reveal(dir) }] : []),
         { label: "Publish…", run: () => void publish(ext) },
         { label: "Export as .TIdeex…", run: () => void exportPackage(ext) },
       ] : []),
@@ -140,7 +140,7 @@ export function createExtensionsView(opts: {
     const action = upgrade ? el("span", { className: "ext-actions" }, updateButton(upgrade), gear) : gear;
     return row({
       id: ext.id, name: m.name, version: m.version, author: m.author, description: m.description, off: !ext.enabled,
-      details: [...(ext.enabled && ext.added.length ? [`Adds ${ext.added.join(", ")}.`] : []), ...(ext.enabled ? [] : ["Disabled."]), ...(ext.dir ? [ext.dir] : ["Runs from TIde itself."])],
+      details: [...(ext.enabled && ext.added.length ? [`Adds ${ext.added.join(", ")}.`] : []), ...(ext.enabled ? [] : ["Disabled."]), ...(!ext.dir ? ["Runs from TIde itself."] : opts.desktop ? [ext.dir] : [])],
       error: ext.error, action,
       menu: e => gearMenu(ext, new DOMRect(e.clientX, e.clientY, 0, 0)),
     });

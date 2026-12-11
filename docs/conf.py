@@ -43,3 +43,6 @@ html_context = {
     "github_version": "main",
     "conf_py_path": "/docs/",
 }
+
+# The docs' real address, for each page's canonical link (search engines).
+html_baseurl = "https://xsamuraicoder.github.io/TIde/docs/"

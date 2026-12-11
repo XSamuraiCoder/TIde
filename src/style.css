@@ -3571,3 +3571,9 @@ select:is([aria-expanded="true"]) {
 
 /* TIde's own dropdown lists (ext-ui.ts): the select shows the value but takes no taps, so the system's picker never opens. */
 html.html-dropdowns select:not([multiple]) { pointer-events: none; }
+
+/* Buttons the web version and the phone apps leave out (main.ts): their own display rules would show them anyway. */
+#act-scm[hidden],
+#status-terminal[hidden] {
+    display: none;
+}
