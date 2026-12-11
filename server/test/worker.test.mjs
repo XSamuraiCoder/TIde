@@ -68,14 +68,17 @@ test("bad uploads are refused", async () => {
   for (let i = 0; i < 5; i++) assert.equal((await call(e, "POST", "/publish", "ada", await pack({ id: `ada.n${i}` }))).status, 202);
   assert.equal((await call(e, "POST", "/publish", "ada", await pack({ id: "ada.more" }))).status, 429);
 });
-test("an icon is served once approved, so that it can't run anything", async () => {
+test("an icon.png is served once approved, and has to be a PNG", async () => {
   const e = env();
-  await call(e, "POST", "/publish", "ada", await pack({}, [{ path: "icon.svg", bytes: new TextEncoder().encode("<svg/>") }]));
+  const png = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+  assert.equal((await call(e, "POST", "/publish", "ada", await pack({}, [{ path: "icon.png", bytes: new TextEncoder().encode("<svg/>") }]))).status, 400);
+  await call(e, "POST", "/publish", "ada", await pack({}, [{ path: "icon.png", bytes: png }]));
   await approve(e, "ada.mine-1.0.0.TIdeex");
-  const res = await worker.fetch(new Request("https://r.test/icons/ada.mine.svg"), e);
+  const res = await worker.fetch(new Request("https://r.test/icons/ada.mine.png"), e);
   assert.equal(res.status, 200);
-  assert.match(res.headers.get("content-security-policy"), /sandbox/);
+  assert.equal(res.headers.get("content-type"), "image/png");
 });
+
 test("no GitHub token is the admin, not even the admin's own", async () => {
   const e = env();
   await call(e, "POST", "/publish", "ada", await pack());

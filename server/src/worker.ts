@@ -19,7 +19,7 @@ export interface Bucket {
 export interface Env { BUCKET: Bucket; ADMIN: string; ADMIN_KEY?: string }
 
 const MAX_ICON = 64 * 1024;
-const ICON_TYPES: Record<string, string> = { svg: "image/svg+xml", png: "image/png" };
+const PNG = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a];
 const MAX_UPLOAD = 2 * 1024 * 1024, MAX_UNPACKED = 4 * 1024 * 1024, MAX_FILES = 200, MAX_WAITING = 5;
 
 interface Entry { id: string; name: string; version: string; author: string; publisher: string; description: string; file: string; size: number; runsCode: boolean; adds: string[]; icon?: string }
@@ -76,9 +76,9 @@ export async function describe(bytes: Uint8Array, publisher: string, admin: bool
   if (m.main !== undefined && !files.some((f) => f.path === String(m.main).replace(/^\.\//, ""))) throw new Refused(400, `"main" is ${m.main}, which isn't there.`);
   const adds = Object.entries(m.contributes ?? {}).filter(([, v]) => Array.isArray(v) && v.length)
     .map(([k, v]) => `${(v as unknown[]).length} ${(v as unknown[]).length === 1 ? k.replace(/s$/, "") : k}`);
-  const picture = files.find((f) => f.path === "icon.svg" || f.path === "icon.png");
-  if (picture && picture.bytes.length > MAX_ICON) throw new Refused(400, `${picture.path} is at most 64 KB.`);
-  const icon = picture ? `icons/${m.id}.${picture.path.slice(-3)}` : undefined;
+  const picture = files.find((f) => f.path === "icon.png");
+  if (picture && (picture.bytes.length > MAX_ICON || !PNG.every((b, i) => picture.bytes[i] === b))) throw new Refused(400, "icon.png is a PNG image of at most 64 KB.");
+  const icon = picture ? `icons/${m.id}.png` : undefined;
   return { id: m.id, name: m.name, version: m.version, author: m.author, publisher, description: m.description, file: `${m.id}-${m.version}.TIdeex`, size: bytes.length, runsCode: !!m.main, adds, icon };
 }
 
@@ -155,7 +155,7 @@ async function route(request: Request, env: Env): Promise<Response> {
       if (new URL(request.url).searchParams.get("sha256") !== (await sha256(bytes))) throw new Refused(409, "It changed since you looked at it, or no sha256 was given. Review it again.");
       await env.BUCKET.put(`public/${second}`, bytes);
       if (entry.icon) {
-        const picture = (await unpackTideex(new Uint8Array(bytes))).find((f) => f.path === `icon.${entry.icon!.slice(-3)}`);
+        const picture = (await unpackTideex(new Uint8Array(bytes))).find((f) => f.path === "icon.png");
         if (picture) await env.BUCKET.put(`public/${entry.icon}`, picture.bytes);
       }
       const others = await readIndex(env.BUCKET);
@@ -177,12 +177,11 @@ async function route(request: Request, env: Env): Promise<Response> {
     if (entry.icon) await env.BUCKET.delete(`public/${entry.icon}`);
     return json({ status: "removed", id: entry.id });
   }
-  const picture = first === "icons" && get ? /^[a-z0-9][a-z0-9.-]*\.(svg|png)$/.exec(second ?? "") : null;
+  const picture = first === "icons" && get && /^[a-z0-9][a-z0-9.-]*\.png$/.test(second ?? "");
   if (picture) {
     const object = await env.BUCKET.get(`public/icons/${second}`);
     if (!object) throw new Refused(404, "Not found.");
-    // An SVG is a document: opened on its own it must not run anything.
-    return new Response(await object.arrayBuffer(), { headers: { ...cors, "content-type": ICON_TYPES[picture[1]], "content-security-policy": "default-src 'none'; style-src 'unsafe-inline'; sandbox", "x-content-type-options": "nosniff", "cache-control": "no-cache" } });
+    return new Response(await object.arrayBuffer(), { headers: { ...cors, "content-type": "image/png", "x-content-type-options": "nosniff", "cache-control": "no-cache" } });
   }
   if (get && /^[a-z0-9][a-z0-9.-]*\.TIdeex$/.test(first) && !second) return download(env, `public/${first}`, first);
   throw new Refused(404, "Not found.");

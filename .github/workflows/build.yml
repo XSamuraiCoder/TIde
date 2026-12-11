@@ -1,7 +1,7 @@
 name: Build
 
 # Three kinds of release:
-# - every push to main refreshes the rolling "latest" prerelease: a nightly build, versioned as the
+# - every push to main, except a release's own commit (the one a version tag is on), refreshes the rolling "latest" prerelease: a nightly build, versioned as the
 #   latest release with a number that starts again at 99 after every release (after 2.4.1: 2.4.1-99,
 #   2.4.1-100, ...: TIde counts these as after 2.4.1, see src-tauri/src/update.rs), with nightly.json, which
 #   installed apps on the Nightly update channel read (releases/download/latest/nightly.json);
@@ -35,6 +35,7 @@ jobs:
       release: ${{ steps.start.outputs.release }}
       stable: ${{ steps.start.outputs.stable }}
       web: ${{ steps.start.outputs.web }}
+      skip: ${{ steps.start.outputs.skip }}
 
     steps:
       - uses: actions/checkout@v4
@@ -80,10 +81,15 @@ jobs:
                 --title "TIde $tag" --notes "Building TIde $version…"
             fi
           else
-            # A nightly: the latest release's number, then 99 plus the commits since it (2.4.1-99, 2.4.1-100).
+            # A release's own commit gets no nightly: the tag's build is the release.
+            if git tag --points-at HEAD --list 'v[0-9]*' | grep -q .; then
+              echo "skip=true" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+            # A nightly: the latest release's number, then 99 for the first commit after it (2.4.1-99, 2.4.1-100).
             # Windows' MSI takes only a number there, of at most 65535.
             since="$(git describe --tags --abbrev=0 --match 'v[0-9]*' --exclude '*-web')"
-            version="${since#v}-$((99 + $(git rev-list --count "$since..HEAD")))"
+            version="${since#v}-$((98 + $(git rev-list --count "$since..HEAD")))"
             echo "version=$version" >> "$GITHUB_OUTPUT"
             echo "release=latest" >> "$GITHUB_OUTPUT"
             echo "stable=false" >> "$GITHUB_OUTPUT"
@@ -99,7 +105,7 @@ jobs:
     name: ${{ matrix.name }}
     needs: prepare
     # A web version tag builds no installers.
-    if: needs.prepare.outputs.web != 'true'
+    if: needs.prepare.outputs.web != 'true' && needs.prepare.outputs.skip != 'true'
     runs-on: ${{ matrix.os }}
 
     strategy:
@@ -274,7 +280,7 @@ jobs:
       matrix:
         target: [aarch64, armv7, i686, x86_64]
     # A web version tag builds no apps.
-    if: needs.prepare.outputs.web != 'true'
+    if: needs.prepare.outputs.web != 'true' && needs.prepare.outputs.skip != 'true'
     runs-on: ubuntu-22.04
     steps:
       - uses: actions/checkout@v4
@@ -492,7 +498,7 @@ jobs:
   android:
     name: Android (APK)
     needs: [prepare, android-build]
-    if: needs.prepare.outputs.web != 'true'
+    if: needs.prepare.outputs.web != 'true' && needs.prepare.outputs.skip != 'true'
     runs-on: ubuntu-22.04
     steps:
       - uses: actions/download-artifact@v4
@@ -559,7 +565,7 @@ jobs:
     name: iOS (IPA)
     needs: prepare
     # A web version tag builds no apps.
-    if: needs.prepare.outputs.web != 'true'
+    if: needs.prepare.outputs.web != 'true' && needs.prepare.outputs.skip != 'true'
     # An unsigned IPA is new: until it's proven, a failure here doesn't keep the release from finishing.
     continue-on-error: true
     runs-on: macos-latest
@@ -658,6 +664,7 @@ jobs:
     # as one commit: each deploy replaces only its own part (nightly/, docs/, or everything else)
     # and force-pushes, so old builds' large files don't pile up. Pages then publishes the branch's tree.
     needs: prepare
+    if: needs.prepare.outputs.skip != 'true'
     runs-on: ubuntu-latest
     # One deploy at a time, so a stable and a nightly never overwrite each other's half of the site.
     concurrency:
@@ -746,6 +753,7 @@ jobs:
     name: Finish release
     # Runs only if every platform built, so a failed build keeps that platform's old installers.
     needs: [prepare, build, android, ios]
+    if: needs.prepare.outputs.skip != 'true'
     runs-on: ubuntu-latest
 
     steps:

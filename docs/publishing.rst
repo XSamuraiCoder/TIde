@@ -23,7 +23,7 @@ Give ``extension.json`` all of these (see :doc:`extensions` for the rest):
   ``tide.`` and the author name ``TIde`` are TIde's own.
 * ``version``: three numbers.
 * ``name`` and ``author`` are at most 50 characters, ``description`` 300.
-* An ``icon.svg`` or ``icon.png`` of up to 64 KB beside it is shown in the list.
+* An ``icon.png`` beside it, square (128 × 128 is a good size) and up to 64 KB, is its icon.
 
 A package is at most 2 MB. **Everything in the folder becomes public**, so check it for keys, passwords
 and personal files.

@@ -38,7 +38,7 @@ for (const folder of readdirSync(root).sort()) {
   console.log(`Uploading ${entry.file}`);
   put(`owner/${entry.id}`, OWNER);
   put(`public/${entry.file}`, bytes);
-  const picture = files.find((f) => entry.icon && f.path === `icon.${entry.icon.slice(-3)}`);
+  const picture = files.find((f) => entry.icon && f.path === "icon.png");
   if (picture) put(`public/${entry.icon}`, picture.bytes);
   if (old) listed.splice(listed.indexOf(old), 1);
   listed.push(entry);

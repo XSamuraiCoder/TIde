@@ -1,7 +1,7 @@
 {
   "name": "Plus Languages",
   "id": "tide.plus-languages",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "author": "TIde",
   "description": "Language support for the TI-83 Plus and 84 Plus: z80 assembly (.z80, with ti83plus.inc's bcalls and addresses), and TI-BASIC patterns for the Plus's 16×8 home screen and 95×63 graph screen.",
   "contributes": {

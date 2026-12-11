@@ -1,7 +1,7 @@
 {
   "name": "Extension Development",
   "id": "tide.extension-dev",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "author": "TIde",
   "description": "Tools for writing TIde extensions: check the open extension's manifest and files, pack it into a .TIdeex, bump its version, and snippets for the extension API and extension.json.",
   "main": "main.js",

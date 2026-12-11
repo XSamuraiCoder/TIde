@@ -1,7 +1,7 @@
 {
   "name": "CE Languages",
   "id": "tide.ce-languages",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "author": "TIde",
   "description": "TI-Python support for the TI-84 Evo and CE Python, plus language support for CE TI-BASIC, C, eZ80 assembly and py2ez80.",
   "main": "main.js",

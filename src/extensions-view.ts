@@ -65,6 +65,27 @@ export function createExtensionsView(opts: {
     return tile;
   }
 
+  // An installed extension's own icon.png, read from its folder (once per version) and shown from a blob URL.
+  const ownIcons = new Map<string, Promise<string | null>>();
+  function showOwnIcon(card: HTMLElement, ext: Extension) {
+    const dir = ext.dir;
+    if (!dir) return;
+    const key = `${ext.id}@${ext.manifest.version ?? ""}`;
+    let url = ownIcons.get(key);
+    if (!url) {
+      url = opts.readBinary(`${dir}${dir.includes("\\") ? "\\" : "/"}icon.png`)
+        .then(bytes => URL.createObjectURL(new Blob([bytes as BlobPart], { type: "image/png" })), () => null);
+      ownIcons.set(key, url);
+    }
+    void url.then(src => {
+      const tile = card.querySelector<HTMLElement>(".ext-icon");
+      if (!src || !tile) return;
+      tile.replaceChildren(el("img", { src, alt: "", width: 42, height: 42 }));
+      tile.classList.remove("ext-letter");
+      tile.style.background = "none";
+    });
+  }
+
   /** The gear's menu for an installed extension, as in VS Code: switch it off or on, uninstall, its files. */
   /** Packs the extension and sends it to the registry, where it waits to be approved. */
   async function publish(ext: Extension) {
@@ -138,12 +159,14 @@ export function createExtensionsView(opts: {
     gear.addEventListener("click", () => gearMenu(ext, gear.getBoundingClientRect()));
     const upgrade = Array.isArray(online) ? online.find(e => e.id === ext.id && newer(e.version, m.version)) : undefined;
     const action = upgrade ? el("span", { className: "ext-actions" }, updateButton(upgrade), gear) : gear;
-    return row({
+    const card = row({
       id: ext.id, name: m.name, version: m.version, author: m.author, description: m.description, off: !ext.enabled,
       details: [...(ext.enabled && ext.added.length ? [`Adds ${ext.added.join(", ")}.`] : []), ...(ext.enabled ? [] : ["Disabled."]), ...(!ext.dir ? ["Runs from TIde itself."] : opts.desktop ? [ext.dir] : [])],
       error: ext.error, action,
       menu: e => gearMenu(ext, new DOMRect(e.clientX, e.clientY, 0, 0)),
     });
+    showOwnIcon(card, ext);
+    return card;
   }
 
   async function uninstall(ext: Extension) {
