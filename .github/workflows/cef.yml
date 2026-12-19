@@ -1,12 +1,12 @@
 name: CEF build
 
-# TIde on Chromium (the Chromium Embedded Framework) instead of WebKitGTK, for Linux: the `cef` branch, which uses Tauri's own CEF
+# TIde on Chromium (the Chromium Embedded Framework) instead of WebKitGTK, for Linux: the `experimental` branch, which uses Tauri's own CEF
 # runtime (its feat/cef branch, see cef/setup.sh). Every push builds a folder of TIde with Chromium in it, checks that it
 # starts, and posts it as a .tar.gz to its own rolling prerelease, "cef-latest", apart from the nightly builds of main,
 # which installed apps update from.
 on:
   push:
-    branches: [cef]
+    branches: [experimental]
   workflow_dispatch:
 
 permissions:
@@ -73,7 +73,7 @@ jobs:
       - name: Pack it with Chromium
         run: bash cef/package.sh src-tauri/target/release/tide "$HOME/cef" "$RUNNER_TEMP/TIde-cef" src-tauri/icons/icon.png
 
-      # The program starts and stays up (a crash on start, as the Qt build had, shows here), and its page answers.
+      # The program starts and stays up (a crash on start shows here), and its page answers.
       - name: Check that it starts
         run: |
           xvfb-run -a "$RUNNER_TEMP/TIde-cef/tide.sh" --remote-debugging-port=9222 > "$RUNNER_TEMP/tide.log" 2>&1 &
@@ -96,7 +96,7 @@ jobs:
           cat > body.md <<EOF
           ## TIde $VERSION (Chromium)
 
-          An experimental build of TIde for Linux on Chromium (CEF) instead of WebKitGTK, which runs the CEmu emulator and other WebAssembly faster. Built from commit ${SHA::7} of the \`cef\` branch. It isn't an update channel: unpack it and run \`tide.sh\`.
+          An experimental build of TIde for Linux on Chromium (CEF) instead of WebKitGTK, which runs the CEmu emulator and other WebAssembly faster. Built from commit ${SHA::7} of the \`experimental\` branch. It isn't an update channel: unpack it and run \`tide.sh\`.
 
           - Download \`TIde-cef_*_linux-x86_64.tar.gz\`, unpack it, and run \`./TIde-cef/tide.sh\`. It brings Chromium (about 300 MB unpacked).
           EOF
