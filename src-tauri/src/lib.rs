@@ -587,7 +587,13 @@ pub fn run() {
 /// (the check that the app starts, in CI) opens the one named in TIDE_DEBUG_PORT.
 #[cfg(target_os = "linux")]
 fn cef_runtime() -> tauri_runtime_cef::Cef {
-    let cef = tauri_runtime_cef::Cef::default();
+    let mut cef = tauri_runtime_cef::Cef::default();
+    // Set by tide.sh when this system has neither the setuid helper nor user namespaces for Chromium's sandbox, which
+    // would otherwise stop it from starting.
+    if std::env::var_os("TIDE_NO_SANDBOX").is_some() {
+        eprintln!("TIde: running without Chromium's process sandbox, as this system can't provide one.");
+        cef = cef.sandbox(tauri_runtime_cef::SandboxPolicy::Disabled);
+    }
     #[cfg(feature = "remote-debug")]
     if let Some(port) = std::env::var("TIDE_DEBUG_PORT").ok().and_then(|p| p.parse::<u16>().ok()) {
         return cef.remote_debugging(tauri_runtime_cef::RemoteDebugging::Port { port, allowed_origins: vec![] });

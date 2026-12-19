@@ -64,7 +64,11 @@ jobs:
           since="$(git describe --tags --abbrev=0 --match 'v[0-9]*' --exclude '*-web')"
           echo "version=${since#v}-cef.$(git rev-list --count "$since..HEAD")" >> "$GITHUB_OUTPUT"
 
+      # Its own identifier and name, so this build keeps its own settings and data folders and its own desktop entry apart from
+      # the installed TIde.
       - name: Build
+        env:
+          TAURI_CONFIG: '{"productName":"TIde (Chromium)","identifier":"com.tide.tide.chromium"}'
         run: |
           npm run build
           cd src-tauri
@@ -76,7 +80,7 @@ jobs:
       # The program starts and stays up (a crash on start shows here), and its page answers.
       - name: Check that it starts
         run: |
-          TIDE_DEBUG_PORT=9222 xvfb-run -a "$RUNNER_TEMP/TIde-cef/tide.sh" --no-sandbox > "$RUNNER_TEMP/tide.log" 2>&1 &
+          TIDE_DEBUG_PORT=9222 xvfb-run -a "$RUNNER_TEMP/TIde-cef/tide.sh" > "$RUNNER_TEMP/tide.log" 2>&1 &
           for i in $(seq 1 90); do curl -sf http://127.0.0.1:9222/json > "$RUNNER_TEMP/targets.json" && break; sleep 1; done
           cat "$RUNNER_TEMP/targets.json" || { cat "$RUNNER_TEMP/tide.log"; exit 1; }
           node cef/smoke.mjs 9222 || { cat "$RUNNER_TEMP/tide.log"; exit 1; }
