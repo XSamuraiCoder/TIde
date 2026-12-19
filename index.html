@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>TIde: an IDE for TI calculators</title>
+<meta name="description" content="Download TIde, a free IDE for TI calculators: TI-BASIC, C, assembly, Python and Lua, with built-in emulators. For Windows, macOS, Linux, Android and iOS, or use it in your browser." />
+<meta name="theme-color" content="#0f1f3f" />
+<link rel="canonical" href="https://xsamuraicoder.github.io/TIde/" />
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="TIde" />
+<meta property="og:title" content="TIde: an IDE for TI calculators" />
+<meta property="og:description" content="A free IDE for TI graphing calculators: TI-BASIC, C, assembly, Python and Lua, with built-in emulators." />
+<meta property="og:url" content="https://xsamuraicoder.github.io/TIde/" />
+<meta property="og:image" content="https://xsamuraicoder.github.io/TIde/web/pwa/icon-512.png" />
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "TIde",
+  "description": "A free IDE for TI graphing calculators, such as the TI-84 Plus CE and TI-Nspire: TI-BASIC, C, assembly, Python and Lua, with built-in emulators.",
+  "applicationCategory": "DeveloperApplication",
+  "operatingSystem": "Windows, macOS, Linux, Android, iOS, Web",
+  "url": "https://xsamuraicoder.github.io/TIde/",
+  "downloadUrl": "https://github.com/XSamuraiCoder/TIde/releases/latest",
+  "codeRepository": "https://github.com/XSamuraiCoder/TIde",
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+}
+</script>
+<link rel="icon" href="web/pwa/icon-192.png" />
+<style>
+  :root { color-scheme: light dark; --bg: #fff; --band: #f3f6fb; --ink: #1a2436; --muted: #56647e; --rule: #dbe2ed; --link: #075ea8; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #0f1f3f; --band: #0b1935; --ink: #e3e9f3; --muted: #9aaac7; --rule: #26395f; --link: #7dd3fc; } }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
+  a { color: var(--link); text-underline-offset: 3px; }
+  :focus-visible { outline: 2px solid #38bdf8; outline-offset: 2px; }
+  h1, h2, h3 { line-height: 1.2; margin: 0; }
+  h2 { font-size: 1.6rem; margin-bottom: 20px; }
+  h3 { font-size: 1.05rem; }
+  p { margin: 8px 0; }
+
+  /* The bar and the hero are TIde's navy in either mode. */
+  header { background: #0c1934; color: #e3e9f3; }
+  .bar { border-bottom: 1px solid #213a68; }
+  nav { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 26px; min-height: 58px; padding-block: 8px; }
+  nav a { color: #c3d0e8; text-decoration: none; }
+  nav a:hover { color: #fff; text-decoration: underline; }
+  nav .brand { display: flex; align-items: center; gap: 9px; margin-right: auto; color: #fff; font-weight: 700; font-size: 1.15rem; }
+  nav .brand img { width: 28px; height: 28px; }
+  .hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 36px; align-items: center; padding-block: 56px; }
+  h1 { font-size: 2.15rem; letter-spacing: -.015em; }
+  .hero p { color: #b9c7e2; font-size: 1.08rem; margin-top: 14px; }
+  .go { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 24px; }
+  .button { padding: 10px 16px; border-radius: 6px; border: 1px solid #38bdf8; font-weight: 600; text-decoration: none; }
+  .button.first { background: #38bdf8; color: #061528; }
+  .button.second { color: #e3e9f3; border-color: #3a5890; }
+  .button:hover { filter: brightness(1.12); }
+  .hero img { display: block; width: 100%; height: auto; border: 1px solid #2a406c; border-radius: 8px; box-shadow: 0 14px 34px #0006; }
+
+  section { padding-block: 52px; }
+  section.wrap { padding-block: 44px; }
+  .features { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 28px; }
+  .features p { color: var(--muted); font-size: .95rem; }
+  #downloads { background: var(--band); border-block: 1px solid var(--rule); }
+  .top { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 24px; }
+  .pick { border: 0; padding: 0; margin: 0; }
+  .pick label { margin-left: 16px; }
+  .muted { color: var(--muted); font-size: .9rem; }
+  #which { margin: -10px 0 18px; }
+  .systems { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; }
+  .os { background: var(--bg); border: 1px solid var(--rule); border-radius: 8px; padding: 18px 20px; }
+  .os h3 span { margin-left: 8px; font-size: .8rem; font-weight: 400; color: var(--muted); }
+  .os ul { list-style: none; margin: 10px 0 0; padding: 0; }
+  .os li { display: flex; justify-content: space-between; gap: 12px; padding: 3px 0; }
+  .os li span, .os p { color: var(--muted); font-size: .875rem; }
+  .os p { margin: 10px 0 0; }
+
+  footer { background: #0c1934; color: #9aaac7; font-size: .92rem; }
+  footer .wrap { display: flex; flex-wrap: wrap; gap: 8px 26px; padding-block: 26px; }
+  footer a { color: #c3d0e8; }
+
+  @media (max-width: 860px) { .hero { grid-template-columns: 1fr; padding-block: 36px; } .features { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 520px) { .features, .systems { grid-template-columns: 1fr; } h1 { font-size: 1.9rem; } nav .brand { width: 100%; } .pick label { margin: 0 16px 0 0; } }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+</style>
+</head>
+<body>
+<header>
+  <div class="bar">
+    <nav class="wrap" aria-label="Site">
+      <a class="brand" href="./"><img src="web/pwa/icon-192.png" alt="" />TIde</a>
+      <a href="#downloads">Download</a>
+      <a href="web/">Web version</a>
+      <a href="extensions/">Extensions</a>
+      <a href="docs/">Docs</a>
+      <a href="https://github.com/XSamuraiCoder/TIde">GitHub</a>
+    </nav>
+  </div>
+  <div class="wrap hero">
+    <div>
+      <h1>An IDE for TI graphing calculators</h1>
+      <p>Write TI-BASIC, C, assembly, Python or Lua, and run it on an emulated calculator or a real one. Free and open source.</p>
+      <div class="go">
+        <a class="button first" id="get" href="#downloads">Download TIde</a>
+        <a class="button second" href="web/">Open in your browser</a>
+      </div>
+    </div>
+    <img src="screenshot.png" width="1770" height="1050" alt="TIde with a TI-BASIC program that solves quadratic equations open in the editor" />
+  </div>
+</header>
+
+<main>
+  <section class="wrap" aria-label="What TIde does">
+    <div class="features">
+      <div><h3>Write</h3><p>TI-BASIC, CE C and C++, eZ80 and z80 assembly, TI-Python and Lua, in the Monaco editor.</p></div>
+      <div><h3>Build</h3><p>Real <code>.8xp</code> programs for the TI-84 Plus family, and Ndless programs for the TI-Nspire CX.</p></div>
+      <div><h3>Run</h3><p>On an emulated calculator inside TIde, or on your own one over a cable.</p></div>
+      <div><h3>Extend</h3><p>Add languages, themes and tools from <a href="extensions/">the extensions list</a>.</p></div>
+    </div>
+  </section>
+
+  <section id="downloads" aria-labelledby="dl-title">
+    <div class="wrap">
+      <div class="top">
+        <h2 id="dl-title">Download</h2>
+        <fieldset class="pick" aria-label="Which build">
+          <label><input type="radio" name="build" value="stable" checked /> Release</label>
+          <label><input type="radio" name="build" value="nightly" /> Nightly (newer, less tested)</label>
+        </fieldset>
+      </div>
+      <!-- What shows without JavaScript, or if GitHub can't be asked; the script below replaces it with direct links. -->
+      <p class="muted" id="which" aria-live="polite">Get the latest TIde from <a href="https://github.com/XSamuraiCoder/TIde/releases/latest">its release on GitHub</a>.</p>
+      <div class="systems" id="list">
+        <div class="os"><h3>Windows</h3><ul><li><a href="https://github.com/XSamuraiCoder/TIde/releases/latest">Installer or portable .exe, .msi</a></li></ul></div>
+        <div class="os"><h3>macOS</h3><ul><li><a href="https://github.com/XSamuraiCoder/TIde/releases/latest">.dmg for Apple Silicon or Intel</a></li></ul></div>
+        <div class="os"><h3>Linux</h3><ul><li><a href="https://github.com/XSamuraiCoder/TIde/releases/latest">AppImage, .deb, .rpm or .tar.gz</a></li></ul></div>
+        <div class="os"><h3>Android</h3><ul><li><a href="https://github.com/XSamuraiCoder/TIde/releases/latest">APK</a></li></ul></div>
+        <div class="os"><h3>iPhone and iPad</h3><ul><li><a href="https://github.com/XSamuraiCoder/TIde/releases/latest">IPA</a></li></ul></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <a href="https://github.com/XSamuraiCoder/TIde/releases">All releases</a>
+    <a href="https://github.com/XSamuraiCoder/TIde/blob/main/RELEASE_NOTES.md">Release notes</a>
+    <a href="https://github.com/XSamuraiCoder/TIde/blob/main/ROADMAP.md">Roadmap</a>
+    <a href="https://github.com/XSamuraiCoder/TIde/issues">Report a problem</a>
+    <a href="nightly/">Nightly web version</a>
+  </div>
+</footer>
+
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const ua = navigator.userAgent;
+  const mine = /Android/i.test(ua) ? "android" : /iPhone|iPad|iPod/i.test(ua) ? "ios"
+    : /Windows/i.test(ua) ? "windows" : /Mac/i.test(ua) ? "macos" : /Linux|X11/i.test(ua) ? "linux" : "";
+  const API = "https://api.github.com/repos/XSamuraiCoder/TIde/releases/";
+  // Per platform: its files (label, file name pattern) and what to know before installing.
+  const PLATFORMS = [
+    { key: "windows", name: "Windows", files: [["Installer (.exe)", /_x64-setup\.exe$/], ["Installer (.msi)", /_x64_en-US\.msi$/], ["Portable (.exe)", /_x64-portable\.exe$/]],
+      note: "Not code-signed: if Windows says it protected your PC, choose More info, then Run anyway." },
+    { key: "macos", name: "macOS", files: [["Apple Silicon (.dmg)", /_aarch64\.dmg$/], ["Intel (.dmg)", /_x64\.dmg$/]],
+      note: "Not signed by Apple: before opening it, run xattr -cr /Applications/TIde.app in Terminal." },
+    { key: "linux", name: "Linux", files: [["AppImage", /\.AppImage$/], ["Debian, Ubuntu (.deb)", /\.deb$/], ["Fedora, openSUSE (.rpm)", /\.rpm$/], ["Archive (.tar.gz)", /_amd64\.tar\.gz$/]] },
+    { key: "android", name: "Android", phone: true, files: [["APK", /_android\.apk$/]],
+      note: "Allow installs from your browser when asked. The app updates itself." },
+    { key: "ios", name: "iPhone and iPad", phone: true, files: [["IPA", /_ios(_unsigned)?\.ipa$/]],
+      note: "Not signed by Apple: install it with AltStore or Sideloadly, using your own Apple ID." },
+  ];
+  const data = {};
+  let showing = "stable";
+
+  const el = (tag, props, ...kids) => { const n = Object.assign(document.createElement(tag), props); n.append(...kids); return n; };
+  const find = (rel, re) => (rel.assets || []).find((a) => re.test(a.name));
+  // The rolling nightly release keeps its first date: its newest file says when it was last built.
+  const when = (rel) => new Date((rel.tag_name === "latest" && (rel.assets || []).map((a) => a.updated_at).sort().pop()) || rel.published_at || rel.created_at).toLocaleDateString(undefined, { year: "numeric", month: "long", day: "numeric" });
+
+  function render() {
+    const rel = data[showing], which = $("which"), list = $("list");
+    // Still asking GitHub: what's there stays. If it couldn't be asked, so does the page's own list.
+    if (rel === undefined) return;
+    if (!rel) {
+      which.replaceChildren("Couldn't load the downloads. They're on ", el("a", { href: "https://github.com/XSamuraiCoder/TIde/releases" }, "GitHub"), ".");
+      return;
+    }
+    which.textContent = `${rel.name || rel.tag_name}, ${when(rel)}`;
+    const rows = PLATFORMS.map((p) => ({ p, found: p.files.map(([label, re]) => [label, find(rel, re)]).filter(([, a]) => a) }))
+      .filter((r) => r.found.length || r.p.phone)
+      .sort((a, b) => (b.p.key === mine) - (a.p.key === mine));
+    // The button gives this system's first file, once the release is known.
+    const main = rows.find((r) => r.p.key === mine && r.found.length);
+    if (main && showing === "stable") {
+      $("get").href = main.found[0][1].browser_download_url;
+      $("get").textContent = `Download for ${main.p.name}`;
+    }
+    list.replaceChildren(...rows.map(({ p, found }) => {
+      const title = el("h3", {}, p.name);
+      if (p.key === mine) title.append(el("span", {}, "your system"));
+      const items = found.length
+        ? found.map(([label, a]) => el("li", {}, el("a", { href: a.browser_download_url }, label), el("span", {}, `${(a.size / 1e6).toFixed(0)} MB`)))
+        // A phone app this build doesn't have (yet) is in the other one.
+        : [el("li", {}, el("span", {}, `Not in this build. Try ${showing === "stable" ? "Nightly" : "Release"}.`))];
+      const box = el("div", { className: "os" }, title, el("ul", {}, ...items));
+      if (p.note && found.length) box.append(el("p", {}, p.note));
+      return box;
+    }));
+  }
+
+  for (const input of document.querySelectorAll('input[name="build"]')) input.onchange = () => { showing = input.value; render(); };
+  for (const [key, path] of [["stable", "latest"], ["nightly", "tags/latest"]]) {
+    fetch(API + path).then((r) => (r.ok ? r.json() : null)).catch(() => null).then((rel) => { data[key] = rel; render(); });
+  }
+})();
+</script>
+</body>
+</html>
