@@ -1,0 +1,111 @@
+name: CEF build
+
+# TIde on Chromium (the Chromium Embedded Framework) instead of WebKitGTK, for Linux: the `cef` branch, which uses Tauri's own CEF
+# runtime (its feat/cef branch, see cef/setup.sh). Every push builds a folder of TIde with Chromium in it, checks that it
+# starts, and posts it as a .tar.gz to its own rolling prerelease, "cef-latest", apart from the nightly builds of main,
+# which installed apps update from.
+on:
+  push:
+    branches: [cef]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: cef-build
+  cancel-in-progress: true
+
+jobs:
+  cef:
+    name: Linux (CEF)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # the tags and commits, to number the build
+
+      - name: Install Linux dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential curl wget file patchelf xvfb cmake ninja-build clang pkg-config \
+            libgtk-4-dev libgtk-3-dev libxdo-dev libssl-dev libudev-dev libayatana-appindicator3-dev librsvg2-dev \
+            libnss3 libnspr4 libxcomposite1 libxdamage1 libxrandr2 libxtst6 libasound2t64 libxkbfile1 libxcursor1 libxi6 \
+            libxkbcommon0 libgl1 libegl1 libdbus-1-3 libxshmfence1 libgbm1 libatk-bridge2.0-0 libcups2 libpango-1.0-0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: swatinem/rust-cache@v2
+        with:
+          workspaces: ./src-tauri -> target
+          shared-key: tide-cef
+          cache-on-failure: true
+
+      - name: Tauri's CEF branch and plugins
+        run: bash cef/setup.sh
+
+      # The CEF binary distribution (about 1 GB), which the program loads at run time.
+      - name: Chromium (CEF)
+        run: |
+          cargo install export-cef-dir --locked
+          export-cef-dir --force "$HOME/cef"
+          ls "$HOME/cef" | head -30
+          echo "CEF_PATH=$HOME/cef" >> "$GITHUB_ENV"
+
+      - run: npm ci
+
+      - name: Number this build
+        id: version
+        run: |
+          since="$(git describe --tags --abbrev=0 --match 'v[0-9]*' --exclude '*-web')"
+          echo "version=${since#v}-cef.$(git rev-list --count "$since..HEAD")" >> "$GITHUB_OUTPUT"
+
+      - name: Build
+        run: |
+          npm run build
+          cd src-tauri
+          cargo build --release --features tauri/custom-protocol
+
+      - name: Pack it with Chromium
+        run: bash cef/package.sh src-tauri/target/release/tide "$HOME/cef" "$RUNNER_TEMP/TIde-cef" src-tauri/icons/icon.png
+
+      # The program starts and stays up (a crash on start, as the Qt build had, shows here), and its page answers.
+      - name: Check that it starts
+        run: |
+          xvfb-run -a "$RUNNER_TEMP/TIde-cef/tide.sh" --remote-debugging-port=9222 > "$RUNNER_TEMP/tide.log" 2>&1 &
+          for i in $(seq 1 90); do curl -sf http://127.0.0.1:9222/json > "$RUNNER_TEMP/targets.json" && break; sleep 1; done
+          cat "$RUNNER_TEMP/targets.json" || { cat "$RUNNER_TEMP/tide.log"; exit 1; }
+          node cef/smoke.mjs 9222 || { cat "$RUNNER_TEMP/tide.log"; exit 1; }
+
+      - name: Post it as the CEF build
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          VERSION: ${{ steps.version.outputs.version }}
+          SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          archive="TIde-cef_${VERSION}_linux-x86_64.tar.gz"
+          tar -C "$RUNNER_TEMP" -czf "$archive" TIde-cef
+          ls -l "$archive"
+          git tag -f cef-latest "$SHA"
+          git push -f origin refs/tags/cef-latest
+          cat > body.md <<EOF
+          ## TIde $VERSION (Chromium)
+
+          An experimental build of TIde for Linux on Chromium (CEF) instead of WebKitGTK, which runs the CEmu emulator and other WebAssembly faster. Built from commit ${SHA::7} of the \`cef\` branch. It isn't an update channel: unpack it and run \`tide.sh\`.
+
+          - Download \`TIde-cef_*_linux-x86_64.tar.gz\`, unpack it, and run \`./TIde-cef/tide.sh\`. It brings Chromium (about 300 MB unpacked).
+          EOF
+          if gh release view cef-latest >/dev/null 2>&1; then
+            gh release edit cef-latest --title "TIde v$VERSION (Chromium build)" --notes-file body.md --prerelease
+          else
+            gh release create cef-latest --title "TIde v$VERSION (Chromium build)" --notes-file body.md --prerelease --verify-tag
+          fi
+          gh release upload cef-latest "$archive" --clobber
+          gh release view cef-latest --json assets -q '.assets[].name' | grep -v "^$archive\$" | while IFS= read -r old; do
+            gh release delete-asset cef-latest "$old" --yes
+          done

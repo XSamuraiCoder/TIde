@@ -215,7 +215,10 @@ pub fn run() {
     #[cfg(target_os = "linux")]
     desktop_entry::ensure();
 
-    tauri::Builder::default()
+    let builder = tauri::Builder::default();
+    #[cfg(target_os = "linux")]
+    let builder = builder.runtime(tauri_runtime_cef::Cef::default());
+    builder
         // Windows and Linux pass a double-clicked file on the command line; macOS sends RunEvent::Opened.
         .manage(shell::Shells::default())
         .manage(pty::Ptys::default())

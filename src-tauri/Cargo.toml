@@ -23,7 +23,7 @@ tauri = { version = "2", features = [] }
 tauri-plugin-opener = "2"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
-tauri-plugin-dialog = "2.8.4"
+tauri-plugin-dialog = "2"
 
 # The desktop app's: updates, files in the system trash, folder watching, USB, shells, serial ports.
 # The Android app (an APK) is the web version in a shell and has none of them, so they stay out of it.
@@ -57,6 +57,9 @@ plist = "1"
 
 [target.'cfg(target_os = "linux")'.dependencies]
 glib = "0.18"
+# Linux runs on Chromium (CEF) instead of WebKitGTK, which ran WebAssembly (the web CEmu) slowly. Tauri's own CEF runtime,
+# from its feat/cef branch (see [patch.crates-io] below).
+tauri-runtime-cef = { path = "../cef-deps/tauri/crates/tauri-runtime-cef", default-features = false }
 # The updater's fallback on Linux unpacks the release's .tar.gz (update.rs).
 flate2 = "1"
 tar = "0.4"
@@ -69,3 +72,22 @@ lto = true
 opt-level = 3
 panic = "abort"
 strip = true
+
+# Tauri's feat/cef branch is a Tauri 2.11 with the CEF runtime in it: every Tauri crate comes from there, so the
+# plugins (which depend on `tauri` from crates.io) get it too.
+[patch.crates-io]
+tauri-plugin-opener = { path = "../cef-deps/plugins/plugins/opener" }
+tauri-plugin-dialog = { path = "../cef-deps/plugins/plugins/dialog" }
+tauri-plugin-updater = { path = "../cef-deps/plugins/plugins/updater" }
+tauri-plugin-process = { path = "../cef-deps/plugins/plugins/process" }
+tauri-plugin-deep-link = { path = "../cef-deps/plugins/plugins/deep-link" }
+tauri-plugin-single-instance = { path = "../cef-deps/plugins/plugins/single-instance" }
+tauri = { path = "../cef-deps/tauri/crates/tauri" }
+tauri-build = { path = "../cef-deps/tauri/crates/tauri-build" }
+tauri-codegen = { path = "../cef-deps/tauri/crates/tauri-codegen" }
+tauri-macros = { path = "../cef-deps/tauri/crates/tauri-macros" }
+tauri-plugin = { path = "../cef-deps/tauri/crates/tauri-plugin" }
+tauri-runtime = { path = "../cef-deps/tauri/crates/tauri-runtime" }
+tauri-runtime-wry = { path = "../cef-deps/tauri/crates/tauri-runtime-wry" }
+tauri-utils = { path = "../cef-deps/tauri/crates/tauri-utils" }
+dpi = { git = "https://github.com/tauri-apps/winit-gtk4", rev = "3d7c7cd19d3c752f75762ceea535444e63bdf8de" }
