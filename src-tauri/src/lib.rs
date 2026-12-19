@@ -217,7 +217,7 @@ pub fn run() {
 
     let builder = tauri::Builder::default();
     #[cfg(target_os = "linux")]
-    let builder = builder.runtime(tauri_runtime_cef::Cef::default());
+    let builder = builder.runtime(cef_runtime());
     builder
         // Windows and Linux pass a double-clicked file on the command line; macOS sends RunEvent::Opened.
         .manage(shell::Shells::default())
@@ -581,4 +581,16 @@ pub fn run() {
         .invoke_handler(tauri::generate_handler![ios_sideloader, download_release, download_progress, install_in_livecontainer, quit_app])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");
+}
+
+/// Chromium's settings. Its debugging port is off, as it gives whoever can reach it the pages; the `remote-debug` build
+/// (the check that the app starts, in CI) opens the one named in TIDE_DEBUG_PORT.
+#[cfg(target_os = "linux")]
+fn cef_runtime() -> tauri_runtime_cef::Cef {
+    let cef = tauri_runtime_cef::Cef::default();
+    #[cfg(feature = "remote-debug")]
+    if let Some(port) = std::env::var("TIDE_DEBUG_PORT").ok().and_then(|p| p.parse::<u16>().ok()) {
+        return cef.remote_debugging(tauri_runtime_cef::RemoteDebugging::Port { port, allowed_origins: vec![] });
+    }
+    cef
 }
