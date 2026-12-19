@@ -110,6 +110,6 @@ jobs:
             gh release create cef-latest --title "TIde v$VERSION (Chromium build)" --notes-file body.md --prerelease --verify-tag
           fi
           gh release upload cef-latest "$archive" --clobber
-          gh release view cef-latest --json assets -q '.assets[].name' | grep -v "^$archive\$" | while IFS= read -r old; do
+          gh release view cef-latest --json assets -q '.assets[].name' | { grep -v "^$archive\$" || true; } | while IFS= read -r old; do
             gh release delete-asset cef-latest "$old" --yes
           done
