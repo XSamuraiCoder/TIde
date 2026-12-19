@@ -52,7 +52,7 @@ jobs:
       - name: Chromium (CEF)
         run: |
           cargo install export-cef-dir --locked
-          export-cef-dir --force "$HOME/cef"
+          export-cef-dir --version 151.3.24 --force "$HOME/cef"
           ls "$HOME/cef" | head -30
           echo "CEF_PATH=$HOME/cef" >> "$GITHUB_ENV"
 
