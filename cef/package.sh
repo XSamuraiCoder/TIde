@@ -10,7 +10,9 @@ for item in "$CEF"/*; do
   case "$(basename "$item")" in include|cmake|CMakeLists.txt|libcef_dll|*.a|*.lib|archive.json|README.txt|LICENSE.txt) continue ;; esac
   cp -a "$item" "$OUT/"
 done
-[ -f "$OUT/chrome-sandbox" ] && chmod 755 "$OUT/chrome-sandbox"
+# The setuid helper only works owned by root with mode 4755, which an unpacked archive isn't; Chromium aborts on one that is
+# there but not set up, so it is left out and Chromium uses user namespaces.
+rm -f "$OUT/chrome-sandbox"
 strip --strip-unneeded "$OUT/tide" 2>/dev/null || true
 [ -n "$ICON" ] && cp "$ICON" "$OUT/tide.png"
 cp "$(dirname "$0")/../LICENSE" "$OUT/" 2>/dev/null || true
@@ -20,9 +22,8 @@ cat > "$OUT/tide.sh" <<'S'
 here=$(dirname "$(readlink -f "$0")")
 # Chromium's sandbox needs the setuid helper next to it or unprivileged user namespaces (Ubuntu 24.04 turns those off for
 # programs without an AppArmor profile). With neither it won't start, so say so and run without it.
-if [ ! -u "$here/chrome-sandbox" ] && ! unshare -U true 2>/dev/null; then
-  echo "tide.sh: this system allows neither Chromium's setuid sandbox helper nor user namespaces; running TIde without the sandbox." >&2
-  echo "         To keep it: sudo chown root '$here/chrome-sandbox' && sudo chmod 4755 '$here/chrome-sandbox'" >&2
+if [ -z "${TIDE_NO_SANDBOX:-}" ] && ! unshare -Urpf --mount-proc true 2>/dev/null; then
+  echo "tide.sh: this system doesn't let programs set up Chromium's sandbox (user namespaces are restricted); running TIde without it." >&2
   export TIDE_NO_SANDBOX=1
 fi
 # tide.sh --install: add TIde (Chromium) to the application menu (its own entry, apart from the installed TIde).

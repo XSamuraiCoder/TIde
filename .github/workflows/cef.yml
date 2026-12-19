@@ -80,7 +80,7 @@ jobs:
       # The program starts and stays up (a crash on start shows here), and its page answers.
       - name: Check that it starts
         run: |
-          TIDE_DEBUG_PORT=9222 xvfb-run -a "$RUNNER_TEMP/TIde-cef/tide.sh" > "$RUNNER_TEMP/tide.log" 2>&1 &
+          TIDE_NO_SANDBOX=1 TIDE_DEBUG_PORT=9222 xvfb-run -a "$RUNNER_TEMP/TIde-cef/tide.sh" > "$RUNNER_TEMP/tide.log" 2>&1 &
           for i in $(seq 1 90); do curl -sf http://127.0.0.1:9222/json > "$RUNNER_TEMP/targets.json" && break; sleep 1; done
           cat "$RUNNER_TEMP/targets.json" || { cat "$RUNNER_TEMP/tide.log"; exit 1; }
           node cef/smoke.mjs 9222 || { cat "$RUNNER_TEMP/tide.log"; exit 1; }
