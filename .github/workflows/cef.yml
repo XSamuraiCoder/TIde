@@ -110,6 +110,12 @@ jobs:
             gh release create cef-latest --title "TIde v$VERSION (Chromium build)" --notes-file body.md --prerelease --verify-tag
           fi
           gh release upload cef-latest "$archive" --clobber
+          # Also on the nightly release, next to the nightly builds (which the installed apps' updater doesn't read: it reads nightly.json).
+          # The next nightly of main drops it from there, as it does any file it didn't build.
+          if gh release view latest >/dev/null 2>&1; then
+            gh release view latest --json assets -q '.assets[].name' | { grep '^TIde-cef_' || true; } | while IFS= read -r old; do gh release delete-asset latest "$old" --yes; done
+            gh release upload latest "$archive" --clobber
+          fi
           gh release view cef-latest --json assets -q '.assets[].name' | { grep -v "^$archive\$" || true; } | while IFS= read -r old; do
             gh release delete-asset cef-latest "$old" --yes
           done
