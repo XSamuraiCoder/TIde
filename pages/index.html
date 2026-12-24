@@ -165,7 +165,9 @@
   const PLATFORMS = [
     { key: "windows", name: "Windows", files: [["Installer (.exe)", /_x64-setup\.exe$/], ["Installer (.msi)", /_x64_en-US\.msi$/], ["Portable (.exe)", /_x64-portable\.exe$/]],
       note: "Not code-signed: if Windows says it protected your PC, choose More info, then Run anyway." },
-    { key: "macos", name: "macOS", files: [["Apple Silicon (.dmg)", /_aarch64\.dmg$/], ["Intel (.dmg)", /_x64\.dmg$/]],
+    { key: "macos", name: "macOS", files: [["Apple Silicon and Intel (.dmg)", /_universal\.dmg$/],
+      // Releases up to 2.9.2 have one for each.
+      ["Apple Silicon (.dmg)", /_aarch64\.dmg$/], ["Intel (.dmg)", /_x64\.dmg$/]],
       note: "Not signed by Apple: before opening it, run xattr -cr /Applications/TIde.app in Terminal." },
     { key: "linux", name: "Linux", files: [["AppImage", /\.AppImage$/], ["Debian, Ubuntu (.deb)", /\.deb$/], ["Fedora, openSUSE (.rpm)", /\.rpm$/], ["Archive (.tar.gz)", /_amd64\.tar\.gz$/]] },
     { key: "android", name: "Android", phone: true, files: [["APK", /_android\.apk$/]],

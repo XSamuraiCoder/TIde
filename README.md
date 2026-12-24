@@ -10,7 +10,7 @@ Download TIde from the [latest release](https://github.com/XSamuraiCoder/TIde/re
 
 ### macOS
 
-1. Download `TIde_<version>_aarch64.dmg` for a Mac with Apple Silicon (M1 and later), or `TIde_<version>_x64.dmg` for an Intel Mac. (Not sure? Apple menu → About This Mac: "Chip: Apple M…" is Apple Silicon.)
+1. Download `TIde_<version>_universal.dmg`, which runs on Apple Silicon and Intel Macs. (2.9.2 and earlier have one for each: `_aarch64.dmg` for Apple Silicon, `_x64.dmg` for Intel.)
 2. Open the `.dmg` and drag **TIde** into **Applications**.
 3. **Run this once in Terminal before opening TIde:**
 
@@ -20,7 +20,7 @@ Download TIde from the [latest release](https://github.com/XSamuraiCoder/TIde/re
 
    TIde isn't signed with an Apple developer certificate, so macOS marks the downloaded app as quarantined and, when you open it, says **"TIde is damaged and can't be opened"** or that Apple can't check it for malicious software. It isn't damaged: `xattr -cr` removes the quarantine mark macOS put on it, and TIde then opens normally. You only need to do it once; TIde's own updates aren't quarantined.
 
-The `.app.zip` files (`TIde_<version>_aarch64.app.zip`, `TIde_<version>_x64.app.zip`) hold the same `TIde.app` without an installer: unzip it, move it where you like, and run `xattr -cr` on it there (for example `xattr -cr ~/Downloads/TIde.app`).
+The `.app.zip` file (`TIde_<version>_universal.app.zip`) holds the same `TIde.app` without an installer: unzip it, move it where you like, and run `xattr -cr` on it there (for example `xattr -cr ~/Downloads/TIde.app`).
 
 ### Windows
 

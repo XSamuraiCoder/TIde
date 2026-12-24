@@ -120,14 +120,11 @@ jobs:
             os: ubuntu-22.04
             args: ""
             target: ""
-          - name: MacOS (Apple Silicon)
+          # One app for Apple Silicon and Intel Macs: both are compiled, and joined into one.
+          - name: MacOS (Universal)
             os: macos-15
-            args: --target aarch64-apple-darwin
-            target: aarch64-apple-darwin
-          - name: MacOS (Intel)
-            os: macos-15
-            args: --target x86_64-apple-darwin
-            target: x86_64-apple-darwin
+            args: --target universal-apple-darwin
+            target: universal-apple-darwin
 
     steps:
       - uses: actions/checkout@v4
@@ -159,7 +156,8 @@ jobs:
 
       - uses: dtolnay/rust-toolchain@stable
         with:
-          targets: ${{ matrix.target }}
+          # "universal" isn't a Rust target: it's the two Mac ones.
+          targets: ${{ matrix.target == 'universal-apple-darwin' && 'aarch64-apple-darwin,x86_64-apple-darwin' || matrix.target }}
 
       # Compiled Rust dependencies, shared by every version: one cache per platform and target,
       # restored by its name alone when the dependencies change, and saved even when a build fails.
@@ -241,13 +239,10 @@ jobs:
 
           # A .app is a folder, so it has to be zipped to upload. ditto keeps its symlinks and permissions.
           if [ "$RUNNER_OS" = "macOS" ]; then
-            case "$TARGET" in
-              aarch64-*) arch=aarch64 ;;
-              *) arch=x64 ;;
-            esac
+            arch=universal
             bundle="src-tauri/target/$TARGET/release/bundle/macos"
             ditto -c -k --keepParent "$bundle/TIde.app" "$extras/TIde_${version}_${arch}.app.zip"
-            # The updater's archive has the same name on both Macs, so give it the version and architecture.
+            # The updater's archive is just TIde.app.tar.gz, so give it the version and architecture.
             cp "$bundle/TIde.app.tar.gz" "$extras/TIde_${version}_${arch}.app.tar.gz"
             cp "$bundle/TIde.app.tar.gz.sig" "$extras/TIde_${version}_${arch}.app.tar.gz.sig"
           fi
@@ -269,6 +264,21 @@ jobs:
           fi
           printf 'Uploading: %s\n' "${files[@]}"
           gh release upload "$RELEASE" "${files[@]}" --repo "$REPO" --clobber
+
+      # Nightlies go out platform by platform, without waiting for the slowest (publish-nightly.sh).
+      - name: Publish this platform's update
+        if: needs.prepare.outputs.stable != 'true'
+        # "Finish release" does it again at the end, so a failure here doesn't fail the build.
+        continue-on-error: true
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          SHA: ${{ github.sha }}
+          STARTED: ${{ needs.prepare.outputs.started }}
+          VERSION: ${{ needs.prepare.outputs.version }}
+          ALL_BUILT: "false"
+        run: bash .github/publish-nightly.sh
 
   # The app is compiled once per CPU type (the slowest, armv7, takes 4 minutes), so each runs in its own
   # job, at the same time; the "android" job below puts them into one APK.
@@ -506,6 +516,8 @@ jobs:
     if: needs.prepare.outputs.web != 'true' && needs.prepare.outputs.skip != 'true'
     runs-on: ubuntu-22.04
     steps:
+      - uses: actions/checkout@v4 # for publish-nightly.sh
+
       - uses: actions/download-artifact@v4
         with:
           pattern: android-*
@@ -565,6 +577,21 @@ jobs:
           set -euo pipefail
           cp TIde-android.apk "TIde_${VERSION}_android.apk"
           gh release upload "$RELEASE" "TIde_${VERSION}_android.apk" --repo "$REPO" --clobber
+
+      # Nightlies go out platform by platform, without waiting for the slowest (publish-nightly.sh).
+      - name: Publish this platform's update
+        if: needs.prepare.outputs.stable != 'true'
+        # "Finish release" does it again at the end, so a failure here doesn't fail the build.
+        continue-on-error: true
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          SHA: ${{ github.sha }}
+          STARTED: ${{ needs.prepare.outputs.started }}
+          VERSION: ${{ needs.prepare.outputs.version }}
+          ALL_BUILT: "false"
+        run: bash .github/publish-nightly.sh
 
   ios:
     name: iOS (IPA)
@@ -657,6 +684,21 @@ jobs:
           RELEASE: ${{ needs.prepare.outputs.release }}
           VERSION: ${{ needs.prepare.outputs.version }}
         run: gh release upload "$RELEASE" "TIde_${VERSION}_ios.ipa" --repo "$REPO" --clobber
+
+      # Nightlies go out platform by platform, without waiting for the slowest (publish-nightly.sh).
+      - name: Publish this platform's update
+        if: needs.prepare.outputs.stable != 'true'
+        # "Finish release" does it again at the end, so a failure here doesn't fail the build.
+        continue-on-error: true
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          SHA: ${{ github.sha }}
+          STARTED: ${{ needs.prepare.outputs.started }}
+          VERSION: ${{ needs.prepare.outputs.version }}
+          ALL_BUILT: "false"
+        run: bash .github/publish-nightly.sh
 
   web:
     name: Web version (GitHub Pages)
@@ -795,7 +837,7 @@ jobs:
             echo "### Downloads"
             echo
             echo "- Windows: the .exe or .msi installer"
-            echo "- macOS: the .dmg (Apple Silicon: aarch64, Intel: x64)"
+            echo "- macOS: the universal .dmg (Apple Silicon and Intel)"
             echo "- Linux: the .deb, .rpm or .AppImage"
             echo "- Android: \`TIde_${VERSION}_android.apk\` (install it; the app updates itself from releases after that)"
             echo "- iOS: \`TIde_${VERSION}_ios.ipa\` (unsigned: sideload it with AltStore or Sideloadly)"
@@ -806,36 +848,7 @@ jobs:
           } > body.md
           gh release edit latest --repo "$REPO" --title "TIde v$VERSION (latest build)" --notes-file body.md --prerelease
 
-          # What this run didn't upload is left over from an older build, latest.json included (only tagged
-          # releases have one). With every platform built it all goes; otherwise only what this run replaced,
-          # so a platform that didn't build keeps its last installers. nightly.json is never deleted, only
-          # replaced below (--clobber): a newer push can cancel this run at any step.
-          gh release view latest --repo "$REPO" --json assets \
-            | jq -r --arg started "$STARTED" --arg all "$ALL_BUILT" '
-                def kind: sub("_[0-9][^_]*_"; "_");
-                [.assets[] | select(.updatedAt >= $started) | .name | kind] as $new
-                | .assets[]
-                | select(.name != "nightly.json")
-                | select(.name == "latest.json" or
-                    (.updatedAt < $started and ($all == "true" or (.name | kind | IN($new[])))))
-                | .name' \
-            | while IFS= read -r asset; do
-                [ -z "$asset" ] && continue
-                echo "Removing stale asset: $asset"
-                gh release delete-asset latest "$asset" --repo "$REPO" --yes
-              done
-
-          # nightly.json: what the Nightly channel installs, the desktop platforms this build has. One that
-          # didn't build is left out, as the file has one version for all. With none, the old file stays.
-          mkdir -p sigs
-          gh release download latest --repo "$REPO" --pattern "*_${VERSION}_*.sig" --dir sigs || true
-          if [ -z "$(ls -A sigs)" ]; then
-            echo "::warning::No update files from this build: nightly.json is left as it was."
-            exit 0
-          fi
-          echo "Nightly build $VERSION, from commit ${SHA::7}." > nightly-notes.md
-          node .github/update-manifest.cjs sigs latest "$VERSION" nightly-notes.md nightly.json
-          gh release upload latest nightly.json --repo "$REPO" --clobber
+          bash .github/publish-nightly.sh
 
       - name: Tagged release - notes, latest.json, publish
         if: needs.prepare.outputs.stable == 'true'

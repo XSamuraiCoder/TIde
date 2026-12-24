@@ -25,9 +25,8 @@ release's version, such as |release|.
 macOS
 -----
 
-1. Download ``TIde_<version>_aarch64.dmg`` for a Mac with Apple Silicon (M1 and later), or
-   ``TIde_<version>_x64.dmg`` for an Intel Mac. Not sure? Apple menu → **About This Mac**:
-   "Chip: Apple M…" is Apple Silicon.
+1. Download ``TIde_<version>_universal.dmg``, which runs on Apple Silicon and Intel Macs.
+   (2.9.2 and earlier have one for each: ``_aarch64.dmg`` for Apple Silicon, ``_x64.dmg`` for Intel.)
 2. Open the ``.dmg`` and drag **TIde** into **Applications**.
 3. **Run this once in Terminal before opening TIde:**
 
