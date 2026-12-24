@@ -1,0 +1,1 @@
+function e(){let e=performance.now(),t=0;for(let e=0;e<2e7;e++)t=t+e*3|0;return t===.5&&console.log(t),performance.now()-e}var t=600;export{t as JIT_SLOW_MS,e as jitTime};
