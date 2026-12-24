@@ -756,9 +756,14 @@ jobs:
           rm -rf .git
   finish:
     name: Finish release
-    # Runs only if every platform built, so a failed build keeps that platform's old installers.
+    # A nightly is finished with whatever built: a platform that didn't (a failed build, or no runner for it)
+    # keeps its older installers. A tagged release waits for every platform. A web version tag has no apps,
+    # and a run a newer push cancelled is left to that one.
     needs: [prepare, build, android, ios]
-    if: needs.prepare.outputs.skip != 'true'
+    if: >-
+      !cancelled() && needs.prepare.result == 'success' && needs.prepare.outputs.skip != 'true' &&
+      needs.prepare.outputs.web != 'true' && (needs.prepare.outputs.stable != 'true' ||
+      (needs.build.result == 'success' && needs.android.result == 'success' && needs.ios.result == 'success'))
     runs-on: ubuntu-latest
 
     steps:
@@ -774,6 +779,7 @@ jobs:
           SHA: ${{ github.sha }}
           STARTED: ${{ needs.prepare.outputs.started }}
           VERSION: ${{ needs.prepare.outputs.version }}
+          ALL_BUILT: ${{ needs.build.result == 'success' && needs.android.result == 'success' && needs.ios.result == 'success' }}
         run: |
           set -euo pipefail
           git config user.name "github-actions[bot]"
@@ -793,24 +799,40 @@ jobs:
             echo "- Linux: the .deb, .rpm or .AppImage"
             echo "- Android: \`TIde_${VERSION}_android.apk\` (install it; the app updates itself from releases after that)"
             echo "- iOS: \`TIde_${VERSION}_ios.ipa\` (unsigned: sideload it with AltStore or Sideloadly)"
+            if [ "$ALL_BUILT" != true ]; then
+              echo
+              echo "Some platforms didn't build this time: their downloads here are from an earlier nightly."
+            fi
           } > body.md
           gh release edit latest --repo "$REPO" --title "TIde v$VERSION (latest build)" --notes-file body.md --prerelease
 
-          # Anything not uploaded by this run is left over from an older build, latest.json included
-          # (only tagged releases have one). nightly.json stays until the new one replaces it below
-          # (--clobber): a newer push can cancel this run at any step, and a nightly.json deleted first
-          # would leave the Nightly channel with no update to offer.
+          # What this run didn't upload is left over from an older build, latest.json included (only tagged
+          # releases have one). With every platform built it all goes; otherwise only what this run replaced,
+          # so a platform that didn't build keeps its last installers. nightly.json is never deleted, only
+          # replaced below (--clobber): a newer push can cancel this run at any step.
           gh release view latest --repo "$REPO" --json assets \
-            | jq -r --arg started "$STARTED" '.assets[] | select(.updatedAt < $started or .name == "latest.json") | .name' \
+            | jq -r --arg started "$STARTED" --arg all "$ALL_BUILT" '
+                def kind: sub("_[0-9][^_]*_"; "_");
+                [.assets[] | select(.updatedAt >= $started) | .name | kind] as $new
+                | .assets[]
+                | select(.name != "nightly.json")
+                | select(.name == "latest.json" or
+                    (.updatedAt < $started and ($all == "true" or (.name | kind | IN($new[])))))
+                | .name' \
             | while IFS= read -r asset; do
                 [ -z "$asset" ] && continue
                 echo "Removing stale asset: $asset"
                 gh release delete-asset latest "$asset" --repo "$REPO" --yes
               done
 
-          # nightly.json: what the Nightly channel installs, this build. Its notes are the commit's.
+          # nightly.json: what the Nightly channel installs, the desktop platforms this build has. One that
+          # didn't build is left out, as the file has one version for all. With none, the old file stays.
           mkdir -p sigs
-          gh release download latest --repo "$REPO" --pattern "*_${VERSION}_*.sig" --dir sigs
+          gh release download latest --repo "$REPO" --pattern "*_${VERSION}_*.sig" --dir sigs || true
+          if [ -z "$(ls -A sigs)" ]; then
+            echo "::warning::No update files from this build: nightly.json is left as it was."
+            exit 0
+          fi
           echo "Nightly build $VERSION, from commit ${SHA::7}." > nightly-notes.md
           node .github/update-manifest.cjs sigs latest "$VERSION" nightly-notes.md nightly.json
           gh release upload latest nightly.json --repo "$REPO" --clobber
