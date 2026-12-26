@@ -3,6 +3,7 @@
 // bundled CE Languages extension does that for all four, so uninstalling it turns them off.
 import * as monaco from "monaco-editor/editor/editor.api.js";
 import { registerIntellisense } from "./intellisense";
+import { registerTi89 } from "./ti89-support";
 import { registerC } from "./c-support";
 import { registerPy2ez80 } from "./py2ez80-support";
 import { registerAsm } from "./asm-support";
@@ -15,7 +16,7 @@ registerTiPythonLanguage();
 
 /** The languages with built-in support, by id. Each one's registration. It may return more to dispose: checks, quick fixes, the outline. */
 export const BUILT_IN_LANGUAGES: Record<string, () => void | monaco.IDisposable[]> = {
-  tibasic: () => { registerIntellisense(); return [basicOutline()]; },
+  tibasic: () => { registerIntellisense(); return [basicOutline(), ...registerTi89()]; },
   c: () => { registerC(); return registerCChecks(); },
   ez80: () => { registerAsm(); return registerAsmChecks(); },
   python: () => { registerPy2ez80(); return registerPyChecks(); },

@@ -10,8 +10,9 @@ import { ASM_LIBRARY, ASM_SNIPPETS } from "./asm-support";
 import { TI_PYTHON_SNIPPETS } from "./tipython-support";
 import { LUA_DOCS, NDLESS_DOCS, NSPIRE_PY_DOCS, Z80_DOCS } from "./docs-more";
 import { TARGETS, type Target } from "./target";
+import { COMMANDS_89 } from "./ti89-support";
 
-export type DocLangId = "tibasic" | "c" | "python" | "tipython" | "ez80" | "z80" | "lua" | "nspy" | "ndless";
+export type DocLangId = "tibasic" | "c" | "python" | "tipython" | "ez80" | "z80" | "lua" | "nspy" | "ndless" | "ti89";
 interface DocEntry { name: string; usage: string[]; doc: string; params?: Command["params"]; tags?: string[] }
 interface DocGroup { group: string; entries: DocEntry[] }
 interface DocLang { id: DocLangId; label: string; intro: string; groups: DocGroup[] }
@@ -44,6 +45,13 @@ function tiBasic(): DocLang {
 
 export const DOCS: DocLang[] = [
   tiBasic(),
+  {
+    id: "ti89", label: "TI-89 BASIC",
+    intro: "Beta. The common TI-BASIC commands of the TI-89 and TI-89 Titanium. A program builds into a .89p (a function into a .89f) as text, which the calculator tokenizes the first time it runs. Type -> <= >= != for → ≤ ≥ ≠.",
+    groups: [...new Set(COMMANDS_89.map(c => c.group))].map(group => ({
+      group, entries: COMMANDS_89.filter(c => c.group === group).map(c => ({ name: c.name, usage: [c.usage], doc: c.doc })),
+    })),
+  },
   {
     id: "c", label: "C libraries",
     intro: "Every public function of the CE C toolchain's libraries, with the header's description. Include the library's header to use them.",
@@ -90,9 +98,10 @@ export const CALC_DOCS: Record<Target, DocLangId[]> = {
   ce: ["tibasic", "c", "python", "tipython", "ez80"],
   plus: ["tibasic", "z80"],
   nspire: ["lua", "nspy", "ndless"],
+  "89": ["ti89"],
 };
 /** The same kind of language on another calculator: C on the Nspire is Ndless, assembly on the Plus is z80. */
-const ALIKE: DocLangId[][] = [["c", "ndless"], ["tipython", "nspy", "python"], ["ez80", "z80"]];
+const ALIKE: DocLangId[][] = [["c", "ndless"], ["tipython", "nspy", "python"], ["ez80", "z80"], ["tibasic", "ti89"]];
 const forCalc = (calc: Target, lang: DocLangId): DocLangId =>
   CALC_DOCS[calc].includes(lang) ? lang : ALIKE.find(a => a.includes(lang))?.find(l => CALC_DOCS[calc].includes(l)) ?? CALC_DOCS[calc][0];
 
@@ -162,7 +171,7 @@ export function createDocs(root: HTMLElement): DocsView {
     lang = forCalc(calc, lang);
     const page = DOCS.find(l => l.id === lang)!;
     calcs.hidden = fixed;
-    calcs.replaceChildren(...(Object.keys(CALC_DOCS) as Target[]).map(c => el("button", {
+    calcs.replaceChildren(...(["ce", "plus", "nspire", "89"] as Target[]).map(c => el("button", {
       type: "button", role: "tab", ariaSelected: String(c === calc),
       onclick: () => { calc = c; search.value = ""; render(); body.scrollTop = 0; },
     }, TARGETS[c].name)));

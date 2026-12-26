@@ -3,14 +3,16 @@
 // the screen and the available tokens differ. The Nspire runs .tns files (Ndless C/C++ and Luna
 // scripts), and its TI-BASIC checks are the CE's. No Monaco dependency, so it is easy to test.
 
-export type Target = "ce" | "plus" | "nspire";
+export type Target = "ce" | "plus" | "nspire" | "89";
 
 export const TARGETS: Record<Target, { label: string; name: string; cols: number; rows: number; pixelRows: number; pixelCols: number }> = {
   ce: { label: "CE", name: "TI-84 Plus CE", cols: 26, rows: 10, pixelRows: 165, pixelCols: 265 },
   plus: { label: "Plus", name: "TI-84 Plus", cols: 16, rows: 8, pixelRows: 63, pixelCols: 95 },
   nspire: { label: "Nspire", name: "TI-Nspire CX", cols: 26, rows: 10, pixelRows: 165, pixelCols: 265 },
+  // Beta: TI-BASIC only, built into .89p; no emulator or cable yet (ti89.ts).
+  "89": { label: "89", name: "TI-89 (beta)", cols: 26, rows: 10, pixelRows: 77, pixelCols: 159 },
 };
-export const isTarget = (v: unknown): v is Target => v === "ce" || v === "plus" || v === "nspire";
+export const isTarget = (v: unknown): v is Target => v === "ce" || v === "plus" || v === "nspire" || v === "89";
 
 const PREF = "tide-pref-target"; // must not start with "tide:" or the browser store lists it as a program
 const listeners = new Set<() => void>();

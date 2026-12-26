@@ -81,7 +81,9 @@ import {
 import { DOCS, createDocs, type DocLangId } from "./docs";
 import { watchModel } from "./intellisense";
 import { make8xp, tokenize } from "./build";
-import { exportProgram } from "./export";
+import { analyze89, data89 } from "./ti89";
+import { TI89_LANG, COMMANDS_89 } from "./ti89-support";
+import { exportProgram89, exportProgram } from "./export";
 import {
   EXTENSION_SCHEMA,
   EXTENSION_TYPES,
@@ -144,6 +146,14 @@ monacoTs.javascriptDefaults.setCompilerOptions({
 });
 
 const screenCols = () => TARGETS[getTarget()].cols;
+const is89 = () => getTarget() === "89";
+/** The editor language of a document: a TI-BASIC program for the TI-89 is its own language. */
+const modelLanguage = (language: string) => (language === "tibasic" && is89() ? TI89_LANG : language);
+/** The problems that would make a program's build wrong, for the list and the build message. */
+const buildProblems = (source: string) =>
+  is89()
+    ? analyze89(source.split("\n")).problems.filter((p) => p.severity === "error").length
+    : tokenize(source).errors.length;
 
 /** One open editor tab: either a TI-BASIC program from the store or a file from the open project folder. */
 interface Doc {
@@ -561,7 +571,7 @@ const nspireScript = (d = activeDoc()) =>
     ((d.language === "tipython" || d.language === "python") && getTarget() === "nspire"));
 /** The Build button's label for what the active file builds into. */
 const buildLabel = () =>
-  usesMake() ? "Build" : nspireScript() ? "Pack .tns" : "Build .8xp";
+  usesMake() ? "Build" : nspireScript() ? "Pack .tns" : is89() ? "Build .89p" : "Build .8xp";
 
 // ── Actions ────────────────────────────────────────────────────────────────
 
@@ -586,7 +596,7 @@ function addDoc(
 ): Doc {
   const model = monaco.editor.createModel(
     init.source,
-    init.language,
+    modelLanguage(init.language),
     init.hint ? monaco.Uri.file(init.hint) : undefined,
   );
   const doc: Doc = {
@@ -1963,6 +1973,7 @@ function settingRows(): Row[] {
           ["ce", "TI-84 Plus CE"],
           ["plus", "TI-84 Plus"],
           ["nspire", "TI-Nspire CX"],
+          ["89", "TI-89 (beta)"],
         ],
         get: () => getTarget(),
         set: (v) => void chooseTarget(v as Target),
@@ -2350,7 +2361,7 @@ async function saveDoc(doc: Doc): Promise<boolean> {
     doc.diskChanged = undefined;
     doc.savedVersion = doc.model.getAlternativeVersionId();
     if (doc.language === "tibasic")
-      buildErrors.set(doc.label, tokenize(doc.model.getValue()).errors.length);
+      buildErrors.set(doc.label, buildProblems(doc.model.getValue()));
     setMessage(`Saved ${doc.label}`);
     const savedPath = doc.id.startsWith("file:") ? doc.id.slice(5) : null;
     emit("save", { name: doc.label, path: savedPath, language: doc.language });
@@ -2508,6 +2519,10 @@ interface ForRun {
 
 /** Builds the active TI-BASIC program, or the C project with make, into .8xp files to run. */
 async function buildForRun(): Promise<ForRun | null> {
+  if (is89() && isBasic()) {
+    setMessage("TI-89 support is in beta: TIde can't run or send these yet. Build the .89p and send it with TI Connect or TILP.");
+    return null;
+  }
   if (!fs.available) {
     setMessage("Running programs needs the desktop app.");
     return null;
@@ -2761,6 +2776,7 @@ async function exportActive(pick = false) {
       "Only TI-BASIC programs build to .8xp, and Nspire scripts to .tns.",
     );
   if (isDirty(doc)) await saveActive();
+  if (is89()) return exportActive89(doc, pick);
   const { bytes, errors } = tokenize(doc.model.getValue());
   let path: string | null;
   try {
@@ -2781,12 +2797,30 @@ async function exportActive(pick = false) {
   );
 }
 
+/** Writes the active TI-89 program as a .89p, or a function as a .89f (beta). */
+async function exportActive89(doc: Doc, pick: boolean) {
+  const source = doc.model.getValue(), key = `${doc.label}.89p`;
+  let path: string | null;
+  try {
+    // A .89p that became a function (or back) asks again, so the file's name keeps matching it.
+    const extension = data89(source).func ? ".89f" : ".89p";
+    const previous = pick ? undefined : buildPaths()[key];
+    path = await exportProgram89(doc.label, source, previous?.toLowerCase().endsWith(extension) ? previous : undefined);
+  } catch (err) {
+    return setMessage(`Could not build ${doc.label}: ${err}`);
+  }
+  if (!path) return; // cancelled the save dialog
+  if (fs.available) rememberBuild(key, path);
+  const errors = buildProblems(source);
+  setMessage(errors
+    ? `Built ${path}, with ${errors} problem${errors === 1 ? "" : "s"}: see the underlines. (TI-89 support is in beta.)`
+    : `Built ${path} (TI-89 support is in beta)`);
+}
+
 /** Tokenize every stored program so the list can show which ones build cleanly. */
 async function checkPrograms() {
   const sources = await Promise.all(names.map((n) => store.load(n)));
-  names.forEach((n, i) =>
-    buildErrors.set(n, tokenize(sources[i]).errors.length),
-  );
+  names.forEach((n, i) => buildErrors.set(n, buildProblems(sources[i])));
   renderList();
 }
 
@@ -2874,12 +2908,14 @@ const LANGUAGES_FOR: Record<Target, ProjectLanguage[]> = {
   ce: ["tibasic", "c", "cpp", "ez80", "tipython", "py2ez80"],
   plus: ["tibasic", "z80"],
   nspire: ["lua", "c", "cpp", "tipython"],
+  "89": ["tibasic"],
 };
 /** The other calculators each target covers: the same programs run on them. */
 const TARGET_ALSO: Record<Target, string> = {
   ce: "Also the TI-83 Premium CE and TI-82 AEP; TI-Python covers the TI-84 Evo",
   plus: "Also the TI-83 Plus, TI-83 Plus SE and TI-84 Plus SE",
   nspire: "CX and CX II, with Ndless for C and C++",
+  "89": "Also the TI-89 Titanium. TI-BASIC only for now: builds .89p, doesn't run or send",
 };
 /**
  * The language a project file opens in: Monaco's for its name, except where the project's language
@@ -2918,7 +2954,9 @@ async function detectProject(entries: Entry[]): Promise<Found> {
   lang("ez80", /\.(?:ez80|asm|s|src)$/i);
   lang("z80", /\.z80$/i);
   lang("lua", /\.lua$/i);
-  lang("tibasic", /\.8xp$/i);
+  const ti89 = ext(/\.89[pf]$/i);
+  if (ti89) targets.set("89", `it has ${ti89.name}`);
+  lang("tibasic", /\.(?:8xp|89[pf])$/i);
   // A .py file is TI-Python when it imports TI's modules (ti_system, ti_plotlib, ti_draw…); py2ez80
   // has its own graphics module. Without either, it's taken as TI-Python, the calculator's own.
   const py = ext(/\.py$/i);
@@ -3056,12 +3094,13 @@ function runStages(calculator: Target, language: ProjectLanguage): { build: stri
   const make = (!!project?.hasMakefile && language !== "tibasic") || language === "c" || language === "cpp";
   const nspire = calculator === "nspire";
   const build = make ? "Build with make"
-    : language === "tibasic" ? "Build the program into an .8xp"
+    : language === "tibasic" ? `Build the program into an ${calculator === "89" ? ".89p" : ".8xp"}`
       : language === "z80" || language === "ez80" ? "Assemble with spasm-ng into an .8xp"
         : nspire ? "Pack the script into a .tns with Luna"
           : language === "tipython" ? "Nothing to build: TI-Python runs as it is"
             : "Build";
-  const send = nspire ? "Send the .tns files to the TI-Nspire"
+  const send = calculator === "89" ? "Send the .89p with TI Connect or TILP (TIde can't yet)"
+    : nspire ? "Send the .tns files to the TI-Nspire"
     : language === "tipython" ? "Send the .py files with TI Connect CE or TI Connect Evo"
       : calculator === "ce" && make ? "Send the .8xp and .8xv files, and the C libraries the first time"
         : "Send the .8xp files to the calculator";
@@ -3081,7 +3120,7 @@ function runStages(calculator: Target, language: ProjectLanguage): { build: stri
  */
 function askSetup(found: Found): Promise<SetupAnswer | null> {
   return new Promise((resolve) => {
-    const order: Target[] = ["ce", "plus", "nspire"];
+    const order: Target[] = ["ce", "plus", "nspire", "89"];
     let calculator: Target = isTarget(config.calculator) ? config.calculator
       : found.targets.size ? [...found.targets.keys()][0] : getTarget();
     let language: ProjectLanguage | null = config.language ?? null;
@@ -3250,7 +3289,7 @@ function starterConfig({ calculator, language, prerun, postrun }: SetupAnswer, h
   const send =
     tns ? (make ? ["bin/*.tns", "*.tns"] : ["*.tns"])
       : make ? ["bin/*.8xp", "bin/*.8xv"]
-        : language === "tipython" ? [] : ["*.8xp"];
+        : language === "tipython" ? [] : calculator === "89" ? ["*.89p"] : ["*.8xp"];
   const lines: string[] = [
     `  "calculator": "${calculator}",`,
     `  "language": "${language}",`,
@@ -3786,7 +3825,7 @@ function renderList() {
       const doc = docs.get(progId(n));
       // Open programs are checked live against their model; closed ones use the last checked source.
       const errors = doc
-        ? tokenize(doc.model.getValue()).errors.length
+        ? buildProblems(doc.model.getValue())
         : (buildErrors.get(n) ?? 0);
       const row = h(
         "li",
@@ -3797,7 +3836,9 @@ function renderList() {
                 "span",
                 {
                   className: "bad",
-                  title: `${errors} character${errors === 1 ? "" : "s"} won't tokenize — the .8xp will skip them.`,
+                  title: is89()
+                    ? `${errors} problem${errors === 1 ? "" : "s"}: open it to see them.`
+                    : `${errors} character${errors === 1 ? "" : "s"} won't tokenize — the .8xp will skip them.`,
                 },
                 "!",
               ),
@@ -4069,7 +4110,7 @@ const overflow = editor.createDecorationsCollection();
 /** Mark text past the screen width (one column is taken by the ":"), which wraps on the calculator. */
 function markOverflow() {
   const doc = activeDoc();
-  if (!doc || doc.language !== "tibasic") {
+  if (!doc || doc.language !== "tibasic" || is89()) {
     overflow.clear();
     return;
   }
@@ -4096,7 +4137,7 @@ function catalogLang(): DocLangId | null {
   const language = (
     active === DOCS_TAB && lastDocTab ? docs.get(lastDocTab) : activeDoc()
   )?.language;
-  if (!language || language === "tibasic") return "tibasic";
+  if (!language || language === "tibasic") return is89() ? "ti89" : "tibasic";
   if (language === "python") return "python";
   if (language === "tipython") return "tipython";
   if (language === ASM_LANG) return "ez80";
@@ -4114,6 +4155,13 @@ function catalogGroups(): {
   switch (catalogLang()) {
     case "tibasic":
       return tiCatalog(getTarget());
+    case "ti89":
+      return [...new Set(COMMANDS_89.map((c) => c.group))].map((group) => ({
+        group,
+        entries: COMMANDS_89.filter((c) => c.group === group).map((c) => ({
+          name: c.name, insert: c.snippet ?? c.name, hint: c.doc,
+        })),
+      }));
     case "python":
       return PY_CATALOG;
     case "tipython":
@@ -4340,7 +4388,7 @@ function applyEditorMode() {
     asm = assemblesActive(),
     script = nspireScript();
   els.exportBtn.hidden = !make && !asm && !script && (!basic || !activeDoc());
-  els.run.hidden = !fs.available || els.exportBtn.hidden;
+  els.run.hidden = !fs.available || els.exportBtn.hidden || (is89() && basic);
   syncPhoneTools();
   els.exportBtn.textContent = asm ? "Assemble .8xp" : buildLabel();
   els.exportBtn.title = keys(asm
@@ -4389,6 +4437,7 @@ const statusBar = document.querySelector<HTMLElement>(".status")!;
 const KIND_LABEL: Record<DocLangId, string> = {
   z80: "z80", lua: "Lua", nspy: "Python", ndless: "Ndless",
   tibasic: "TI-BASIC",
+  ti89: "TI-89 BASIC (beta)",
   c: "C",
   python: "py2ez80",
   tipython: "TI-Python",
@@ -4449,9 +4498,14 @@ function renderStatus() {
   const source = doc.model.getValue();
   if (doc.language === "tibasic") {
     // Real tokenized size: what the calculator will store, not an estimate.
-    const { bytes } = tokenize(source);
-    els.size.textContent = `${bytes.length.toLocaleString()} bytes`;
-    els.size.title = "Tokenized size";
+    let size: number;
+    try {
+      size = is89() ? data89(source).data.length : tokenize(source).bytes.length;
+    } catch {
+      size = source.length; // too big to build; the build says so
+    }
+    els.size.textContent = `${size.toLocaleString()} bytes`;
+    els.size.title = is89() ? "Size as text on the TI-89, before it tokenizes it" : "Tokenized size";
   } else {
     els.size.textContent = `${new TextEncoder().encode(source).length.toLocaleString()} bytes`;
     els.size.title = doc.language;
@@ -5166,7 +5220,7 @@ function menuFor(target: HTMLElement): MenuItem[] | null {
         run: () => void openProgram(program).then(runInEmulator),
       },
       {
-        label: "Build .8xp",
+        label: is89() ? "Build .89p" : "Build .8xp",
         shortcut: "Ctrl+E",
         run: () => void openProgram(program).then(() => exportActive()),
       },
@@ -5939,6 +5993,8 @@ onSettingsChange((s) => {
   emit("settings", s);
 });
 onTargetChange(() => {
+  for (const doc of docs.values())
+    if (doc.language === "tibasic") monaco.editor.setModelLanguage(doc.model, modelLanguage(doc.language));
   applyEditorMode();
   refreshSettingsPage();
   refresh();

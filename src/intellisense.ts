@@ -2,7 +2,8 @@ import * as monaco from "monaco-editor/editor/editor.api.js";
 import { BLOCKS, BY_NAME, COMMANDS, TOKEN_RE, mask, signature, snippetFor, usage, type Command } from "./commands";
 import { analyze } from "./analysis";
 import { tokenize } from "./build";
-import { onTargetChange } from "./target";
+import { getTarget, onTargetChange } from "./target";
+import { watchModel89 } from "./ti89-support";
 
 const LANG = "tibasic";
 const analyzeModel = (model: monaco.editor.ITextModel) => analyze(model.getLinesContent());
@@ -134,7 +135,7 @@ export function registerIntellisense(): void {
 export function watchModel(model: monaco.editor.ITextModel): void {
   let timer: number | undefined;
   const run = () => {
-    if (model.isDisposed()) return;
+    if (model.isDisposed() || getTarget() === "89") return; // the TI-89 has its own checks
     const { markers } = analyzeModel(model);
     // Characters the tokenizer can't turn into tokens are build errors too: they'd be skipped in the .8xp.
     const { errors } = tokenize(model.getValue());
@@ -149,5 +150,7 @@ export function watchModel(model: monaco.editor.ITextModel): void {
   };
   model.onDidChangeContent(() => { window.clearTimeout(timer); timer = window.setTimeout(run, 250); });
   model.onWillDispose(onTargetChange(run));
+  const ti89 = watchModel89(model);
+  model.onWillDispose(() => ti89.dispose());
   run();
 }

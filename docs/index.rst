@@ -21,6 +21,7 @@ to a real one over a cable.
    installation
    getting-started
    languages
+   ti-89
    calculator
    real-calculators
    web

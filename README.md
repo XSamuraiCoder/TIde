@@ -76,6 +76,8 @@ In a project, its `.tide/tide.json` says which calculator it's for (`"calculator
 | CE-only commands | Available | Marked as errors and excluded from the `.8xp` | Available | Different series |
 | Output format | `.8xp` | `.8xp` | `.8xp2`| `.tns` |
 
+**TI-89 and TI-89 Titanium (beta):** pick **TI-89 (beta)** to write its TI-BASIC, with highlighting, completions, block checks and docs, and build `.89p` programs and `.89f` functions. TIde doesn't emulate the TI-89 or send to it yet. [More](https://xsamuraicoder.github.io/TIde/docs/ti-89.html).
+
 ## C projects
 
 Opening a folder with a `Makefile`, `makefile` or `GNUmakefile` in its root treats it as a C project. Files other than TI-BASIC programs then get a **Build** button that saves your changes and runs `make` in that folder. The result appears in the status bar; hover over it for the full output.

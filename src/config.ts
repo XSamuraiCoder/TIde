@@ -15,7 +15,7 @@ export const PROJECT_TOOLCHAINS = ["ce", "ndless", "luna", "fasmg", "sdcc", "z88
 export type ProjectToolchain = (typeof PROJECT_TOOLCHAINS)[number];
 
 export interface ProjectConfig {
-  calculator?: "ce" | "plus" | "nspire";
+  calculator?: "ce" | "plus" | "nspire" | "89";
   language?: ProjectLanguage;
   /** The program Run starts, without prgm. */
   program?: string;
@@ -95,9 +95,9 @@ export const CONFIG_SCHEMA = {
         'The toolchains this project builds with, such as ["fasmg"] or ["ce", "tivars"]: the Toolchains window lists these (with "Show all" for the rest), and TIde offers to install the ones that are missing. Leave it out and TIde goes by the language, the calculator and the build line. [] means none.',
     },
     calculator: {
-      enum: ["ce", "plus", "nspire"],
+      enum: ["ce", "plus", "nspire", "89"],
       description:
-        'The calculator this project is for: "ce" for the TI-84 Plus CE, "plus" for the TI-84 Plus, "nspire" for the TI-Nspire CX (Ndless C/C++ projects and Luna-packed .tns scripts). It sets which calculator TIde works for while the project is open: TI-BASIC\'s screen checks and commands, and what Build and Run make. Without it, TIde goes by the project\'s files, and asks when they point to more than one calculator.',
+        'The calculator this project is for: "ce" for the TI-84 Plus CE, "plus" for the TI-84 Plus, "nspire" for the TI-Nspire CX (Ndless C/C++ projects and Luna-packed .tns scripts), "89" for the TI-89 and TI-89 Titanium (beta: TI-BASIC only, built into .89p). It sets which calculator TIde works for while the project is open: TI-BASIC\'s screen checks and commands, and what Build and Run make. Without it, TIde goes by the project\'s files, and asks when they point to more than one calculator.',
     },
     language: {
       enum: ["tibasic", "c", "cpp", "ez80", "z80", "tipython", "py2ez80", "lua"],
@@ -302,9 +302,9 @@ export function readConfig(text: string): ProjectConfig {
     throw new Error('"build" is a command line, such as "make".');
   if (
     c.calculator !== undefined &&
-    !["ce", "plus", "nspire"].includes(c.calculator)
+    !["ce", "plus", "nspire", "89"].includes(c.calculator)
   )
-    throw new Error('"calculator" is "ce", "plus" or "nspire".');
+    throw new Error('"calculator" is "ce", "plus", "nspire" or "89".');
   if (c.language !== undefined && !["tibasic", "c", "cpp", "ez80", "z80", "tipython", "py2ez80", "lua"].includes(c.language))
     throw new Error('"language" is "tibasic", "c", "cpp", "ez80", "z80", "tipython", "py2ez80" or "lua".');
   if (c.toolchains !== undefined && !(Array.isArray(c.toolchains) && c.toolchains.every((t) => (PROJECT_TOOLCHAINS as readonly string[]).includes(t))))

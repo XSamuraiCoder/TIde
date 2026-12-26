@@ -24,7 +24,8 @@ Keys
 ----
 
 ``calculator``
-   ``"ce"`` (the TI-84 Plus CE), ``"plus"`` (the TI-84 Plus) or ``"nspire"`` (the TI-Nspire CX).
+   ``"ce"`` (the TI-84 Plus CE), ``"plus"`` (the TI-84 Plus), ``"nspire"`` (the TI-Nspire CX) or ``"89"`` (the TI-89 and TI-89
+   Titanium, in :doc:`beta <ti-89>`).
    It sets TI-BASIC's screen checks and commands, and what Build and Run make, while the project is
    open.
 

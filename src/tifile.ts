@@ -76,6 +76,7 @@ export function parseTiFile(bytes: Uint8Array): TiFileInfo {
       size: bytes.length >= 78 ? view.getUint32(74, true) : 0,
     };
   }
+  if (signature === "**TI89**") return parse89(bytes);
   if (!signature.startsWith("**TI8") || bytes.length < 57) throw new Error("This isn't a TI variable or Flash file.");
   const comment = text(bytes.subarray(11, 53));
   const end = bytes.length - 2;
@@ -100,6 +101,31 @@ export function parseTiFile(bytes: Uint8Array): TiFileInfo {
   let sum = 0;
   for (let i = 55; i < end; i++) sum = (sum + bytes[i]) & 0xffff;
   return { kind: "vars", signature, comment, vars, checksumOk: sum === view.getUint16(end, true) };
+}
+
+/** A TI-89 file with one variable, as TIde writes it (ti89.ts). Programs kept as text show their source. */
+function parse89(bytes: Uint8Array): TiFileInfo {
+  if (bytes.length < 90 || bytes[58] !== 1) throw new Error("Only TI-89 files holding one variable can be shown.");
+  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+  const at = view.getUint32(60, true) + 4; // four zero bytes come before the variable
+  const size = view.getUint16(at, false) + 2;
+  const data = bytes.subarray(at, at + size);
+  const type = bytes[72];
+  const isProgram = type === 0x12 || type === 0x13;
+  // Text form: the flags' FF_PARSE bit is set, and the text ends at the first zero byte.
+  const asText = isProgram && data.length > 6 && (data[data.length - 2] & 0x08) !== 0;
+  const end = data.indexOf(0, 2);
+  const source = asText ? String.fromCharCode(...data.subarray(2, end)).replace(/\r/g, "\n") : null;
+  let sum = 0;
+  for (const b of data) sum = (sum + b) & 0xffff;
+  return {
+    kind: "vars", signature: "**TI89**", comment: text(bytes.subarray(18, 58)),
+    vars: [{
+      type, typeName: type === 0x12 ? "Program" : type === 0x13 ? "Function" : `Type 0x${hex2(type)}`,
+      name: text(bytes.subarray(64, 72)), version: null, archived: bytes[73] === 3, size, data, source, native: false,
+    }],
+    checksumOk: at + size + 2 <= bytes.length && sum === view.getUint16(at + size, true),
+  };
 }
 
 /** A few lines of hex for data that isn't text. */

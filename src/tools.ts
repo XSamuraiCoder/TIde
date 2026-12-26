@@ -99,7 +99,7 @@ export async function toolEnv(s: Settings, expand: (path: string) => Promise<str
  * The toolchains a project's tide.json calls for: the ones it names in "toolchains", or else what its language and
  * calculator build with plus any its build line names (`named`). `main` is the one the project's build needs anyway.
  */
-export function projectToolchains(config: ProjectConfig, calculator: "ce" | "plus" | "nspire", main: ProjectToolchain | null, named: ToolKind[]): ProjectToolchain[] {
+export function projectToolchains(config: ProjectConfig, calculator: "ce" | "plus" | "nspire" | "89", main: ProjectToolchain | null, named: ToolKind[]): ProjectToolchain[] {
   if (config.toolchains) return config.toolchains;
   const plus = calculator === "plus", ce = calculator === "ce";
   const byLanguage: Partial<Record<NonNullable<ProjectConfig["language"]>, ProjectToolchain[]>> = {
