@@ -51,8 +51,8 @@ The repository is split by responsibility:
 * ``src-tauri/src/`` contains the Rust desktop back end. ``lib.rs`` registers Tauri commands;
   modules such as ``project.rs``, ``serial.rs``, ``link.rs``, ``pty.rs`` and ``git.rs`` implement
   native file, calculator, terminal and source control operations.
-* TIde ships with no extensions. The published ones are in the ``extensions`` branch (see
-  :doc:`using-extensions`); the extension host itself is ``src/extensions.ts``, and the Extensions
+* TIde ships with no extensions. The published ones are in the registry, whose server is
+  ``server/`` (see :doc:`using-extensions`); the extension host itself is ``src/extensions.ts``, and the Extensions
   view is ``src/extensions-view.ts``.
 * ``pages/`` is the download page at the root of the site, and ``toolchain/android/`` builds the CE
   toolchain the Android app downloads.
@@ -118,6 +118,6 @@ merged into a universal APK and signed) and the unsigned iPhone IPA. Each push c
 before it; tags don't. The ``web`` job publishes the download page, the stable site (``/web/``) and
 the nightly site to the ``gh-pages`` branch, and each other workflow replaces only its own folder
 there. The Docs workflow publishes ``docs/`` from ``main`` at
-`xsamuraicoder.github.io/TIde/docs <https://xsamuraicoder.github.io/TIde/docs/>`_, and the
-Extensions workflow publishes ``/extensions/`` from the ``extensions`` branch. The hosted
+`xsamuraicoder.github.io/TIde/docs <https://xsamuraicoder.github.io/TIde/docs/>`_, while
+extensions are published to the registry (see :doc:`publishing`), not by a workflow. The hosted
 documentation can also be built by Read the Docs using ``.readthedocs.yaml``.

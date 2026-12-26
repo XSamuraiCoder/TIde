@@ -1,6 +1,6 @@
 // TIde's own IntelliSense for each language: completions, hover help, signature help, go to label,
 // folding, and assembly highlighting. Extensions turn it on with tide.languages.builtIn(id); the
-// bundled CE Languages extension does that for all four, so uninstalling it turns them off.
+// CE Languages extension does that for all four, so uninstalling it turns them off.
 import * as monaco from "monaco-editor/editor/editor.api.js";
 import { registerIntellisense } from "./intellisense";
 import { registerTi89 } from "./ti89-support";

@@ -69,7 +69,6 @@ export function createExtensionsView(opts: {
   const ownIcons = new Map<string, Promise<string | null>>();
   function showOwnIcon(card: HTMLElement, ext: Extension) {
     const dir = ext.dir;
-    if (!dir) return;
     const key = `${ext.id}@${ext.manifest.version ?? ""}`;
     let url = ownIcons.get(key);
     if (!url) {
@@ -119,7 +118,7 @@ export function createExtensionsView(opts: {
     }
     if (Object.keys(added).length) {
       try {
-        const file = `${ext.dir}${ext.dir!.includes("\\") ? "\\" : "/"}extension.json`;
+        const file = `${ext.dir}${ext.dir.includes("\\") ? "\\" : "/"}extension.json`;
         const text = new TextDecoder().decode(await opts.readBinary(file));
         await opts.writeBinary(file, new TextEncoder().encode(withValues(text, added)));
         await reloadExtensions();
@@ -146,19 +145,17 @@ export function createExtensionsView(opts: {
 
   function gearMenu(ext: Extension, at: DOMRect) {
     const m = ext.manifest;
-    const dir = ext.dir, sep = dir?.includes("\\") ? "\\" : "/";
+    const dir = ext.dir, sep = dir.includes("\\") ? "\\" : "/";
     showMenu(at.left, at.bottom + 2, [
       { label: ext.enabled ? "Disable" : "Enable", run: () => void setExtensionEnabled(ext, !ext.enabled).then(() => opts.say(`${m.name} is ${ext.enabled ? "on" : "off"}.`)) },
-      ...(dir ? [
-        { label: "Uninstall", run: () => void uninstall(ext) },
-        "-" as const,
-        { label: "Edit extension.json", run: () => void opts.openFile(`${dir}${sep}extension.json`) },
-        ...(m.main ? [{ label: `Edit ${m.main}`, run: () => void opts.openFile(`${dir}${sep}${m.main}`) }] : []),
-        ...(opts.desktop ? [{ label: "Show in folder", run: () => void opts.reveal(dir) }] : []),
-        { label: "Publish…", run: () => void publish(ext) },
-        { label: "Export as .TIdeex…", run: () => void exportPackage(ext) },
-      ] : []),
-      "-" as const,
+      { label: "Uninstall", run: () => void uninstall(ext) },
+      "-",
+      { label: "Edit extension.json", run: () => void opts.openFile(`${dir}${sep}extension.json`) },
+      ...(m.main ? [{ label: `Edit ${m.main}`, run: () => void opts.openFile(`${dir}${sep}${m.main}`) }] : []),
+      ...(opts.desktop ? [{ label: "Show in folder", run: () => void opts.reveal(dir) }] : []),
+      { label: "Publish…", run: () => void publish(ext) },
+      { label: "Export as .TIdeex…", run: () => void exportPackage(ext) },
+      "-",
       { label: "Copy extension id", run: () => void navigator.clipboard?.writeText(ext.id) },
     ]);
   }
@@ -195,7 +192,7 @@ export function createExtensionsView(opts: {
     const action = upgrade ? el("span", { className: "ext-actions" }, updateButton(upgrade), gear) : gear;
     const card = row({
       id: ext.id, name: m.name, version: m.version, author: m.author, description: m.description, off: !ext.enabled, verified: isVerified(ext),
-      details: [...(ext.enabled && ext.added.length ? [`Adds ${ext.added.join(", ")}.`] : []), ...(ext.enabled ? [] : ["Disabled."]), ...(!ext.dir ? ["Runs from TIde itself."] : opts.desktop ? [ext.dir] : [])],
+      details: [...(ext.enabled && ext.added.length ? [`Adds ${ext.added.join(", ")}.`] : []), ...(ext.enabled ? [] : ["Disabled."]), ...(opts.desktop ? [ext.dir] : [])],
       error: ext.error, action,
       menu: e => gearMenu(ext, new DOMRect(e.clientX, e.clientY, 0, 0)),
     });
@@ -242,7 +239,7 @@ export function createExtensionsView(opts: {
     });
     return button;
   }
-  const installedLabel = (e: IndexedExtension) => (extensions().some(x => !x.builtIn && x.id === e.id) ? "Update" : "Install");
+  const installedLabel = (e: IndexedExtension) => (extensions().some(x => x.id === e.id) ? "Update" : "Install");
 
   /** A published extension that isn't installed, with an Install button. */
   function onlineCard(e: IndexedExtension): HTMLElement {
@@ -339,10 +336,9 @@ export function createExtensionsView(opts: {
     const matches = (text: string) => !q || q.split(/\s+/).every(w => text.toLowerCase().includes(w));
     loadOnline();
     for (const e of Array.isArray(online) ? online : []) if (e.icon && !icons.has(e.id)) icons.set(e.id, `${EXTENSIONS_SITE}${e.icon}`);
-    const all = extensions().filter(x => matches(`${x.manifest.name} ${x.manifest.description ?? ""} ${x.manifest.author ?? ""} ${x.id}`)
+    const installed = extensions().filter(x => matches(`${x.manifest.name} ${x.manifest.description ?? ""} ${x.manifest.author ?? ""} ${x.id}`)
       && (!only("@enabled") || x.enabled) && (!only("@disabled") || !x.enabled));
-    const installed = all.filter(x => !x.builtIn), builtIn = all.filter(x => x.builtIn);
-    const have = new Map(extensions().filter(x => !x.builtIn).map(x => [x.id, x.manifest.version]));
+    const have = new Map(extensions().map(x => [x.id, x.manifest.version]));
     const wantMarket = opts.available && !only("@installed") && !only("@enabled") && !only("@disabled");
     const market = Array.isArray(online) ? online.filter(e => !have.has(e.id) && matches(`${e.name} ${e.description} ${e.author} ${e.id}`)) : [];
     const hint = (t: string) => el("p", { className: "hint" }, t);
@@ -355,7 +351,6 @@ export function createExtensionsView(opts: {
           : online === null ? [hint("Loading…")]
           : market.length ? market.map(onlineCard)
           : [hint(raw ? "No published extensions match." : "You have every published extension.")]) : []),
-      ...(builtIn.length ? section("builtin", "Comes with TIde", builtIn.length, builtIn.map(card)) : []),
     );
   }
 
@@ -375,7 +370,7 @@ export function createExtensionsView(opts: {
       { label: "New extension…", disabled: !opts.available, run: () => { naming = true; render(); } },
       { label: "Install from .TIdeex…", disabled: !opts.available, run: () => void opts.pickPackage().then(p => { if (p) void install(p); }) },
       ...(opts.desktop ? [{ label: "Open extensions folder", run: () => void opts.reveal() }] : []),
-      { label: "Reload extensions", disabled: !opts.available, run: () => void (fetchedAt = 0, reloadExtensions()).then(() => opts.say(`Reloaded ${extensions().filter(x => !x.builtIn).length} installed extensions.`)) },
+      { label: "Reload extensions", disabled: !opts.available, run: () => void (fetchedAt = 0, reloadExtensions()).then(() => opts.say(`Reloaded ${extensions().length} installed extensions.`)) },
     ]);
   });
   render();

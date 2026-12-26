@@ -94,7 +94,6 @@ import {
   extensionsFolder,
   loadExtensions,
   reloadExtensions,
-  type BundledExtension,
   type CommandContext,
   type ExtensionHost,
   type ExtensionSideView,
@@ -6266,9 +6265,8 @@ function addExtensionPane(view: ExtensionSideView): SideViewHandle {
 }
 
 // No extension comes inside TIde: they're installed from the Extensions view (Available lists the ones
-// in the registry; their sources are in extensions/, the registry in server/).
-const BUNDLED: BundledExtension[] = [];
-const extensionsReady = loadExtensions(extensionHost, BUNDLED);
+// in the registry; the registry is in server/).
+const extensionsReady = loadExtensions(extensionHost);
 // .TIdeex files install when TIde is opened with one (double-click, or Open with), or one is dropped on
 // the window. They wait for the installed extensions to load, so a newer version is seen as one.
 if (fs.desktop) {

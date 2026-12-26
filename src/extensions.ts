@@ -4,7 +4,7 @@
 // also runs, and its activate(tide) gets the API below: commands with real shortcuts, events, the
 // editor, files, the calculator, its own tabs, side bar views, status bar items and windows (tide.ui),
 // storage that's kept between runs, Output channels, and Monaco itself for any IntelliSense a manifest
-// can't describe. TIde's own extensions come built in.
+// can't describe. None comes inside TIde: they're installed from the registry or a .TIdeex file.
 //
 // Writing one gets IntelliSense too: extension.json is checked against EXTENSION_SCHEMA, and main.js
 // is typed by EXTENSION_TYPES.
@@ -87,15 +87,9 @@ export interface ExtensionManifest {
 export type ThemeContribution = Omit<Theme, "css" | "source"> & { css?: string };
 
 export interface Extension {
-  /** The folder's name, or "tide." and a name for a built-in one. */
+  /** The folder's name. */
   id: string;
-  /** Running from TIde itself rather than a folder (in a browser, where there's no extensions folder). */
-  builtIn: boolean;
-  /** One of the extensions that come with TIde. */
-  bundled?: boolean;
-  /** Its files, when it runs from TIde itself. */
-  sources?: Record<string, string>;
-  dir: string | null;
+  dir: string;
   manifest: ExtensionManifest;
   enabled: boolean;
   /** Why it didn't load, if it didn't. */
@@ -253,7 +247,7 @@ const changed = () => {
   for (const fn of listeners) fn();
 };
 
-/** Every extension, built-in ones first. */
+/** Every installed extension. */
 export const extensions = (): Extension[] =>
   [...loaded.values()].map((l) => l.ext);
 /** The commands enabled extensions added. */
@@ -579,23 +573,15 @@ function storageFor(id: string) {
 /** A file in the extension's own folder, by a path relative to it. */
 function readOwnFile(ext: Extension, path: string): Promise<string> {
   const rel = path.replace(/^\.\//, "");
-  if (ext.sources) {
-    const text = ext.sources[rel];
-    return text === undefined ? Promise.reject(new Error(`${rel} is missing`)) : Promise.resolve(text);
-  }
-  if (!ext.dir) return Promise.reject(new Error("the extension has no folder"));
   return host.readFile(join(ext.dir, rel));
 }
 
 // ── The API main.js gets ──
 
 async function runMain(ext: Extension, undo: (() => void)[]) {
-  const dir = ext.dir ?? `tide:${ext.id}`;
+  const dir = ext.dir;
   const main = ext.manifest.main!.replace(/^\.\//, "");
-  const code = ext.sources
-    ? ext.sources[main]
-    : await host.readFile(join(dir, main));
-  if (code === undefined) throw new Error(`${main} is missing`);
+  const code = await host.readFile(join(dir, main));
   const url = URL.createObjectURL(
     new Blob([code], { type: "text/javascript" }),
   );
@@ -828,9 +814,7 @@ async function runMain(ext: Extension, undo: (() => void)[]) {
     },
     files: {
       read: (path: string) =>
-        ext.sources
-          ? Promise.resolve(ext.sources[path.replace(/^\.\//, "")] ?? "")
-          : host.readFile(join(dir, path)),
+        host.readFile(join(dir, path)),
       open: (path: string) =>
         host.openFile(join(host.project()?.root ?? dir, path)),
       // Relative paths are from the open folder (absolute paths pass through), unlike read, which is from the extension's.
@@ -898,7 +882,7 @@ async function start(entry: Loaded) {
   }
   try {
     contribute(ext, undo);
-    if (ext.manifest.main && (ext.dir || ext.sources)) await runMain(ext, undo);
+    if (ext.manifest.main) await runMain(ext, undo);
   } catch (err) {
     ext.error = err instanceof Error ? err.message : String(err);
     console.error(`Extension ${ext.manifest.name} failed`, err);
@@ -931,8 +915,6 @@ async function scan(dir: string): Promise<Extension[]> {
   )) {
     const ext: Extension = {
       id: entry.name,
-      builtIn: false,
-      bundled: bundled.some((b) => b.id === entry.name),
       dir: entry.path,
       manifest: { name: entry.name },
       enabled: !off.has(entry.name),
@@ -955,19 +937,7 @@ async function scan(dir: string): Promise<Extension[]> {
   return found;
 }
 
-// ── Extensions that come with TIde ──
-// They're folders in TIde's source (extensions/), installed into the extensions folder the first time
-// TIde runs and updated when TIde has a newer version. Once uninstalled, they stay uninstalled until
-// installed again from the Extensions view.
-
-/** An extension that comes with TIde, as its files. */
-export interface BundledExtension {
-  id: string;
-  manifest: ExtensionManifest;
-  files: Record<string, string>;
-}
-let bundled: BundledExtension[] = [];
-const SEEN = "tide-pref-bundled-extensions"; // ids TIde has installed once
+const SEEN = "tide-pref-bundled-extensions"; // default extensions installed once: uninstalled ones stay that way
 
 function seen(): Set<string> {
   try {
@@ -993,61 +963,8 @@ function newer(a = "0", b = "0") {
   return /-/.test(b) && !/-/.test(a); // 1.0.0 is newer than 1.0.0-beta
 }
 
-async function writeBundled(b: BundledExtension) {
-  const dir = join(folder!, b.id),
-    sep = folder!.includes("\\") ? "\\" : "/";
-  for (const [path, text] of Object.entries(b.files))
-    await host.writeFile(join(dir, path.replace(/\//g, sep)), text);
-}
-
-/** Installs bundled extensions that are new, and updates ones TIde has a newer version of. */
-async function seedBundled() {
-  const ids = seen();
-  const entries = await host.readDir(folder!).catch(() => []);
-  for (const b of bundled) {
-    const there = entries.find((e) => e.isDir && e.name === b.id);
-    if (!there && ids.has(b.id)) continue; // uninstalled: leave it that way
-    if (there) {
-      const installed = await host
-        .readFile(join(there.path, "extension.json"))
-        .then((t) => parseJsonc(t) as ExtensionManifest | null)
-        .catch(() => null);
-      if (!newer(b.manifest.version, installed?.version)) {
-        ids.add(b.id);
-        continue;
-      }
-    }
-    try {
-      await writeBundled(b);
-      ids.add(b.id);
-    } catch (err) {
-      console.error(`Couldn't install ${b.manifest.name}`, err);
-    }
-  }
-  remember(ids);
-}
-
-/** Bundled extensions that aren't installed, to install from the Extensions view. */
-export const availableExtensions = (): BundledExtension[] =>
-  folder ? bundled.filter((b) => !loaded.has(b.id)) : [];
-
-/** Installs a bundled extension again. */
-export async function installBundled(id: string) {
-  const b = bundled.find((x) => x.id === id);
-  if (!b || !folder) throw new Error("Extensions install in the desktop app.");
-  await writeBundled(b);
-  const ids = seen();
-  ids.add(id);
-  remember(ids);
-  await reloadExtensions();
-}
-
 /** Uninstalls an extension: stops it and moves its folder to the Recycle Bin. */
 export async function uninstallExtension(ext: Extension) {
-  if (!ext.dir)
-    throw new Error(
-      `${ext.manifest.name} runs from TIde itself here, so it can only be turned off.`,
-    );
   const entry = loaded.get(ext.id);
   if (entry) {
     stop(entry);
@@ -1069,13 +986,9 @@ async function replaceAll(list: Extension[]) {
   changed();
 }
 
-/** Starts the extensions: the installed ones, after installing or updating the ones TIde comes with. */
-export async function loadExtensions(
-  h: ExtensionHost,
-  withTide: BundledExtension[],
-) {
+/** Starts the installed extensions. */
+export async function loadExtensions(h: ExtensionHost) {
   host = h;
-  bundled = withTide;
   bindShortcuts();
   await reloadExtensions();
   // Not waited for: TIde starts at once, and offline the installed ones keep working.
@@ -1129,23 +1042,8 @@ export async function reloadIfChanged() {
 
 export async function reloadExtensions() {
   folder = await host.extensionsDir().catch(() => null);
-  if (folder) await seedBundled();
   onDisk = await fingerprint(); // before reading them, so a change while loading is seen next time
-  const installed = folder ? await scan(folder) : [];
-  // Without an extensions folder (in a browser), the ones that come with TIde run from TIde itself.
-  const fromTide: Extension[] = folder
-    ? []
-    : bundled.map((b) => ({
-        id: b.id,
-        builtIn: true,
-        bundled: true,
-        dir: null,
-        manifest: b.manifest,
-        enabled: !off.has(b.id),
-        added: [],
-        sources: b.files,
-      }));
-  await replaceAll([...fromTide, ...installed]);
+  await replaceAll(folder ? await scan(folder) : []);
 }
 
 /** Turns an extension on or off, remembered between runs. */
@@ -1229,7 +1127,7 @@ export async function readPackage(bytes: Uint8Array): Promise<TideexPackage> {
   )
     throw new Error(`Its main, ${manifest.main}, isn't in the file.`);
   const replaces =
-    [...loaded.values()].find((l) => !l.ext.builtIn && l.ext.id === id)?.ext ??
+    [...loaded.values()].find((l) => l.ext.id === id)?.ext ??
     null;
   return { manifest, files, id, replaces };
 }
@@ -1259,7 +1157,6 @@ export async function installPackage(pkg: TideexPackage, verified = false): Prom
 
 /** Packs an installed extension's folder into a .TIdeex, leaving out hidden files and node_modules. */
 export async function packageExtension(ext: Extension): Promise<Uint8Array> {
-  if (!ext.dir) throw new Error("Built-in extensions can't be exported.");
   const files: PackedFile[] = [];
   const walk = async (dir: string, prefix: string) => {
     for (const entry of await host.readDir(dir)) {
@@ -1610,7 +1507,7 @@ interface TideChannel {
 interface Tide {
   /** TIde's version, such as "2.3.0", or "dev" in a browser or a development build. */
   readonly version: string;
-  /** This extension: its id, folder ("tide:<id>" when it runs from TIde itself, in a browser) and extension.json. */
+  /** This extension: its id, folder and extension.json. */
   readonly extension: { id: string; dir: string; manifest: any };
   /** Monaco, the editor TIde is built on, for anything else: monaco.languages, monaco.editor… */
   readonly monaco: any;

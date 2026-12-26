@@ -58,5 +58,5 @@ Extension Development
 Birthday
    A warm dark theme.
 
-Their source is in the `extensions branch <https://github.com/XSamuraiCoder/TIde/tree/extensions>`_.
-Pushing a change there republishes the page and its ``.TIdeex`` files.
+They come from TIde's extension registry, not from TIde itself. A ``.TIdeex`` file is a zip of the
+extension's folder, so you can read its source once it's installed.
