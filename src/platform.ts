@@ -33,3 +33,7 @@ export const IOS_APP = IOS && "__TAURI_INTERNALS__" in window;
 
 /** Either phone app: a project folder is one kept in the app, chosen from a list (it can't browse the phone's files). */
 export const PHONE_APP = ANDROID_APP || IOS_APP;
+
+declare const __TIDE_VERSION__: string;
+/** This TIde's version, known at once and in every build. A nightly has the release it comes after. */
+export const TIDE_VERSION = __TIDE_VERSION__;

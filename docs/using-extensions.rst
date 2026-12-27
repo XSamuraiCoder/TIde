@@ -43,7 +43,8 @@ The published ones
 ------------------
 
 CE Languages
-   TI-Python, CE TI-BASIC, C and eZ80 assembly and py2ez80 support.
+   Completions, hover help, problems as you type and quick fixes for TI-BASIC, TI-Python, C, eZ80
+   assembly and py2ez80. TIde itself has none of these, so install it if you write any of them.
 
 Plus Languages
    TI-BASIC patterns and z80 assembly for the TI-83 Plus and TI-84 Plus.

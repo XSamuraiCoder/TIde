@@ -176,3 +176,11 @@ test("pre-release versions", async () => {
   assert.ok(!newer("0.1.0-beta", "0.1.0"));
   assert.ok(!newer("0.1.0-beta", "0.1.0-beta"));
 });
+
+test("tide, the oldest TIde it works in, is listed, and has to be three numbers", async () => {
+  const e = env();
+  for (const tide of ["2.9", ">=2.9.2", 2, ""]) assert.equal((await call(e, "POST", "/publish", "ada", await pack({ tide }))).status, 400);
+  assert.equal((await call(e, "POST", "/publish", "ada", await pack({ tide: "2.9.2" }))).status, 202);
+  await approve(e, "ada.mine-1.0.0.TIdeex");
+  assert.equal((await call(e, "GET", "/index.json")).body.extensions[0].tide, "2.9.2");
+});

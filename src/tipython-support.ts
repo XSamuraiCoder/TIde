@@ -42,38 +42,3 @@ export const TI_PYTHON_CATALOG = [
     { name: "ti_rover", insert: "ti_rover", hint: "TI-Innovator Rover functions." },
   ] },
 ];
-
-const MODULES = [
-  ["ti_system", "TI calculator system and device functions."],
-  ["ti_draw", "Drawing functions for the calculator screen."],
-  ["ti_plotlib", "Plotting and graphing functions."],
-  ["ti_hub_module", "TI-Innovator Hub functions."],
-  ["ti_rover", "TI-Innovator Rover functions."],
-  ["math", "Python math functions."],
-  ["random", "Python random number functions."],
-  ["time", "Time and delay functions."],
-] as const;
-
-export function registerTiPython(): monaco.IDisposable[] {
-  const ds: monaco.IDisposable[] = [];
-  ds.push(monaco.languages.registerCompletionItemProvider("tipython", {
-    provideCompletionItems(model, position) {
-      const word = model.getWordUntilPosition(position);
-      const range = new monaco.Range(position.lineNumber, word.startColumn, position.lineNumber, word.endColumn);
-      const items = [
-        ...MODULES.map(([name, doc]) => ({ label: name, kind: monaco.languages.CompletionItemKind.Module, insertText: name, documentation: doc, range })),
-        ...TI_PYTHON_SNIPPETS.map(s => ({ label: s.label, kind: monaco.languages.CompletionItemKind.Snippet, insertText: s.body, insertTextRules: monaco.languages.CompletionItemInsertTextRule.InsertAsSnippet, documentation: s.doc, range })),
-      ];
-      return { suggestions: items };
-    },
-  }));
-  ds.push(monaco.languages.registerHoverProvider("tipython", {
-    provideHover(model, position) {
-      const word = model.getWordAtPosition(position);
-      const found = MODULES.find(([name]) => name === word?.word);
-      return found ? { contents: [{ value: `**${found[0]}**` }, { value: found[1] }] } : null;
-    },
-  }));
-  return ds;
-}
-

@@ -27,6 +27,8 @@ export interface IndexedExtension {
   adds: string[];
   /** Where it runs; everywhere when left out. */
   platforms?: string[];
+  /** The oldest TIde it works in; any when left out. */
+  tide?: string;
   /** Its publisher's account is one the registry's admins vouch for. */
   verified?: boolean;
 }

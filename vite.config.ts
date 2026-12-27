@@ -56,6 +56,8 @@ const dompurify: Plugin = {
 
 // https://vite.dev/config/
 export default defineConfig(({ mode }) => ({
+  // The release this is, or that a nightly comes after: what extensions' "tide" is compared with (src/platform.ts).
+  define: { __TIDE_VERSION__: JSON.stringify(JSON.parse(readFileSync("src-tauri/tauri.conf.json", "utf8")).version) },
   // The web version is served from GitHub Pages: the stable one at /TIde/web/, the nightly at
   // /TIde/nightly/ (the build workflow sets TIDE_WEB_BASE for it); the desktop app from the root.
   base: mode === "web" ? (process.env.TIDE_WEB_BASE || "/TIde/web/") : "/",

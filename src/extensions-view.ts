@@ -2,7 +2,7 @@ import { confirmBox, input } from "./ext-ui";
 // The Extensions view in the side bar: every extension with its switch, what it adds and any error,
 // plus New extension, the extensions folder and Reload in its menu.
 import { createExtension, extensions, extensionsFolder, installPackage, onExtensionsChange, packageExtension, readPackage, reloadExtensions, reloadIfChanged,
-  isVerified, runsHere, setExtensionEnabled, uninstallExtension, type Extension } from "./extensions";
+  isVerified, runsHere, setExtensionEnabled, tideTooOld, uninstallExtension, type Extension } from "./extensions";
 import { showMenu } from "./menu";
 import { downloadExtension, fetchIndex, uploadExtension, EXTENSIONS_SITE, type IndexedExtension } from "./extension-index";
 
@@ -231,6 +231,11 @@ export function createExtensionsView(opts: {
 
   function updateButton(e: IndexedExtension): HTMLElement {
     const button = el("button", { type: "button", className: "ext-install" }, installedLabel(e));
+    const tooOld = tideTooOld(e.tide);
+    if (tooOld) {
+      button.disabled = true;
+      button.title = tooOld;
+    }
     button.addEventListener("click", () => {
       button.disabled = true;
       void downloadExtension(e).then(bytes => install({ name: e.file, bytes }, e.verified))
@@ -245,7 +250,8 @@ export function createExtensionsView(opts: {
   function onlineCard(e: IndexedExtension): HTMLElement {
     return row({
       id: e.id, name: e.name, version: e.version, author: e.author, description: e.description, verified: e.verified,
-      details: [...(e.adds.length ? [`Adds ${e.adds.join(", ")}.`] : []), ...(e.runsCode ? ["Runs its own code in TIde."] : [])],
+      details: [...(e.adds.length ? [`Adds ${e.adds.join(", ")}.`] : []), ...(e.runsCode ? ["Runs its own code in TIde."] : []), ...(e.tide && !tideTooOld(e.tide) ? [`For TIde ${e.tide} or later.`] : [])],
+      error: tideTooOld(e.tide) ?? undefined,
       action: updateButton(e),
     });
   }

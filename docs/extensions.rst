@@ -70,6 +70,10 @@ stable: TIde uses it as the installed folder's name and to replace the extension
 installs an update. The manifest may have ``//`` comments, as ``tide.json`` can, and is checked as
 you edit it; hover fields in the editor for schema help.
 
+``"tide": "2.9.2"`` says the oldest TIde the extension works in, as three numbers. An older TIde won't
+install or start it, and says which version it needs. A nightly counts as the release it comes after.
+Set it when you use something a TIde release added. TIde before this was added ignores it.
+
 Contribute editor features
 --------------------------
 
@@ -428,8 +432,8 @@ call its ``dispose()`` to undo it early. TIde disposes them all, and closes the 
 when the extension stops.
 
 About the extension
-   * ``tide.version`` is the running TIde version, such as ``2.3.0``, or ``dev`` in the browser
-     build and in development builds.
+   * ``tide.version`` is the running TIde version, such as ``2.3.0``. A nightly desktop app adds its
+     own number, such as ``2.9.2-113``.
    * ``tide.extension`` is ``{id, dir, manifest}``: its id, its folder, and its parsed ``extension.json``.
    * ``tide.monaco`` is Monaco itself, for anything the rest of the API doesn't cover.
    * ``tide.subscriptions.push(disposable, ...)`` tracks registrations you make through
@@ -474,6 +478,7 @@ Events
      again whenever another folder becomes the active one, and ``{root: null, name: null}`` when
      the folder is closed.
    * ``settings``: the settings in use, after they change.
+   * ``target``: the calculator the work is for, after it changes.
 
    A handler that throws doesn't stop the others. Keep handlers quick, and do slow work
    asynchronously so the editor stays responsive.
@@ -493,10 +498,6 @@ The editor
 Languages
    * ``tide.languages.completions(language, provider)``, ``hover(language, provider)``, and
      ``signatureHelp(language, provider)`` register Monaco providers for an editor language ID.
-   * ``builtIn(language)`` turns on TIde's own IntelliSense for a language: ``tibasic``, ``c``,
-     ``ez80``, ``python`` (py2ez80), or ``tipython``. It brings completions, hover help, signature
-     help, checks, quick fixes, and the outline, as each language has them. The Extensions view
-     lists it as "IntelliSense for …".
    * ``markers(model, markers)`` shows problems in a file: squiggles, and the count in the status
      bar. Each call replaces this extension's markers on that model.
 
@@ -571,6 +572,8 @@ Tabs, views and windows
      no buttons it goes after 6 seconds; ``timeout`` (in milliseconds) sets when.
 
 The calculator
+   * ``tide.calculator.target()`` is the calculator the work is for: ``ce``, ``plus``, ``nspire`` or
+     ``89``. It's the open project's, or the one chosen with no project open.
    * ``tide.calculator.show()`` opens the calculator panel.
    * ``family()`` starts the calculator if needed and resolves to ``ce``, ``plus``, ``nspire``,
      ``other``, or ``null`` when no calculator is set up.
@@ -594,13 +597,6 @@ Here is a command that opens a project file and handles the case where no projec
      }
      await tide.files.open("notes.md");
    });
-
-An extension can turn on TIde's existing IntelliSense for a supported language instead of
-registering a second provider for the same feature:
-
-.. code-block:: javascript
-
-   tide.languages.builtIn("c");
 
 This one picks a built program and sends it to the calculator:
 

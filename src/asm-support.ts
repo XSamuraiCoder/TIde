@@ -1,7 +1,6 @@
 // Editor support for eZ80 assembly, the CE's CPU: the CE C toolchain's .asm files (fasmg syntax)
 // and standalone programs. Monaco has no eZ80 language, so this adds highlighting, completions,
 // hover docs and a catalog: every instruction, the assembler directives, and common TI-OS routines.
-import * as monaco from "monaco-editor/editor/editor.api.js";
 
 export const ASM_LANG = "ez80";
 /** Extensions opened as eZ80 assembly. ".s" would otherwise be MIPS in Monaco. */
@@ -240,81 +239,3 @@ export const ASM_CATALOG: { group: string; entries: CatalogEntry[] }[] = [
     entries: g.entries.map(e => ({ name: e.name, insert: e.insert, hint: e.doc, detail: e.forms.join("\n") })),
   })),
 ];
-
-const BY_NAME = new Map(ASM_LIBRARY.flatMap(g => g.entries.map(e => [e.name.toLowerCase(), e] as const)));
-const MNEMONICS = ASM_LIBRARY.slice(0, 9).flatMap(g => g.entries.flatMap(e => e.forms.map(f => f.split(/[\s.]/)[0])));
-const DIRECTIVES = ASM_LIBRARY.find(g => g.group.startsWith("Directives"))!.entries.map(e => e.name)
-  .concat(["end", "else", "format", "namespace", "label", "virtual", "load", "store", "display", "err"]);
-
-export function registerAsm(): void {
-  monaco.languages.register({ id: ASM_LANG, extensions: ASM_EXTENSIONS, aliases: ["eZ80 assembly", "ez80"] });
-
-  monaco.languages.setMonarchTokensProvider(ASM_LANG, {
-    ignoreCase: true,
-    mnemonics: [...new Set(MNEMONICS)],
-    directives: DIRECTIVES,
-    registers: ["a", "b", "c", "d", "e", "h", "l", "i", "r", "f", "af", "bc", "de", "hl", "ix", "iy", "ixh", "ixl", "iyh", "iyl", "sp", "mb",
-      "z", "nz", "nc", "po", "pe", "p", "m"],
-    tokenizer: {
-      root: [
-        [/;.*$/, "comment"],
-        [/^\s*[A-Za-z_.?$@][\w.?$@]*:/, "type.identifier"],               // label
-        [/'(?:[^'\\]|\\.)*'|"(?:[^"\\]|\\.)*"/, "string"],
-        [/\$[0-9a-f]+|%[01]+\b|\b(?:0x[0-9a-f]+|[0-9][0-9a-f]*h|[01]+b|\d+)\b/i, "number"],
-        [/\b(?:af')/, "variable.predefined"],
-        [/[A-Za-z_.][\w.]*/, { cases: {
-          "@mnemonics": "keyword",
-          "@directives": "keyword.directive",
-          "@registers": "variable.predefined",
-          "@default": "identifier",
-        } }],
-        [/[()[\],+\-*/=<>&|^~%]/, "delimiter"],
-      ],
-    },
-  });
-
-  monaco.languages.setLanguageConfiguration(ASM_LANG, {
-    comments: { lineComment: ";" },
-    brackets: [["(", ")"]],
-    autoClosingPairs: [{ open: "(", close: ")" }, { open: "'", close: "'", notIn: ["string", "comment"] }, { open: '"', close: '"', notIn: ["string", "comment"] }],
-    wordPattern: /[A-Za-z_.?$@][\w.?$@]*/g,
-    // After a label on a line of its own, the code under it starts one tab in.
-    onEnterRules: [{ beforeText: /^[A-Za-z_.?$@][\w.?$@]*:\s*(?:;.*)?$/, action: { indentAction: monaco.languages.IndentAction.Indent } }],
-  });
-
-  const rules = monaco.languages.CompletionItemInsertTextRule.InsertAsSnippet;
-  monaco.languages.registerCompletionItemProvider(ASM_LANG, {
-    provideCompletionItems(model, position) {
-      const prefix = model.getValueInRange(new monaco.Range(position.lineNumber, 1, position.lineNumber, position.column));
-      if (prefix.includes(";")) return { suggestions: [] };
-      const word = model.getWordUntilPosition(position);
-      const range = new monaco.Range(position.lineNumber, word.startColumn, position.lineNumber, word.endColumn);
-      const { Function, Keyword, Constant, Snippet } = monaco.languages.CompletionItemKind;
-      return {
-        suggestions: [
-          ...ASM_LIBRARY.flatMap(g => g.entries.map(e => ({
-            label: e.name, detail: e.forms.join("  |  "), documentation: { value: e.doc }, insertText: e.insert, insertTextRules: rules, range,
-            kind: g.group.startsWith("TI-OS routines") ? Function : g.group.startsWith("TI-OS addresses") ? Constant : Keyword,
-            sortText: (g.group.startsWith("TI-OS") ? "2" : "1") + e.name,
-          }))),
-          ...ASM_SNIPPETS.map(s => ({
-            label: s.label, kind: Snippet, detail: "Snippet", documentation: { value: s.doc }, insertText: s.body, insertTextRules: rules, range, sortText: "3" + s.label,
-          })),
-        ],
-      };
-    },
-  });
-
-  monaco.languages.registerHoverProvider(ASM_LANG, {
-    provideHover(model, pos) {
-      const word = model.getWordAtPosition(pos);
-      if (!word) return null;
-      const entry = BY_NAME.get(word.word.toLowerCase()) ?? BY_NAME.get(word.word.toLowerCase().split(".")[0]);
-      if (!entry) return null;
-      return {
-        range: new monaco.Range(pos.lineNumber, word.startColumn, pos.lineNumber, word.endColumn),
-        contents: [{ value: "```\n" + entry.forms.join("\n") + "\n```" }, { value: entry.doc }],
-      };
-    },
-  });
-}

@@ -2,8 +2,6 @@
 // graphx.h fontlibc.h fileioc.h keypadc.h lcddrvce.h usbdrvce.h srldrvce.h msddrvce.h fatdrvce.h
 // plus the ti/ OS essentials. Every public function of each library is included (functions only;
 // constants and macros are left to Monaco's C tokenizer). Docs are the header briefs.
-import { cParamDoc, paramList, parameters } from "./param-docs";
-import * as monaco from "monaco-editor/editor/editor.api.js";
 
 // Monaco already tokenizes C (and folds it by indentation). This adds the editing helpers it lacks:
 // snippets for common constructs, plus a complete catalog of the CE C toolchain's libraries.
@@ -404,47 +402,3 @@ export const C_CATALOG: { group: string; entries: CatalogEntry[] }[] = [
     entries: g.entries.map(e => ({ name: e.name, insert: e.insert, hint: e.doc, detail: e.sig })),
   })),
 ];
-
-const LIB_FNS = new Map(C_LIBRARY.flatMap(g => g.entries.map(e => [e.name, e] as const)));
-
-export function registerC(): void {
-  const rules = monaco.languages.CompletionItemInsertTextRule.InsertAsSnippet;
-  monaco.languages.registerCompletionItemProvider("c", {
-    provideCompletionItems(model, position) {
-      const prefix = model.getValueInRange(new monaco.Range(position.lineNumber, 1, position.lineNumber, position.column));
-      if ((prefix.match(/"/g)?.length ?? 0) % 2 === 1 || prefix.includes("//")) return { suggestions: [] };
-
-      const word = model.getWordUntilPosition(position);
-      const range = new monaco.Range(position.lineNumber, word.startColumn, position.lineNumber, word.endColumn);
-      return {
-        suggestions: [
-          ...C_LIBRARY.flatMap(g => g.entries.map(e => ({
-            label: e.name, kind: monaco.languages.CompletionItemKind.Function, detail: e.sig,
-            documentation: { value: e.doc }, insertText: e.insert, insertTextRules: rules, range, sortText: "1" + e.name,
-          }))),
-          ...C_SNIPPETS.map(s => ({
-            label: s.label, kind: monaco.languages.CompletionItemKind.Snippet, detail: "Snippet",
-            documentation: { value: s.doc }, insertText: s.body, insertTextRules: rules, range, sortText: "2" + s.label,
-          })),
-        ],
-      };
-    },
-  });
-
-  monaco.languages.registerHoverProvider("c", {
-    provideHover(model, pos) {
-      const word = model.getWordAtPosition(pos);
-      if (!word) return null;
-      const fn = LIB_FNS.get(word.word);
-      if (!fn) return null;
-      return {
-        range: new monaco.Range(pos.lineNumber, word.startColumn, pos.lineNumber, word.endColumn),
-        contents: [
-          { value: "```c\n" + fn.sig + "\n```" },
-          { value: fn.doc },
-          ...(parameters(fn.sig).length ? [{ value: paramList(parameters(fn.sig), (p) => cParamDoc(fn.name, p)) }] : []),
-        ],
-      };
-    },
-  });
-}

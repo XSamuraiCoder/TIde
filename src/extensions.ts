@@ -13,22 +13,13 @@ import * as monaco from "monaco-editor/editor/editor.api.js";
 import type { Settings } from "./settings";
 import { parseJsonc } from "./config";
 import { packTideex, unpackTideex, type PackedFile } from "./tideex";
-import { builtInLanguage } from "./language-support";
 import { registerTheme, SYNTAX_KEYS, THEME_TOKENS, type Theme } from "./theme";
 import { confirmBox, input, notify, pick, type PickItem } from "./ext-ui";
 import { isMac } from "./keys";
-import { PLATFORM } from "./platform";
+import { PLATFORM, TIDE_VERSION } from "./platform";
 import { downloadExtension, fetchIndex } from "./extension-index";
 import CLI from "./extension-cli.mjs?raw";
 import type { PanelShell } from "./panel";
-
-const BUILT_IN_NAMES: Record<string, string> = {
-  tibasic: "TI-BASIC",
-  c: "CE C",
-  ez80: "eZ80 assembly",
-  python: "py2ez80",
-  tipython: "TI-Python",
-};
 
 export interface Snippet {
   language: string;
@@ -68,6 +59,8 @@ export interface ExtensionManifest {
   author?: string;
   /** Where it runs: "web", "desktop", "android", "ios". Everywhere when left out. */
   platforms?: string[];
+  /** The oldest TIde it works in, such as "2.9.2". Any when left out. */
+  tide?: string;
   /** A JavaScript module in the extension's folder. It exports activate(tide), and may export deactivate(). */
   main?: string;
   contributes?: {
@@ -132,7 +125,7 @@ const stringList = (v: unknown, name: string) => {
     throw new Error(`commands.register's when.${name} is a list of names, such as ["nspire"]`);
   return v.map((s) => s.toLowerCase());
 };
-export type ExtensionEvent = "open" | "save" | "run" | "project" | "settings" | "change" | "close";
+export type ExtensionEvent = "open" | "save" | "run" | "project" | "settings" | "change" | "close" | "target";
 
 /** A file an extension opens instead of TIde (tide.files.opener). */
 export interface OpenedFile {
@@ -189,6 +182,8 @@ export interface ExtensionHost {
     insert(text: string): void;
   };
   calculator: {
+    /** Which calculator the work is for: "ce", "plus", "nspire" or "89". */
+    target(): string;
     show(): Promise<void>;
     macro(name: string, arg?: string): Promise<void>;
     /** Which kind of calculator is running, starting it if needed: null when it isn't set up. */
@@ -600,7 +595,6 @@ async function runMain(ext: Extension, undo: (() => void)[]) {
     undo.push(() => d.dispose());
     return d;
   };
-  const usesBuiltIn: string[] = [];
   /** A path from the open folder (absolute paths pass through), or from the extension's own folder with no folder open. */
   const fromProject = (path: string) => (isAbsolute(path) ? path : join(host.project()?.root ?? dir, path));
   const tabIds = new Set<string>();
@@ -680,10 +674,13 @@ async function runMain(ext: Extension, undo: (() => void)[]) {
         track(
           monaco.languages.registerSignatureHelpProvider(language, provider),
         ),
+      /** What TIde had before CE Languages 2.0.0 held the languages' help itself. */
       builtIn(language: string) {
-        const d = track(builtInLanguage(language));
-        usesBuiltIn.push(BUILT_IN_NAMES[language] ?? language);
-        return d;
+        throw new Error(
+          ext.id === "tide.ce-languages"
+            ? "This version needs an update to work in this TIde: update CE Languages from the Marketplace."
+            : `TIde's help for ${language} is in the CE Languages extension now, so tide.languages.builtIn is gone.`,
+        );
       },
       markers(
         model: monaco.editor.ITextModel,
@@ -864,12 +861,17 @@ async function runMain(ext: Extension, undo: (() => void)[]) {
   undo.push(() => [...tabIds].forEach((id) => host.ui.closeTab(id)));
   if (module.deactivate) undo.push(() => void module.deactivate!());
   await module.activate(tide);
-  if (usesBuiltIn.length)
-    ext.added.unshift(`IntelliSense for ${usesBuiltIn.join(", ")}`);
 }
 
 /** Whether an extension with these "platforms" runs where TIde is running. */
 export const runsHere = (platforms?: string[]) => !Array.isArray(platforms) || !platforms.length || platforms.includes(PLATFORM);
+
+/** Why an extension with this "tide" (the oldest TIde it works in) can't run here, or null if it can. */
+export function tideTooOld(tide: unknown): string | null {
+  if (tide === undefined) return null;
+  if (typeof tide !== "string" || !/^\d+\.\d+\.\d+$/.test(tide)) return '"tide" in its extension.json is three numbers, such as "2.9.2".';
+  return newer(tide, TIDE_VERSION) ? `Needs TIde ${tide} or later, and this is ${TIDE_VERSION}: update TIde to use it.` : null;
+}
 
 async function start(entry: Loaded) {
   const { ext, undo } = entry;
@@ -878,6 +880,11 @@ async function start(entry: Loaded) {
   if (!ext.enabled) return;
   if (!runsHere(ext.manifest.platforms)) {
     ext.error = `Doesn't run here: it's only for ${ext.manifest.platforms!.join(", ")}.`;
+    return;
+  }
+  const tooOld = tideTooOld(ext.manifest.tide);
+  if (tooOld) {
+    ext.error = tooOld;
     return;
   }
   try {
@@ -992,11 +999,30 @@ export async function loadExtensions(h: ExtensionHost) {
   bindShortcuts();
   await reloadExtensions();
   // Not waited for: TIde starts at once, and offline the installed ones keep working.
-  void updateDefaults().catch((err) => console.warn("Couldn't update the default extensions", err));
+  void updateOldLanguages()
+    .catch((err) => console.warn("Couldn't update CE Languages", err))
+    .then(updateDefaults)
+    .catch((err) => console.warn("Couldn't update the default extensions", err));
 }
 
 /** Published extensions the web version installs by itself. Their ids start "tide.", which only the registry's admins can publish. */
 const WEB_DEFAULTS = ["tide.webtools"];
+
+/**
+ * CE Languages before 2.0.0 only turned on help that TIde held itself, and that isn't in TIde any more:
+ * an installed one is replaced with the version that has it. Later updates are the user's to install.
+ */
+async function updateOldLanguages() {
+  const id = "tide.ce-languages", first = "2.0.0";
+  const old = loaded.get(id)?.ext;
+  if (!old || !newer(first, old.manifest.version)) return;
+  const latest = (await fetchIndex()).find((e) => e.id === id);
+  if (!latest || newer(first, latest.version) || tideTooOld(latest.tide)) return;
+  const pkg = await readPackage(await downloadExtension(latest));
+  if (pkg.id !== id) throw new Error(`${latest.file} holds "${pkg.id}", not "${id}".`);
+  await installPackage(pkg, latest.verified);
+  host.message(`Updated CE Languages to ${latest.version}`);
+}
 
 /** Installs the web version's default extensions and updates them, unless they've been uninstalled. */
 async function updateDefaults() {
@@ -1005,7 +1031,7 @@ async function updateDefaults() {
   const ids = seen();
   for (const id of WEB_DEFAULTS) {
     const latest = published.find((e) => e.id === id);
-    if (!latest) continue;
+    if (!latest || tideTooOld(latest.tide)) continue;
     const installed = loaded.get(id)?.ext;
     if (!installed && ids.has(id)) continue; // uninstalled: leave it that way
     if (installed && !newer(latest.version, installed.manifest.version)) continue;
@@ -1126,6 +1152,8 @@ export async function readPackage(bytes: Uint8Array): Promise<TideexPackage> {
     !files.some((f) => f.path === manifest.main!.replace(/^\.\//, ""))
   )
     throw new Error(`Its main, ${manifest.main}, isn't in the file.`);
+  const tooOld = tideTooOld(manifest.tide);
+  if (tooOld) throw new Error(tooOld);
   const replaces =
     [...loaded.values()].find((l) => l.ext.id === id)?.ext ??
     null;
@@ -1205,6 +1233,11 @@ export const EXTENSION_SCHEMA = {
       type: "array",
       items: { enum: ["web", "desktop", "android", "ios"] },
       description: "Where it runs. Everywhere when left out.",
+    },
+    tide: {
+      type: "string",
+      pattern: "^\\d+\\.\\d+\\.\\d+$",
+      description: "The oldest TIde it works in, such as 2.9.2. An older TIde won't install or start it.",
     },
     name: {
       type: "string",
@@ -1468,7 +1501,7 @@ export const EXTENSION_TYPES = `
 interface Disposable { dispose(): void }
 /** What "open", "save", "change" and "close" get: the file or program. */
 interface TideFile { name: string; path: string | null; language: string }
-type TideEvent = "open" | "save" | "change" | "close" | "run" | "project" | "settings";
+type TideEvent = "open" | "save" | "change" | "close" | "run" | "project" | "settings" | "target";
 /** An item in tide.ui.pick's list. */
 interface PickItem { label: string; detail?: string; value?: any }
 /** A tab of the extension's own (tide.ui.tab). */
@@ -1546,8 +1579,6 @@ interface Tide {
     /** provider.provideHover(model, position) returns { contents: [{ value: "markdown" }] }, or null. */
     hover(language: string, provider: { provideHover(model: any, position: any): any }): Disposable;
     signatureHelp(language: string, provider: { provideSignatureHelp(model: any, position: any): any; signatureHelpTriggerCharacters?: string[] }): Disposable;
-    /** Turns on TIde's own IntelliSense for a language: completions, hover help, signature help and more. */
-    builtIn(language: "tibasic" | "c" | "ez80" | "python" | "tipython"): Disposable;
     /** Shows problems in a file (squiggles and the status bar). */
     markers(model: any, markers: { startLineNumber: number; startColumn: number; endLineNumber: number; endColumn: number; message: string; severity: number }[]): void;
   };
@@ -1577,6 +1608,8 @@ interface Tide {
     instance(): any;
   };
   readonly calculator: {
+    /** Which calculator the work is for: the open project's, or the one chosen. The "target" event says when it changes. */
+    target(): "ce" | "plus" | "nspire" | "89";
     show(): Promise<void>;
     /** A calculator macro, as in tide.json: macro("key.press", "enter"), macro("program.run", "HELLO"). */
     macro(name: "key.press" | "key.type" | "program.run" | "program.open" | "app.open" | "wait", arg?: string): Promise<void>;

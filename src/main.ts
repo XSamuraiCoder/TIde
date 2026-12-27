@@ -15,11 +15,11 @@ import { isLight, listThemes, startingEditorTheme, watchTheme } from "./theme";
 import { createSerialView } from "./serial-view";
 import { TARGETS, getTarget, isTarget, onTargetChange, setTarget, type Target } from "./target";
 import { C_CATALOG } from "./c-support";
-import { PY_CATALOG, watchPython } from "./py2ez80-support";
-import { TI_PYTHON_CATALOG } from "./tipython-support";
+import { PY_CATALOG } from "./py2ez80-support";
+import { TI_PYTHON_CATALOG, registerTiPythonLanguage } from "./tipython-support";
 import { ASM_CATALOG, ASM_LANG } from "./asm-support";
 import { getVersion as appVersion } from "@tauri-apps/api/app";
-import { ANDROID_APP, PHONE_APP, PHONE_QUERY } from "./platform";
+import { ANDROID_APP, PHONE_APP, PHONE_QUERY, TIDE_VERSION } from "./platform";
 import { addRecentFolder, forgetRecentFolder, recentFolders, renderWelcome, type WelcomeData } from "./welcome";
 import * as extUi from "./ext-ui";
 import { webFs } from "./webfs";
@@ -79,7 +79,6 @@ import {
   type ProjectLanguage,
 } from "./config";
 import { DOCS, createDocs, type DocLangId } from "./docs";
-import { watchModel } from "./intellisense";
 import { make8xp, tokenize } from "./build";
 import { analyze89, data89 } from "./ti89";
 import { TI89_LANG, COMMANDS_89 } from "./ti89-support";
@@ -312,9 +311,10 @@ const scm = createScm({
   },
 });
 
-// TI-BASIC's highlighting is TIde's own; the IntelliSense for every language comes from the built-in
-// CE Languages extension, which starts below.
+// TI-BASIC's and TI-Python's highlighting is TIde's own; completions, hover help and checks for every
+// language come from the CE Languages extension.
 registerTiBasic();
+registerTiPythonLanguage();
 registerIndentation();
 watchTheme();
 
@@ -615,8 +615,6 @@ function addDoc(
   });
   // Each file keeps the indentation it has: tabs or spaces, in its own steps (indent.ts).
   applyIndentation(model, doc.label, doc.language, settings().tabSize);
-  if (doc.language === "tibasic") watchModel(model);
-  else if (doc.language === "python") watchPython(model);
   return doc;
 }
 
@@ -5994,6 +5992,7 @@ onSettingsChange((s) => {
 onTargetChange(() => {
   for (const doc of docs.values())
     if (doc.language === "tibasic") monaco.editor.setModelLanguage(doc.model, modelLanguage(doc.language));
+  emit("target", getTarget());
   applyEditorMode();
   refreshSettingsPage();
   refresh();
@@ -6126,9 +6125,9 @@ const extensionsView = createExtensionsView({
   writeBinary: (path, bytes) => fs.writeBinary(path, bytes),
   show: () => showPane("ext"),
 });
-// Started at once, so the built-in language support is there before any file opens.
+// Started at once, so the languages' help is there before any file opens.
 const extensionHost: ExtensionHost = {
-  version: "dev",
+  version: TIDE_VERSION,
   extensionsDir: () =>
     fs.available ? fs.extensionsDir() : Promise.resolve(null),
   readDir: (path) => fs.readDir(path),
@@ -6204,6 +6203,7 @@ const extensionHost: ExtensionHost = {
     return { write: (text, err) => run.write(text, err), show: () => panel.show("output") };
   },
   calculator: {
+    target: getTarget,
     screen: () => calc.screen(),
     show: () => calc.show(),
     macro: (name, arg) => calc.macro(name, arg ?? ""),
@@ -6335,7 +6335,7 @@ if (fs.desktop)
       extensionHost.version = v;
     })
     .catch(() => {
-      /* stays "dev" */
+      /* stays the version it was built as */
     });
 
 // What this window opens: what another window asked for (windows.ts), or else what was open last,

@@ -2,8 +2,6 @@
 // A program is the same kind of document as the other TI-BASIC ones; only its model's language
 // changes with the target (main.ts).
 import * as monaco from "monaco-editor/editor/editor.api.js";
-import { analyze89, mask89 } from "./ti89";
-import { onTargetChange } from "./target";
 
 export const TI89_LANG = "tibasic89";
 
@@ -81,7 +79,6 @@ export const COMMANDS_89: Command89[] = [
   c("Strings and lists", "seq", "seq(expr,var,low,high[,step])", "A list made from an expression."),
 ];
 
-const BY_NAME = new Map(COMMANDS_89.map(x => [x.name.toLowerCase(), x]));
 const words = (...groups: string[]) => COMMANDS_89.filter(x => groups.includes(x.group)).map(x => x.name.toLowerCase());
 
 export function registerTi89Language(): void {
@@ -116,51 +113,4 @@ export function registerTi89Language(): void {
       decreaseIndentPattern: /^\s*(?:End[A-Za-z]+|Else|ElseIf)\b/i,
     },
   });
-}
-
-export function registerTi89(): monaco.IDisposable[] {
-  const { CompletionItemKind: Kind, CompletionItemInsertTextRule: Rule } = monaco.languages;
-  return [
-    monaco.languages.registerCompletionItemProvider(TI89_LANG, {
-      provideCompletionItems(model, position) {
-        const before = model.getLineContent(position.lineNumber).slice(0, position.column - 1);
-        if (mask89(before) !== before) return { suggestions: [] }; // in a string or a comment
-        const word = model.getWordUntilPosition(position);
-        const range = new monaco.Range(position.lineNumber, word.startColumn, position.lineNumber, word.endColumn);
-        return { suggestions: COMMANDS_89.map(x => ({
-          label: x.name, kind: x.group === "Blocks" ? Kind.Snippet : x.group === "Control" ? Kind.Keyword : Kind.Function,
-          detail: x.usage, documentation: x.doc, range,
-          insertText: x.snippet ?? x.name, ...(x.snippet ? { insertTextRules: Rule.InsertAsSnippet } : {}),
-        })) };
-      },
-    }),
-    monaco.languages.registerHoverProvider(TI89_LANG, {
-      provideHover(model, position) {
-        const word = model.getWordAtPosition(position);
-        const x = word && BY_NAME.get(word.word.toLowerCase());
-        return x ? { contents: [{ value: "```\n" + x.usage + "\n```" }, { value: x.doc }] } : null;
-      },
-    }),
-    monaco.languages.registerFoldingRangeProvider(TI89_LANG, {
-      provideFoldingRanges: model =>
-        analyze89(model.getLinesContent()).blocks.filter(b => b.close - 1 > b.open).map(b => ({ start: b.open, end: b.close - 1 })),
-    }),
-  ];
-}
-
-/** Keeps a TI-89 program's problems up to date. Returns what stops it. */
-export function watchModel89(model: monaco.editor.ITextModel): monaco.IDisposable {
-  let timer: number | undefined;
-  const run = () => {
-    if (model.isDisposed() || model.getLanguageId() !== TI89_LANG) return;
-    monaco.editor.setModelMarkers(model, "tide", analyze89(model.getLinesContent()).problems.map(p => ({
-      severity: p.severity === "error" ? monaco.MarkerSeverity.Error : monaco.MarkerSeverity.Warning,
-      message: p.message, source: "TIde",
-      startLineNumber: p.line, startColumn: p.column, endLineNumber: p.line, endColumn: p.column + p.length,
-    })));
-  };
-  const changes = model.onDidChangeContent(() => { window.clearTimeout(timer); timer = window.setTimeout(run, 250); });
-  const stop = onTargetChange(run);
-  run();
-  return { dispose: () => { window.clearTimeout(timer); changes.dispose(); stop(); } };
 }

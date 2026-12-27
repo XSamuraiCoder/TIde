@@ -26,6 +26,7 @@ Give ``extension.json`` all of these (see :doc:`extensions` for the rest):
 * An ``icon.png`` beside it, square (128 × 128 is a good size) and up to 64 KB, is its icon.
 * ``"platforms"`` limits where it runs, from ``"web"``, ``"desktop"``, ``"android"`` and ``"ios"``:
   ``["web"]`` is the web version only. It runs everywhere when left out.
+* ``"tide"`` is the oldest TIde it works in, such as ``"2.9.2"``.
 
 A package is at most 2 MB. **Everything in the folder becomes public**, so check it for keys, passwords
 and personal files.
