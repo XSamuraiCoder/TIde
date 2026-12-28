@@ -94,7 +94,7 @@ Each keypad is laid out like its calculator's: every key shows what 2nd and alph
 
 The CE calculators run on [CEmu](https://github.com/CE-Programming/CEmu)'s core (GPLv3), the TI-73 to 86 on [TilEm](https://sourceforge.net/projects/tilem/)'s (LGPLv2.1 or later, with its TI-81 program loader, GPLv3 or later, and TIde's bridge, which speaks the calculators' link protocol to send files), and the TI-Nspire CX on [Firebird](https://github.com/nspire-emus/firebird)'s (GPLv3, with TIde's bridge). All three are compiled to WebAssembly and built into the app; `emulator/cemu`, `emulator/tilem` and `emulator/firebird` hold the builds, the scripts that make them and a `SOURCE.txt` naming the source. **Open in CEmu** in the panel runs the program in the full CEmu desktop app instead, which TIde downloads on first use.
 
-The TI-84 Evo has no emulator in TIde. TIde recognizes an Evo over USB and can describe its USB identity in the Console; for now, use TI Connect Evo to transfer files. TI-Python editing and documentation are built in.
+The TI-84 Evo has no emulator in TIde. TIde recognizes an Evo over USB and can describe its USB identity in the Console; for now, use TI Connect Evo to transfer files. TI-Python help comes from the CE Languages extension. The community's [rEvolt](https://www.cemetech.net/forum/viewtopic.php?t=21708) homebrew toolkit (an SDK, an installer and the Lamarck emulator) is announced but not released; TIde doesn't support it yet.
 
 ## Source Control
 

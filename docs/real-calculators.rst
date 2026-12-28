@@ -39,4 +39,9 @@ The TI-84 Evo
 -------------
 
 TIde recognizes a TI-84 Evo over USB, but can't send to it yet, as its link protocol isn't published.
-Use TI Connect Evo until then.
+Use TI Connect Evo until then. TI-Python help comes from the CE Languages extension.
+
+The community's rEvolt project has announced a homebrew toolkit for the Evo, with a browser installer, a
+C/C++ SDK and an emulator called Lamarck, but hasn't released it yet. TIde doesn't support those yet. See
+the `announcement <https://www.cemetech.net/forum/viewtopic.php?t=21708>`_ and the project's
+`GitHub <https://github.com/Evo-Programming>`_.
