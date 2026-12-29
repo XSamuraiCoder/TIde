@@ -9,7 +9,7 @@ export const TARGETS: Record<Target, { label: string; name: string; cols: number
   ce: { label: "CE", name: "TI-84 Plus CE", cols: 26, rows: 10, pixelRows: 165, pixelCols: 265 },
   plus: { label: "Plus", name: "TI-84 Plus", cols: 16, rows: 8, pixelRows: 63, pixelCols: 95 },
   nspire: { label: "Nspire", name: "TI-Nspire CX", cols: 26, rows: 10, pixelRows: 165, pixelCols: 265 },
-  // Beta: TI-BASIC only, built into .89p; no emulator or cable yet (ti89.ts).
+  // Beta: TI-BASIC only, built into .89p; the TI-89 extension builds it; no emulator or cable yet.
   "89": { label: "89", name: "TI-89 (beta)", cols: 26, rows: 10, pixelRows: 77, pixelCols: 159 },
 };
 export const isTarget = (v: unknown): v is Target => v === "ce" || v === "plus" || v === "nspire" || v === "89";

@@ -80,15 +80,14 @@ import {
 } from "./config";
 import { DOCS, createDocs, type DocLangId } from "./docs";
 import { make8xp, tokenize } from "./build";
-import { analyze89, data89 } from "./ti89";
-import { TI89_LANG, COMMANDS_89 } from "./ti89-support";
-import { exportProgram89, exportProgram } from "./export";
+import { exportBuilt, exportProgram } from "./export";
 import {
   EXTENSION_SCHEMA,
   EXTENSION_TYPES,
   commandApplies,
   emit,
   extensionCommands,
+  buildProvider,
   extensionOpener,
   extensionsFolder,
   loadExtensions,
@@ -146,11 +145,11 @@ monacoTs.javascriptDefaults.setCompilerOptions({
 const screenCols = () => TARGETS[getTarget()].cols;
 const is89 = () => getTarget() === "89";
 /** The editor language of a document: a TI-BASIC program for the TI-89 is its own language. */
-const modelLanguage = (language: string) => (language === "tibasic" && is89() ? TI89_LANG : language);
+const modelLanguage = (language: string) => (language === "tibasic" && is89() ? (buildProvider("89")?.language ?? language) : language);
 /** The problems that would make a program's build wrong, for the list and the build message. */
 const buildProblems = (source: string) =>
   is89()
-    ? analyze89(source.split("\n")).problems.filter((p) => p.severity === "error").length
+    ? (buildProvider("89")?.problems?.(source) ?? 0)
     : tokenize(source).errors.length;
 
 /** One open editor tab: either a TI-BASIC program from the store or a file from the open project folder. */
@@ -2796,13 +2795,15 @@ async function exportActive(pick = false) {
 
 /** Writes the active TI-89 program as a .89p, or a function as a .89f (beta). */
 async function exportActive89(doc: Doc, pick: boolean) {
+  const provider = buildProvider("89");
+  if (!provider) return setMessage("TI-89 support is an extension now: install TI-89 (beta) from the Extensions view.");
   const source = doc.model.getValue(), key = `${doc.label}.89p`;
   let path: string | null;
   try {
     // A .89p that became a function (or back) asks again, so the file's name keeps matching it.
-    const extension = data89(source).func ? ".89f" : ".89p";
+    const built = provider.build(source, doc.label);
     const previous = pick ? undefined : buildPaths()[key];
-    path = await exportProgram89(doc.label, source, previous?.toLowerCase().endsWith(extension) ? previous : undefined);
+    path = await exportBuilt(`${doc.label}.${built.extension}`, built.bytes, previous?.toLowerCase().endsWith(`.${built.extension}`) ? previous : undefined);
   } catch (err) {
     return setMessage(`Could not build ${doc.label}: ${err}`);
   }
@@ -4152,13 +4153,15 @@ function catalogGroups(): {
   switch (catalogLang()) {
     case "tibasic":
       return tiCatalog(getTarget());
-    case "ti89":
-      return [...new Set(COMMANDS_89.map((c) => c.group))].map((group) => ({
+    case "ti89": {
+      const commands = buildProvider("89")?.commands ?? [];
+      return [...new Set(commands.map((c) => c.group))].map((group) => ({
         group,
-        entries: COMMANDS_89.filter((c) => c.group === group).map((c) => ({
+        entries: commands.filter((c) => c.group === group).map((c) => ({
           name: c.name, insert: c.snippet ?? c.name, hint: c.doc,
         })),
       }));
+    }
     case "python":
       return PY_CATALOG;
     case "tipython":
@@ -4497,12 +4500,12 @@ function renderStatus() {
     // Real tokenized size: what the calculator will store, not an estimate.
     let size: number;
     try {
-      size = is89() ? data89(source).data.length : tokenize(source).bytes.length;
+      size = is89() ? (buildProvider("89")?.size?.(source) ?? source.length) : tokenize(source).bytes.length;
     } catch {
       size = source.length; // too big to build; the build says so
     }
     els.size.textContent = `${size.toLocaleString()} bytes`;
-    els.size.title = is89() ? "Size as text on the TI-89, before it tokenizes it" : "Tokenized size";
+    els.size.title = is89() ? (buildProvider("89")?.sizeTitle ?? "Size of the source") : "Tokenized size";
   } else {
     els.size.textContent = `${new TextEncoder().encode(source).length.toLocaleString()} bytes`;
     els.size.title = doc.language;

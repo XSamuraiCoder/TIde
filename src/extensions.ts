@@ -183,6 +183,33 @@ export interface RunningEmulator {
   /** Ends it, keeping what it should. */
   stop(): void | Promise<void>;
 }
+/** A command an extension lists for a target's Docs view. */
+export interface ProvidedCommand {
+  name: string;
+  usage: string;
+  doc: string;
+  group: string;
+  /** What inserting it types, as a Monaco snippet. */
+  snippet?: string;
+}
+/** What an extension supplies for a calculator target TIde has no builder for (tide.build.provide). */
+export interface BuildProvider {
+  /** The target it builds for: "89". */
+  target: string;
+  /** The editor language its TI-BASIC programs use on that target, which the extension registers. */
+  language?: string;
+  /** The Build button's label, such as "Build .89p". */
+  label: string;
+  /** The program as a file to write: its bytes and extension (without the dot). Throws an Error to say why it can't. */
+  build(source: string, name: string): { bytes: Uint8Array; extension: string };
+  /** The size shown for a program, in bytes, and what it counts. */
+  size?(source: string): number;
+  sizeTitle?: string;
+  /** How many errors would make the build wrong. */
+  problems?(source: string): number;
+  /** The commands the Docs view lists. */
+  commands?: ProvidedCommand[];
+}
 export interface EmulatorHandle {
   /** Switches the calculator panel to this emulator, and opens the panel. */
   show(): Promise<void>;
@@ -758,6 +785,23 @@ async function runMain(ext: Extension, undo: (() => void)[]) {
       /** The code editor itself (Monaco's), for decorations, cursors, actions and the rest. */
       instance: () => host.monacoEditor(),
     },
+    build: {
+      /** Supplies the build, size, checks and commands for a calculator target. */
+      provide: (provider: BuildProvider) => {
+        if (!provider || typeof provider.target !== "string" || typeof provider.build !== "function" || typeof provider.label !== "string")
+          throw new Error("build.provide needs a target, a label and a build function.");
+        const other = providers.get(provider.target);
+        if (other && other.extension !== ext.id) throw new Error(`${other.extension} already supplies the build for ${provider.target}.`);
+        providers.set(provider.target, { extension: ext.id, provider });
+        changed();
+        return track({
+          dispose: () => {
+            if (providers.get(provider.target)?.provider === provider) providers.delete(provider.target);
+            changed();
+          },
+        });
+      },
+    },
     calculator: {
       ...host.calculator,
       emulator: (emulator: ExtensionEmulator) => track(host.calculator.addEmulator(ext.id, emulator)),
@@ -915,6 +959,10 @@ async function runMain(ext: Extension, undo: (() => void)[]) {
   if (module.deactivate) undo.push(() => void module.deactivate!());
   await module.activate(tide);
 }
+
+const providers = new Map<string, { extension: string; provider: BuildProvider }>();
+/** What an extension supplies for this target, if one does. */
+export const buildProvider = (target: string): BuildProvider | undefined => providers.get(target)?.provider;
 
 /** Whether an extension with these "platforms" runs where TIde is running. */
 export const runsHere = (platforms?: string[]) => !Array.isArray(platforms) || !platforms.length || platforms.includes(PLATFORM);
@@ -1784,6 +1832,15 @@ interface Tide {
      * switches the panel to it, dispose() takes it out.
      */
     emulator(emulator: ExtensionEmulator): { show(): Promise<void>; dispose(): void };
+  };
+  readonly build: {
+    /**
+     * Supplies what TIde needs to build for a calculator target it has no builder for: an object with target
+     * (such as "89"), label, build(source, name), and optionally language, size(source), sizeTitle,
+     * problems(source) and commands (name, usage, doc, group, snippet). Only one extension supplies a target.
+     * Returns something with dispose().
+     */
+    provide(provider: BuildProvider): { dispose(): void };
   };
   readonly files: {
     /** Reads a file as text. Relative paths are from this extension's folder. */

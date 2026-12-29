@@ -103,7 +103,7 @@ export function parseTiFile(bytes: Uint8Array): TiFileInfo {
   return { kind: "vars", signature, comment, vars, checksumOk: sum === view.getUint16(end, true) };
 }
 
-/** A TI-89 file with one variable, as TIde writes it (ti89.ts). Programs kept as text show their source. */
+/** A TI-89 file with one variable, as the TI-89 extension writes it. Programs kept as text show their source. */
 function parse89(bytes: Uint8Array): TiFileInfo {
   if (bytes.length < 90 || bytes[58] !== 1) throw new Error("Only TI-89 files holding one variable can be shown.");
   const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);

@@ -1,5 +1,4 @@
 import { make8xp } from "./build";
-import { make89 } from "./ti89";
 import { fs } from "./store";
 
 /**
@@ -11,10 +10,9 @@ export async function exportProgram(name: string, tokens: number[], previous?: s
   return saveProgram(`${name}.8xp`, make8xp(name, tokens), previous);
 }
 
-/** The same for a TI-89 program's source (beta): a .89p, or a .89f for a function. */
-export async function exportProgram89(name: string, source: string, previous?: string): Promise<string | null> {
-  const { bytes, extension } = make89(name, source);
-  return saveProgram(`${name}.${extension}`, bytes, previous);
+/** The same for a file an extension built (a TI-89's .89p, say): saved as it is. */
+export async function exportBuilt(file: string, bytes: Uint8Array, previous?: string): Promise<string | null> {
+  return saveProgram(file, bytes, previous);
 }
 
 async function saveProgram(file: string, bytes: Uint8Array, previous?: string): Promise<string | null> {

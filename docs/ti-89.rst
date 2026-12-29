@@ -4,6 +4,10 @@ TI-89 (beta)
 TIde writes TI-BASIC for the TI-89 and TI-89 Titanium. This is a beta: the files it builds follow
 TI's documented format, but haven't been tried on a calculator yet.
 
+It's an extension: install **TI-89 (beta)** from the Extensions view. It adds the highlighting,
+completions, hover help, checks and the Build button's ``.89p`` and ``.89f`` files. Without it, the
+TI-89 target is still there, but has nothing to write or build with.
+
 Choose **TI-89 (beta)** under **Settings → Calculator**, or put ``"calculator": "89"`` in a
 project's :doc:`tide.json <tide-json>`.
 

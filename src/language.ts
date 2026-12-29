@@ -3,7 +3,6 @@ import { BLOCKS, COMMANDS, bare, wordsOf } from "./commands";
 import { TOKEN_TABLE } from "./tokens";
 import { fromHex } from "./build";
 import { ceOnly, type Target } from "./target";
-import { registerTi89Language } from "./ti89-support";
 import { TI_CATEGORIES, TI_DOCS } from "./ti-docs";
 import { ASM_EXTENSIONS, ASM_LANG } from "./asm-support";
 
@@ -91,7 +90,6 @@ export function languageFor(file: string): string {
 }
 
 export function registerTiBasic(): void {
-  registerTi89Language();
   monaco.languages.register({ id: "tibasic" });
 
   monaco.languages.setMonarchTokensProvider("tibasic", {

@@ -10,7 +10,7 @@ import { ASM_LIBRARY, ASM_SNIPPETS } from "./asm-support";
 import { TI_PYTHON_SNIPPETS } from "./tipython-support";
 import { LUA_DOCS, NDLESS_DOCS, NSPIRE_PY_DOCS, Z80_DOCS } from "./docs-more";
 import { TARGETS, type Target } from "./target";
-import { COMMANDS_89 } from "./ti89-support";
+import { buildProvider } from "./extensions";
 
 export type DocLangId = "tibasic" | "c" | "python" | "tipython" | "ez80" | "z80" | "lua" | "nspy" | "ndless" | "ti89";
 interface DocEntry { name: string; usage: string[]; doc: string; params?: Command["params"]; tags?: string[] }
@@ -47,10 +47,14 @@ export const DOCS: DocLang[] = [
   tiBasic(),
   {
     id: "ti89", label: "TI-89 BASIC",
-    intro: "Beta. The common TI-BASIC commands of the TI-89 and TI-89 Titanium. A program builds into a .89p (a function into a .89f) as text, which the calculator tokenizes the first time it runs. Type -> <= >= != for → ≤ ≥ ≠.",
-    groups: [...new Set(COMMANDS_89.map(c => c.group))].map(group => ({
-      group, entries: COMMANDS_89.filter(c => c.group === group).map(c => ({ name: c.name, usage: [c.usage], doc: c.doc })),
-    })),
+    // The TI-89 extension supplies the commands: without it there are none to list.
+    get intro() { return buildProvider("89") ? "Beta. The common TI-BASIC commands of the TI-89 and TI-89 Titanium. A program builds into a .89p (a function into a .89f) as text, which the calculator tokenizes the first time it runs. Type -> <= >= != for → ≤ ≥ ≠." : "TI-89 support is an extension: install TI-89 (beta) from the Extensions view to list its commands here."; },
+    get groups() {
+      const commands = buildProvider("89")?.commands ?? [];
+      return [...new Set(commands.map(c => c.group))].map(group => ({
+        group, entries: commands.filter(c => c.group === group).map(c => ({ name: c.name, usage: [c.usage], doc: c.doc })),
+      }));
+    },
   },
   {
     id: "c", label: "C libraries",
