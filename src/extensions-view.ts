@@ -2,7 +2,7 @@ import { confirmBox, input } from "./ext-ui";
 // The Extensions view in the side bar: every extension with its switch, what it adds and any error,
 // plus New extension, the extensions folder and Reload in its menu.
 import { createExtension, extensions, missingDependencies, installPublished, extensionsFolder, installPackage, onExtensionsChange, packageExtension, readPackage, reloadExtensions, reloadIfChanged,
-  isVerified, runsHere, setExtensionEnabled, tideTooOld, uninstallExtension, type Extension } from "./extensions";
+  isVerified, runsHere, setExtensionEnabled, tideTooOld, uninstallExtension, type Extension, type ExtensionTab } from "./extensions";
 import { showMenu } from "./menu";
 import { downloadExtension, fetchIndex, uploadExtension, EXTENSIONS_SITE, type IndexedExtension } from "./extension-index";
 
@@ -28,6 +28,8 @@ export function createExtensionsView(opts: {
   writeBinary: (path: string, bytes: Uint8Array) => Promise<void>;
   /** Shows the Extensions view. */
   show: () => void;
+  /** Opens a page in the editor's tabs. */
+  openTab: (tab: ExtensionTab) => void;
 }) {
   const list = $("ext-list"), find = $<HTMLInputElement>("ext-find");
   let naming = false;
@@ -164,6 +166,8 @@ export function createExtensionsView(opts: {
   function row(opts2: {
     id: string; name: string; version?: string; author?: string; description?: string; off?: boolean; verified?: boolean;
     details: string[]; error?: string; action: HTMLElement; menu?: (e: MouseEvent) => void;
+    /** Clicking the row opens this (its page in a tab), as in VS Code. */
+    open?: () => void;
   }): HTMLElement {
     const open = expanded.has(opts2.id);
     const node = el("div", { className: `ext${opts2.off ? " off" : ""}${open ? " open" : ""}`, tabIndex: 0, role: "button", ariaExpanded: String(open) },
@@ -177,11 +181,108 @@ export function createExtensionsView(opts: {
           ...(opts2.verified ? [el("span", { className: "ext-verified", title: "Verified publisher", role: "img", ariaLabel: "Verified publisher" }, "✓")] : [])),
         ...(opts2.error ? [el("div", { className: "ext-error" }, opts2.error)] : []),
         ...(open ? [el("div", { className: "ext-more" }, ...opts2.details.map(d => el("div", {}, d)), el("div", { className: "ext-id" }, opts2.id))] : [])));
-    const toggle = () => { if (expanded.has(opts2.id)) expanded.delete(opts2.id); else expanded.add(opts2.id); render(); };
+    const toggle = () => {
+      if (opts2.open) return opts2.open();
+      if (expanded.has(opts2.id)) expanded.delete(opts2.id); else expanded.add(opts2.id);
+      render();
+    };
     node.addEventListener("click", e => { if (!(e.target as HTMLElement).closest("button")) toggle(); });
     node.addEventListener("keydown", e => { if ((e.key === "Enter" || e.key === " ") && e.target === node) { e.preventDefault(); toggle(); } });
     if (opts2.menu) node.addEventListener("contextmenu", e => { e.preventDefault(); e.stopPropagation(); opts2.menu!(e); });
     return node;
+  }
+
+  // ── An extension's page, in a tab of its own, as in VS Code ──
+  /** README text as plain elements: headings, paragraphs, lists and code blocks. No HTML from the text is used. */
+  function readme(text: string): HTMLElement[] {
+    const out: HTMLElement[] = [];
+    let list: HTMLElement | null = null, code: string[] | null = null, para: string[] = [];
+    const flush = () => { if (para.length) out.push(el("p", {}, para.join(" "))); para = []; };
+    for (const line of text.replace(/\r\n?/g, "\n").split("\n")) {
+      if (code) { if (/^```/.test(line)) { out.push(el("pre", {}, code.join("\n"))); code = null; } else code.push(line); continue; }
+      if (/^```/.test(line)) { flush(); list = null; code = []; continue; }
+      const head = /^(#{1,4})\s+(.*)$/.exec(line), item = /^\s*[-*]\s+(.*)$/.exec(line);
+      if (head) { flush(); list = null; out.push(el((["h2", "h3", "h4", "h5"] as const)[Math.min(head[1].length, 4) - 1], {}, head[2])); }
+      else if (item) { flush(); if (!list) { list = el("ul", {}); out.push(list); } list.append(el("li", {}, item[1])); }
+      else if (!line.trim()) { flush(); list = null; }
+      else { list = null; para.push(line.trim()); }
+    }
+    flush();
+    if (code) out.push(el("pre", {}, code.join("\n")));
+    return out;
+  }
+
+  const pages = new Map<string, { page: HTMLElement; stop: () => void }>();
+  /** Opens (or brings up) the extension's page: what it is, what it adds, its README, and the buttons for it. */
+  function openDetails(id: string) {
+    const tabId = `extension:${id}`;
+    let kept = pages.get(id);
+    const label = () => extensions().find(x => x.id === id)?.manifest.name ?? (Array.isArray(online) ? online.find(x => x.id === id)?.name : undefined) ?? id;
+    if (!kept) {
+      const page = el("div", { className: "ext-page" });
+      const draw = () => void drawDetails(id, page);
+      const stop = onExtensionsChange(draw);
+      kept = { page, stop };
+      pages.set(id, kept);
+      draw();
+    }
+    const mine = kept;
+    opts.openTab({ id: tabId, label: label(), hint: id, el: mine.page, onClose: () => { mine.stop(); if (pages.get(id) === mine) pages.delete(id); } });
+  }
+
+  async function drawDetails(id: string, page: HTMLElement) {
+    const ext = extensions().find(x => x.id === id);
+    const published = Array.isArray(online) ? online.find(x => x.id === id) : undefined;
+    const m = ext?.manifest;
+    const name = m?.name ?? published?.name ?? id;
+    const version = m?.version ?? published?.version;
+    const author = m?.author ?? published?.author;
+    const description = m?.description ?? published?.description;
+    const upgrade = ext && published && newer(published.version, m?.version) ? published : undefined;
+    const buttons: HTMLElement[] = [];
+    const btn = (label: string, run: () => void, kind = "") => el("button", { type: "button", className: kind, onclick: run }, label);
+    if (ext) {
+      buttons.push(
+        ...(upgrade ? [updateButton(upgrade)] : []),
+        btn(ext.enabled ? "Disable" : "Enable", () => void setExtensionEnabled(ext, !ext.enabled).then(() => opts.say(`${name} is ${ext.enabled ? "on" : "off"}.`))),
+        btn("Uninstall", () => void uninstall(ext)));
+    } else if (published) buttons.push(updateButton(published));
+    const depends = Object.entries(m?.depends ?? published?.depends ?? {}).map(([d, min]) => `${d === "tide" ? "TIde" : d} ${min} or later`);
+    const tide = m?.tide ?? published?.tide;
+    const platforms = m?.platforms ?? published?.platforms;
+    const facts: [string, string][] = [
+      ["Identifier", id], ...(version ? [["Version", version] as [string, string]] : []), ...(author ? [["Publisher", author] as [string, string]] : []),
+      ...(tide ? [["Needs TIde", `${tide} or later`] as [string, string]] : []),
+      ...(depends.length ? [["Needs", depends.join(", ")] as [string, string]] : []),
+      ...(platforms?.length ? [["Runs on", platforms.join(", ")] as [string, string]] : []),
+      ["Runs its own code", (m ? !!m.main : published?.runsCode) ? "Yes" : "No"],
+      ...(ext && opts.desktop ? [["Folder", ext.dir] as [string, string]] : []),
+      ...(published ? [["Size", `${(published.size / 1024).toFixed(0)} KB`] as [string, string]] : []),
+    ];
+    const adds = ext ? (ext.enabled ? ext.added : []) : published?.adds ?? [];
+    let body: HTMLElement[] = [];
+    if (ext) {
+      const dir = ext.dir, sep = dir.includes("\\") ? "\\" : "/";
+      for (const file of ["README.md", "readme.md"]) {
+        const text = await opts.readBinary(`${dir}${sep}${file}`).then(b => new TextDecoder().decode(b), () => null);
+        if (text !== null) { body = readme(text); break; }
+      }
+    }
+    const header = el("header", { className: "ext-page-head" },
+      iconFor(id, name),
+      el("div", {},
+        el("h1", {}, name, ...(version ? [el("small", {}, version)] : [])),
+        el("div", { className: "ext-pub" }, author ?? "", ...((ext ? isVerified(ext) : published?.verified) ? [el("span", { className: "ext-verified", title: "Verified publisher" }, "✓")] : [])),
+        ...(description ? [el("p", {}, description)] : []),
+        ...(ext?.error ? [el("div", { className: "ext-error" }, ext.error)] : []),
+        ...(!ext && tideTooOld(tide) ? [el("div", { className: "ext-error" }, tideTooOld(tide)!)] : []),
+        el("div", { className: "ext-page-actions" }, ...buttons)));
+    if (ext) showOwnIcon(header, ext);
+    page.replaceChildren(header,
+      el("div", { className: "ext-page-cols" },
+        el("main", {}, ...(adds.length ? [el("h3", {}, "Adds"), el("ul", {}, ...adds.map(a => el("li", {}, a)))] : []),
+          ...(body.length ? [el("h3", {}, "README"), ...body] : ext ? [el("p", { className: "ext-empty" }, "This extension has no README.")] : [el("p", { className: "ext-empty" }, "Install it to see its README.")])),
+        el("aside", {}, el("h3", {}, "Details"), el("dl", {}, ...facts.flatMap(([k, val]) => [el("dt", {}, k), el("dd", {}, val)])))));
   }
 
   function card(ext: Extension): HTMLElement {
@@ -195,6 +296,7 @@ export function createExtensionsView(opts: {
       details: [...(ext.enabled && ext.added.length ? [`Adds ${ext.added.join(", ")}.`] : []), ...(ext.enabled ? [] : ["Disabled."]), ...(opts.desktop ? [ext.dir] : [])],
       error: ext.error, action,
       menu: e => gearMenu(ext, new DOMRect(e.clientX, e.clientY, 0, 0)),
+      open: () => openDetails(ext.id),
     });
     showOwnIcon(card, ext);
     return card;
@@ -267,6 +369,7 @@ export function createExtensionsView(opts: {
       details: [...(e.adds.length ? [`Adds ${e.adds.join(", ")}.`] : []), ...(e.runsCode ? ["Runs its own code in TIde."] : []), ...(e.tide && !tideTooOld(e.tide) ? [`For TIde ${e.tide} or later.`] : []), ...needsLine(e)],
       error: tideTooOld(e.tide) ?? tideTooOld(e.depends?.tide) ?? undefined,
       action: updateButton(e),
+      open: () => openDetails(e.id),
     });
   }
 

@@ -3744,3 +3744,24 @@ select:is([aria-expanded="true"]) {
     .phone-app .app { grid-template-rows: calc(42px + env(safe-area-inset-top)) minmax(0, 1fr) calc(28px + max(8px, env(safe-area-inset-bottom))); }
     .phone-app .status { padding-bottom: max(8px, env(safe-area-inset-bottom)); padding-inline: 20px; }
 }
+
+/* An extension's page in a tab. */
+.ext-page { padding: 20px 28px; max-width: 1000px; margin: 0 auto; overflow: auto; height: 100%; box-sizing: border-box; }
+.ext-page-head { display: flex; gap: 18px; align-items: flex-start; padding-bottom: 16px; border-bottom: 1px solid var(--border, #8884); }
+.ext-page-head .ext-icon { width: 96px; height: 96px; font-size: 44px; }
+.ext-page-head .ext-icon img { width: 96px; height: 96px; }
+.ext-page-head h1 { margin: 0 0 4px; font-size: 24px; font-weight: 600; }
+.ext-page-head h1 small { margin-left: 10px; font-size: 13px; opacity: 0.6; font-weight: 400; }
+.ext-page-head p { margin: 8px 0; }
+.ext-page-actions { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+.ext-page-cols { display: flex; gap: 32px; margin-top: 16px; align-items: flex-start; }
+.ext-page-cols main { flex: 1; min-width: 0; line-height: 1.5; }
+.ext-page-cols aside { flex: none; width: 260px; }
+.ext-page h3 { margin: 18px 0 8px; font-size: 14px; }
+.ext-page main h2, .ext-page main h4 { margin: 18px 0 8px; font-size: 16px; }
+.ext-page pre { padding: 10px 12px; background: var(--body); border-radius: 3px; overflow: auto; }
+.ext-page dl { display: grid; grid-template-columns: auto 1fr; gap: 6px 12px; margin: 0; font-size: 12px; }
+.ext-page dt { opacity: 0.65; }
+.ext-page dd { margin: 0; word-break: break-all; }
+.ext-page .ext-empty { opacity: 0.6; }
+@media (max-width: 700px) { .ext-page-cols { flex-direction: column; } .ext-page-cols aside { width: auto; } .ext-page-head { flex-direction: column; } }

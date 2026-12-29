@@ -6127,6 +6127,7 @@ const extensionsView = createExtensionsView({
   readBinary: (path) => fs.readBinary(path),
   writeBinary: (path, bytes) => fs.writeBinary(path, bytes),
   show: () => showPane("ext"),
+  openTab: (tab) => openView(tab),
 });
 // Started at once, so the languages' help is there before any file opens.
 const extensionHost: ExtensionHost = {

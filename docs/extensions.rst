@@ -13,6 +13,11 @@ In the desktop app, open the Extensions view with :kbd:`Ctrl+Shift+X` and choose
 starter. You can also create those files in the extensions folder, opened with **More → Open
 extensions folder**. Saving an extension file reloads extensions.
 
+Clicking an extension in the view opens its page in a tab, as VS Code does: what it adds, its details
+(identifier, version, publisher, what it needs, where it runs) and its ``README.md`` if it has one, with
+the buttons to install, update, enable, disable or uninstall it. Put a ``README.md`` in the extension's
+folder to give it a page worth reading; it shows headings, paragraphs, lists and code blocks.
+
 An extension is a folder. Keep every file it needs inside that folder so exporting it includes the
 whole project:
 
