@@ -29,6 +29,8 @@ export interface IndexedExtension {
   platforms?: string[];
   /** The oldest TIde it works in; any when left out. */
   tide?: string;
+  /** What it needs, with the oldest version of each: "tide", or an extension's id. */
+  depends?: Record<string, string>;
   /** Its publisher's account is one the registry's admins vouch for. */
   verified?: boolean;
 }

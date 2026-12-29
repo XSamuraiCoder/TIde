@@ -27,6 +27,9 @@ Give ``extension.json`` all of these (see :doc:`extensions` for the rest):
 * ``"platforms"`` limits where it runs, from ``"web"``, ``"desktop"``, ``"android"`` and ``"ios"``:
   ``["web"]`` is the web version only. It runs everywhere when left out.
 * ``"tide"`` is the oldest TIde it works in, such as ``"2.9.2"``.
+* ``"depends"`` lists what it needs and the oldest version of each, such as
+  ``{"tide": "2.9.2", "tide.ce-languages": "2.0.0"}``. Up to 20, and not itself. The registry lists
+  them, and installing it offers to install the extensions it needs.
 
 A package is at most 2 MB. **Everything in the folder becomes public**, so check it for keys, passwords
 and personal files.

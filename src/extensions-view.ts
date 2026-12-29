@@ -1,7 +1,7 @@
 import { confirmBox, input } from "./ext-ui";
 // The Extensions view in the side bar: every extension with its switch, what it adds and any error,
 // plus New extension, the extensions folder and Reload in its menu.
-import { createExtension, extensions, extensionsFolder, installPackage, onExtensionsChange, packageExtension, readPackage, reloadExtensions, reloadIfChanged,
+import { createExtension, extensions, missingDependencies, installPublished, extensionsFolder, installPackage, onExtensionsChange, packageExtension, readPackage, reloadExtensions, reloadIfChanged,
   isVerified, runsHere, setExtensionEnabled, tideTooOld, uninstallExtension, type Extension } from "./extensions";
 import { showMenu } from "./menu";
 import { downloadExtension, fetchIndex, uploadExtension, EXTENSIONS_SITE, type IndexedExtension } from "./extension-index";
@@ -231,27 +231,41 @@ export function createExtensionsView(opts: {
 
   function updateButton(e: IndexedExtension): HTMLElement {
     const button = el("button", { type: "button", className: "ext-install" }, installedLabel(e));
-    const tooOld = tideTooOld(e.tide);
+    const tooOld = tideTooOld(e.tide) ?? tideTooOld(e.depends?.tide);
     if (tooOld) {
       button.disabled = true;
       button.title = tooOld;
     }
     button.addEventListener("click", () => {
       button.disabled = true;
-      void downloadExtension(e).then(bytes => install({ name: e.file, bytes }, e.verified))
+      void needs(e).then(ok => ok ? downloadExtension(e).then(bytes => install({ name: e.file, bytes }, e.verified)) : undefined)
         .catch(err => opts.say(`Could not get ${e.name}: ${err instanceof Error ? err.message : err}`))
         .finally(() => { button.disabled = false; });
     });
     return button;
   }
+  /** Installs what an extension needs, once the user agrees. False when they don't. */
+  async function needs(e: IndexedExtension): Promise<boolean> {
+    const list = await missingDependencies(e);
+    if (!list.length) return true;
+    const names = list.map(d => `${d.name} ${d.version}${d.runsCode ? " (runs its own code in TIde)" : ""}`);
+    if (!await confirmBox(`${e.name} needs ${list.length === 1 ? "another extension" : "other extensions"}, which TIde installs first:\n\n${names.join("\n")}`)) return false;
+    await installPublished(list);
+    return true;
+  }
   const installedLabel = (e: IndexedExtension) => (extensions().some(x => x.id === e.id) ? "Update" : "Install");
+
+  const needsLine = (e: IndexedExtension) => {
+    const list = Object.entries(e.depends ?? {}).map(([id, min]) => id === "tide" ? `TIde ${min}` : `${id} ${min}`);
+    return list.length ? [`Needs ${list.join(", ")} or later.`] : [];
+  };
 
   /** A published extension that isn't installed, with an Install button. */
   function onlineCard(e: IndexedExtension): HTMLElement {
     return row({
       id: e.id, name: e.name, version: e.version, author: e.author, description: e.description, verified: e.verified,
-      details: [...(e.adds.length ? [`Adds ${e.adds.join(", ")}.`] : []), ...(e.runsCode ? ["Runs its own code in TIde."] : []), ...(e.tide && !tideTooOld(e.tide) ? [`For TIde ${e.tide} or later.`] : [])],
-      error: tideTooOld(e.tide) ?? undefined,
+      details: [...(e.adds.length ? [`Adds ${e.adds.join(", ")}.`] : []), ...(e.runsCode ? ["Runs its own code in TIde."] : []), ...(e.tide && !tideTooOld(e.tide) ? [`For TIde ${e.tide} or later.`] : []), ...needsLine(e)],
+      error: tideTooOld(e.tide) ?? tideTooOld(e.depends?.tide) ?? undefined,
       action: updateButton(e),
     });
   }

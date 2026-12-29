@@ -184,3 +184,13 @@ test("tide, the oldest TIde it works in, is listed, and has to be three numbers"
   await approve(e, "ada.mine-1.0.0.TIdeex");
   assert.equal((await call(e, "GET", "/index.json")).body.extensions[0].tide, "2.9.2");
 });
+
+test("depends names what it needs, and is listed", async () => {
+  const e = env();
+  for (const depends of [["a.b.c"], "tide", { tide: "2.9" }, { "bad id": "1.0.0" }, { "ada.mine": "1.0.0" }, { "tide.ce-languages": 2 }, { tide: "2.9.2-beta" }, { tide: ["2.9.2"] }])
+    assert.equal((await call(e, "POST", "/publish", "ada", await pack({ depends }))).status, 400);
+  const depends = { tide: "2.9.2", "tide.ce-languages": "2.0.0-beta" };
+  assert.equal((await call(e, "POST", "/publish", "ada", await pack({ depends }))).status, 202);
+  await approve(e, "ada.mine-1.0.0.TIdeex");
+  assert.deepEqual((await call(e, "GET", "/index.json")).body.extensions[0].depends, depends);
+});

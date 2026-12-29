@@ -22,7 +22,7 @@ const MAX_ICON = 64 * 1024;
 const PNG = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a];
 const MAX_UPLOAD = 2 * 1024 * 1024, MAX_UNPACKED = 4 * 1024 * 1024, MAX_FILES = 200, MAX_WAITING = 5;
 
-interface Entry { id: string; name: string; version: string; author: string; publisher: string; description: string; file: string; size: number; runsCode: boolean; adds: string[]; icon?: string; platforms?: string[]; tide?: string }
+interface Entry { id: string; name: string; version: string; author: string; publisher: string; description: string; file: string; size: number; runsCode: boolean; adds: string[]; icon?: string; platforms?: string[]; tide?: string; depends?: Record<string, string> }
 
 /** Extensions the web version installs by itself (extensions.ts): approving or removing one takes the main key,
  * ADMIN_KEY, since an update reaches everyone without asking. */
@@ -85,13 +85,19 @@ export async function describe(bytes: Uint8Array, publisher: string, admin: bool
     throw new Refused(400, `"platforms" lists some of ${PLATFORMS.join(", ")}.`);
   if (m.tide !== undefined && !(typeof m.tide === "string" && /^\d{1,6}\.\d{1,6}\.\d{1,6}$/.test(m.tide)))
     throw new Refused(400, '"tide" is the oldest TIde it works in: three numbers, such as 2.9.2.');
+  if (m.depends !== undefined) {
+    const d = m.depends, version = /^\d{1,6}\.\d{1,6}\.\d{1,6}(-(alpha|beta|rc)(\.\d{1,3})?)?$/;
+    if (!(d && typeof d === "object" && !Array.isArray(d) && Object.keys(d).length <= 20 &&
+      Object.entries(d).every(([k, v]) => typeof v === "string" && (k === "tide" ? /^\d{1,6}\.\d{1,6}\.\d{1,6}$/.test(v) : /^[a-z0-9][a-z0-9.-]{2,63}$/.test(k) && k !== m.id && version.test(v)))))
+      throw new Refused(400, '"depends" names what it needs and the oldest version of it: {"tide": "2.9.2", "tide.ce-languages": "2.0.0"}. At most 20, and not itself.');
+  }
   if (m.main !== undefined && !files.some((f) => f.path === String(m.main).replace(/^\.\//, ""))) throw new Refused(400, `"main" is ${m.main}, which isn't there.`);
   const adds = Object.entries(m.contributes ?? {}).filter(([, v]) => Array.isArray(v) && v.length)
     .map(([k, v]) => `${(v as unknown[]).length} ${(v as unknown[]).length === 1 ? k.replace(/s$/, "") : k}`);
   const picture = files.find((f) => f.path === "icon.png");
   if (picture && (picture.bytes.length > MAX_ICON || !PNG.every((b, i) => picture.bytes[i] === b))) throw new Refused(400, "icon.png is a PNG image of at most 64 KB.");
   const icon = picture ? `icons/${m.id}.png` : undefined;
-  return { id: m.id, name: m.name, version: m.version, author: m.author, publisher, description: m.description, file: `${m.id}-${m.version}.TIdeex`, size: bytes.length, runsCode: !!m.main, adds, icon, platforms: m.platforms, tide: m.tide };
+  return { id: m.id, name: m.name, version: m.version, author: m.author, publisher, description: m.description, file: `${m.id}-${m.version}.TIdeex`, size: bytes.length, runsCode: !!m.main, adds, icon, platforms: m.platforms, tide: m.tide, depends: m.depends };
 }
 
 /** Whether version a is above b: by the numbers, then a finished version over its pre-release, then alpha, beta, rc. */

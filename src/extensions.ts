@@ -17,7 +17,7 @@ import { registerTheme, SYNTAX_KEYS, THEME_TOKENS, type Theme } from "./theme";
 import { confirmBox, input, notify, pick, type PickItem } from "./ext-ui";
 import { isMac } from "./keys";
 import { PLATFORM, TIDE_VERSION } from "./platform";
-import { downloadExtension, fetchIndex } from "./extension-index";
+import { downloadExtension, fetchIndex, type IndexedExtension } from "./extension-index";
 import CLI from "./extension-cli.mjs?raw";
 import type { PanelShell } from "./panel";
 
@@ -61,6 +61,11 @@ export interface ExtensionManifest {
   platforms?: string[];
   /** The oldest TIde it works in, such as "2.9.2". Any when left out. */
   tide?: string;
+  /**
+   * What it needs, with the oldest version of each: "tide" for TIde, or an extension's id.
+   * Such as {"tide": "2.9.2", "tide.ce-languages": "2.0.0"}. It doesn't start without them.
+   */
+  depends?: Record<string, string>;
   /** A JavaScript module in the extension's folder. It exports activate(tide), and may export deactivate(). */
   main?: string;
   contributes?: {
@@ -873,6 +878,71 @@ export function tideTooOld(tide: unknown): string | null {
   return newer(tide, TIDE_VERSION) ? `Needs TIde ${tide} or later, and this is ${TIDE_VERSION}: update TIde to use it.` : null;
 }
 
+const VERSION = /^\d+\.\d+\.\d+(-(alpha|beta|rc)(\.\d+)?)?$/;
+/** Extensions that need each other, in a circle: none of them can start first. */
+const circular = new Set<string>();
+
+/** Why an extension with this "depends" can't start, or null if what it needs is there and running. */
+export function dependencyProblem(depends: unknown): string | null {
+  if (depends === undefined) return null;
+  if (!depends || typeof depends !== "object" || Array.isArray(depends))
+    return '"depends" in its extension.json lists what it needs, such as {"tide.ce-languages": "2.0.0"}.';
+  for (const [id, min] of Object.entries(depends)) {
+    if (typeof min !== "string" || !VERSION.test(min)) return `"depends" needs a version for ${id}, such as "2.0.0".`;
+    if (id === "tide") {
+      const old = tideTooOld(min);
+      if (old) return old;
+      continue;
+    }
+    const dep = loaded.get(id)?.ext;
+    if (!dep) return `Needs the extension ${id} ${min} or later: install it.`;
+    const have = dep.manifest.version ?? "0.0.0";
+    if (newer(min, have)) return `Needs ${dep.manifest.name} ${min} or later, and ${have} is installed: update it.`;
+    if (!dep.enabled) return `Needs ${dep.manifest.name}: turn it on.`;
+    if (dep.error) return `Needs ${dep.manifest.name}, which has a problem: ${dep.error}`;
+  }
+  return null;
+}
+
+const dependsOn = (ext: Extension): string[] => {
+  const d = ext.manifest.depends;
+  return d && typeof d === "object" && !Array.isArray(d) ? Object.keys(d) : [];
+};
+
+/** The extensions with what they need first. Those that need each other in a circle are noted in circular. */
+function dependencyOrder(list: Extension[]): Extension[] {
+  const byId = new Map(list.map((e) => [e.id, e])), done = new Set<string>(), visiting = new Set<string>(), out: Extension[] = [];
+  circular.clear();
+  const visit = (e: Extension) => {
+    if (done.has(e.id)) return;
+    if (visiting.has(e.id)) {
+      for (const id of visiting) circular.add(id);
+      return;
+    }
+    visiting.add(e.id);
+    for (const id of dependsOn(e)) {
+      const dep = byId.get(id);
+      if (dep) visit(dep);
+    }
+    visiting.delete(e.id);
+    done.add(e.id);
+    out.push(e);
+  };
+  list.forEach(visit);
+  return out;
+}
+
+/** Starts again what needs this extension, after it was turned on or off. */
+async function restartDependents(id: string, seen = new Set<string>()) {
+  for (const entry of [...loaded.values()]) {
+    if (seen.has(entry.ext.id) || !dependsOn(entry.ext).includes(id)) continue;
+    seen.add(entry.ext.id);
+    stop(entry);
+    await start(entry);
+    await restartDependents(entry.ext.id, seen);
+  }
+}
+
 async function start(entry: Loaded) {
   const { ext, undo } = entry;
   ext.error = undefined;
@@ -885,6 +955,11 @@ async function start(entry: Loaded) {
   const tooOld = tideTooOld(ext.manifest.tide);
   if (tooOld) {
     ext.error = tooOld;
+    return;
+  }
+  const missing = circular.has(ext.id) ? "It and an extension it needs depend on each other." : dependencyProblem(ext.manifest.depends);
+  if (missing) {
+    ext.error = missing;
     return;
   }
   try {
@@ -985,11 +1060,8 @@ export async function uninstallExtension(ext: Extension) {
 async function replaceAll(list: Extension[]) {
   for (const entry of loaded.values()) stop(entry);
   loaded.clear();
-  for (const ext of list) {
-    const entry = { ext, undo: [] };
-    loaded.set(ext.id, entry);
-    await start(entry);
-  }
+  for (const ext of list) loaded.set(ext.id, { ext, undo: [] });
+  for (const ext of dependencyOrder(list)) await start(loaded.get(ext.id)!);
   changed();
 }
 
@@ -1022,6 +1094,35 @@ async function updateOldLanguages() {
   if (pkg.id !== id) throw new Error(`${latest.file} holds "${pkg.id}", not "${id}".`);
   await installPackage(pkg, latest.verified);
   host.message(`Updated CE Languages to ${latest.version}`);
+}
+
+/**
+ * The published extensions this one needs that aren't installed or are too old, the ones they need first.
+ * Throws when one isn't in the registry or needs a newer TIde.
+ */
+export async function missingDependencies(e: IndexedExtension, seen = new Set<string>()): Promise<IndexedExtension[]> {
+  const index = await fetchIndex(), out: IndexedExtension[] = [];
+  for (const [id, min] of Object.entries(e.depends ?? {})) {
+    if (id === "tide" || seen.has(id)) continue;
+    seen.add(id);
+    const have = loaded.get(id)?.ext.manifest.version;
+    if (have && !newer(min, have)) continue;
+    const dep = index.find((x) => x.id === id);
+    if (!dep || newer(min, dep.version)) throw new Error(`It needs ${id} ${min} or later, which isn't in the registry.`);
+    const old = tideTooOld(dep.tide) ?? tideTooOld(dep.depends?.tide);
+    if (old) throw new Error(`It needs ${dep.name}. ${old}`);
+    out.push(...(await missingDependencies(dep, seen)), dep);
+  }
+  return out;
+}
+
+/** Installs published extensions, in the order given. */
+export async function installPublished(list: IndexedExtension[]) {
+  for (const e of list) {
+    const pkg = await readPackage(await downloadExtension(e));
+    if (pkg.id !== e.id) throw new Error(`${e.file} holds "${pkg.id}", not "${e.id}".`);
+    await installPackage(pkg, e.verified);
+  }
 }
 
 /** Installs the web version's default extensions and updates them, unless they've been uninstalled. */
@@ -1086,6 +1187,7 @@ export async function setExtensionEnabled(ext: Extension, enabled: boolean) {
   stop(entry);
   entry.ext.enabled = enabled;
   await start(entry);
+  await restartDependents(ext.id);
   changed();
 }
 
@@ -1152,7 +1254,7 @@ export async function readPackage(bytes: Uint8Array): Promise<TideexPackage> {
     !files.some((f) => f.path === manifest.main!.replace(/^\.\//, ""))
   )
     throw new Error(`Its main, ${manifest.main}, isn't in the file.`);
-  const tooOld = tideTooOld(manifest.tide);
+  const tooOld = tideTooOld(manifest.tide) ?? tideTooOld(manifest.depends?.tide);
   if (tooOld) throw new Error(tooOld);
   const replaces =
     [...loaded.values()].find((l) => l.ext.id === id)?.ext ??
@@ -1238,6 +1340,13 @@ export const EXTENSION_SCHEMA = {
       type: "string",
       pattern: "^\\d+\\.\\d+\\.\\d+$",
       description: "The oldest TIde it works in, such as 2.9.2. An older TIde won't install or start it.",
+    },
+    depends: {
+      type: "object",
+      description:
+        'What it needs, with the oldest version of each: "tide" for TIde, or an extension\'s id. It doesn\'t start until they\'re installed, new enough and running.',
+      additionalProperties: { type: "string", pattern: "^\\d+\\.\\d+\\.\\d+(-(alpha|beta|rc)(\\.\\d+)?)?$" },
+      examples: [{ tide: "2.9.2", "tide.ce-languages": "2.0.0" }],
     },
     name: {
       type: "string",

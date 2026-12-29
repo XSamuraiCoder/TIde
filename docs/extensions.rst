@@ -74,6 +74,19 @@ you edit it; hover fields in the editor for schema help.
 install or start it, and says which version it needs. A nightly counts as the release it comes after.
 Set it when you use something a TIde release added. TIde before this was added ignores it.
 
+``"depends"`` names what the extension needs, each with the oldest version of it: ``"tide"`` for TIde, or
+another extension's id.
+
+.. code-block:: json
+
+   "depends": { "tide": "2.9.2", "tide.ce-languages": "2.0.0" }
+
+An extension starts after the ones it needs. Without one of them installed, new enough, turned on and
+running, it doesn't start, and the Extensions view says which one and what to do. Turning that one off or
+on starts the extension again. Installing from the registry offers to install what's missing first.
+Extensions that need each other in a circle don't start. A pre-release such as ``0.4.0-beta`` can be
+named; TIde itself is three numbers.
+
 Contribute editor features
 --------------------------
 
