@@ -609,6 +609,14 @@ The calculator
      ``show()`` switches the panel to it and opens it, and ``dispose()`` takes it out. TIde before
      this was added has no ``emulator``: check for it.
 
+``tide.build.provide(provider)`` supplies what TIde needs to build for a calculator target it has no builder
+for. This is how the TI-89 extension works. The provider has ``target`` (such as ``"89"``), ``label`` (the Build
+button's text), ``build(source, name)`` returning ``{bytes, extension}``, and optionally ``language`` (the editor
+language its programs use, which the extension registers), ``size(source)`` and ``sizeTitle``, ``problems(source)``
+(how many errors would make the build wrong), and ``commands`` (what the Docs view lists, each with ``name``,
+``usage``, ``doc``, ``group`` and ``snippet``). One extension supplies a target; check that ``tide.build`` exists
+before using it, as TIde before it was added has none.
+
 Here is a command that opens a project file and handles the case where no project is open:
 
 .. code-block:: javascript
