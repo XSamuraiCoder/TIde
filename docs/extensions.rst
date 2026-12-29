@@ -607,8 +607,11 @@ The calculator
      panel's screen, keypad, Send, Reset and console. The definition has ``id``, ``label``,
      ``width`` and ``height`` (the screen's size), ``keys`` (rows of ``{label, code, keyboard?}``,
      where ``keyboard`` lists computer keys that press it), ``accepts`` (file extensions Send takes,
-     such as ``["g3a"]``), ``credit`` (``{name, url, license}``, shown under the calculator) and
-     ``start()``. ``start()`` returns ``{model?, frame(), key(code, down), send(file), reset(),
+     such as ``["g3a"]``), ``credit`` (``{name, url, license}``, shown under the calculator),
+     ``panel(el)`` (fills a section under the calculator with the extension's own HTML; return a
+     function to clean up), ``images()`` (the files it needs, such as a dump, as cards
+     ``{title, detail?, present, actions: [{label, primary?, danger?, run()}]}``, which get their own tab
+     in the Calculator images popup, the ROM menu) and ``start()``. ``start()`` returns ``{model?, frame(), key(code, down), send(file), reset(),
      stop()}``, where ``frame()`` gives the screen as RGBA bytes (or ``null``); it throws an
      ``Error`` to say why it can't start, and the panel shows that. ``emulator`` returns a handle:
      ``show()`` switches the panel to it and opens it, and ``dispose()`` takes it out. TIde before
