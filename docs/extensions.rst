@@ -598,6 +598,16 @@ The calculator
    * ``screen()`` returns the emulated calculator's screen as it is now: ``{width, height,
      pixels}``, with ``pixels`` RGBA bytes ready for an ``ImageData``. It's ``null`` when no
      emulator is running (a real calculator over a cable has none) or its screen is off.
+   * ``emulator(definition)`` adds an emulator to the calculator panel's model menu, with the
+     panel's screen, keypad, Send, Reset and console. The definition has ``id``, ``label``,
+     ``width`` and ``height`` (the screen's size), ``keys`` (rows of ``{label, code, keyboard?}``,
+     where ``keyboard`` lists computer keys that press it), ``accepts`` (file extensions Send takes,
+     such as ``["g3a"]``), ``credit`` (``{name, url, license}``, shown under the calculator) and
+     ``start()``. ``start()`` returns ``{model?, frame(), key(code, down), send(file), reset(),
+     stop()}``, where ``frame()`` gives the screen as RGBA bytes (or ``null``); it throws an
+     ``Error`` to say why it can't start, and the panel shows that. ``emulator`` returns a handle:
+     ``show()`` switches the panel to it and opens it, and ``dispose()`` takes it out. TIde before
+     this was added has no ``emulator``: check for it.
 
 Here is a command that opens a project file and handles the case where no project is open:
 

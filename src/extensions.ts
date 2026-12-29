@@ -146,6 +146,49 @@ export interface ExtensionTab {
   /** Called when the tab is closed, by you or by the extension. */
   onClose?: () => void;
 }
+/** A key on an extension's emulator: its label, the code the emulator is told, and computer keys that press it. */
+export interface EmulatorKey {
+  label: string;
+  code: string;
+  /** Computer keys (KeyboardEvent.key) that press it. */
+  keyboard?: string[];
+}
+/** An emulator an extension adds to the calculator panel (tide.calculator.emulator). */
+export interface ExtensionEmulator {
+  /** Unique within the extension. */
+  id: string;
+  /** Its entry in the panel's model menu, such as "Casio fx-CG50". */
+  label: string;
+  /** The screen's size in pixels. */
+  width: number;
+  height: number;
+  /** The keypad, row by row. */
+  keys: EmulatorKey[][];
+  /** File extensions Send and drops accept, such as ["g3a", "py"], without the dot. */
+  accepts?: string[];
+  /** What the line under the calculator names: the emulator's own name, where to find it, its license. */
+  credit?: { name: string; url: string; license: string };
+  /** Starts it. Throws an Error to show why it can't, such as that it needs a file. */
+  start(): Promise<RunningEmulator>;
+}
+export interface RunningEmulator {
+  /** What the running calculator is called. Defaults to the definition's label. */
+  model?: string;
+  /** The screen as RGBA bytes (width × height × 4), or null while it's off or not drawn yet. */
+  frame(): Uint8ClampedArray | null;
+  key(code: string, down: boolean): void;
+  /** Puts a file in the calculator. Throws an Error to say why it can't. */
+  send(file: { name: string; bytes: Uint8Array }): Promise<void>;
+  reset(): void | Promise<void>;
+  /** Ends it, keeping what it should. */
+  stop(): void | Promise<void>;
+}
+export interface EmulatorHandle {
+  /** Switches the calculator panel to this emulator, and opens the panel. */
+  show(): Promise<void>;
+  dispose(): void;
+}
+
 export interface ExtensionSideView {
   id: string;
   title: string;
@@ -197,6 +240,8 @@ export interface ExtensionHost {
     send(files: { name: string; bytes: Uint8Array }[]): Promise<void>;
     /** The screen as it is now, as RGBA pixels: null with no calculator running or its screen off. */
     screen(): { width: number; height: number; pixels: Uint8ClampedArray } | null;
+    /** Adds an emulator to the panel's model menu, for the extension (taken out when it stops). */
+    addEmulator(extension: string, emulator: ExtensionEmulator): EmulatorHandle;
   };
   /** The code editor itself. */
   monacoEditor(): monaco.editor.IStandaloneCodeEditor;
@@ -713,7 +758,10 @@ async function runMain(ext: Extension, undo: (() => void)[]) {
       /** The code editor itself (Monaco's), for decorations, cursors, actions and the rest. */
       instance: () => host.monacoEditor(),
     },
-    calculator: host.calculator,
+    calculator: {
+      ...host.calculator,
+      emulator: (emulator: ExtensionEmulator) => track(host.calculator.addEmulator(ext.id, emulator)),
+    },
     /** Values kept between runs, for this extension alone: anything JSON can hold. */
     storage: storageFor(ext.id),
     output: {
@@ -1728,6 +1776,14 @@ interface Tide {
     send(files: { name: string; bytes: Uint8Array }[]): Promise<void>;
     /** The emulated calculator's screen as it is now, as RGBA pixels (for an ImageData): null with none running or its screen off. */
     screen(): { width: number; height: number; pixels: Uint8ClampedArray } | null;
+    /**
+     * Adds an emulator to the calculator panel's model menu, with the panel's screen, keypad, Send, Reset
+     * and console. It's an object with id, label, width, height, keys (rows of { label, code, keyboard? }),
+     * accepts (file extensions), credit ({ name, url, license }) and start(). start() returns
+     * { frame(), key(code, down), send(file), reset(), stop() }. Returns a handle: show()
+     * switches the panel to it, dispose() takes it out.
+     */
+    emulator(emulator: ExtensionEmulator): { show(): Promise<void>; dispose(): void };
   };
   readonly files: {
     /** Reads a file as text. Relative paths are from this extension's folder. */

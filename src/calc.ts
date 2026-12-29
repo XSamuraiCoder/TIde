@@ -14,6 +14,7 @@ import { fs, type CalcFileList } from "./store";
 import { connect, type Connected, type USBDeviceLike } from "./link";
 import { DbusLink, detectModel, modelFamily, keyCode, rawKey, programsIn, startKeys } from "./dbus";
 import { describeDevice } from "./evo";
+import type { EmulatorHandle, ExtensionEmulator } from "./extensions";
 import { chooseConnection } from "./connections";
 import { openSerialPort } from "./serial";
 
@@ -632,7 +633,7 @@ const letterKey = (c: string) =>
 
 /** A running emulator: the CE's (CEmu), another model's (TilEm) or the Nspire's (Firebird). */
 interface Engine {
-  kind: "cemu" | "tilem" | "firebird" | "usb" | "serial";
+  kind: "cemu" | "tilem" | "firebird" | "usb" | "serial" | "extension";
   /** The model's name, such as "TI-84 Plus". */
   model: string;
   /** "ce", "plus" (a TI-83 Plus or 84 Plus, which runs .8xp programs), "nspire" or "other". */
@@ -683,6 +684,8 @@ export interface Calc {
   disconnectReal(): Promise<void>;
   /** The emulated calculator's screen as it is now: null with none running, or its screen off. */
   screen(): { width: number; height: number; pixels: Uint8ClampedArray } | null;
+  /** Adds an extension's emulator to the model menu. */
+  addEmulator(extension: string, emulator: ExtensionEmulator): EmulatorHandle;
 }
 
 const sleep = (ms: number) => new Promise((r) => window.setTimeout(r, ms));
@@ -694,7 +697,8 @@ const isReal = (kind: string) =>
 export function createCalc(opts: {
   say: (text: string) => void;
   pickRom: (label: string, extensions: string[]) => Promise<string | null>;
-  pickFiles: () => Promise<string[]>;
+  /** Chooses files to send: those with these extensions, or every TI file. */
+  pickFiles: (types?: string[]) => Promise<string[]>;
   readFile: (path: string) => Promise<Uint8Array>;
   layout: () => void;
   /** A serial cable connected, for the Serial tab to show and send over. */
@@ -1091,6 +1095,10 @@ export function createCalc(opts: {
     }
   }
 
+  // Emulators extensions add, by their menu value ("ext:<extension>/<id>").
+  const emulators = new Map<string, { def: ExtensionEmulator }>();
+  const emulatorChoice = () => emulators.get(choice)?.def;
+
   let known: Files | null = null;
   /**
    * The model menu: only the calculators TIde has images for (the CE's ROM, both Nspire images, each
@@ -1115,8 +1123,9 @@ export function createCalc(opts: {
       if (installed.filter(([, l]) => l === entry[1]).length > 1) entry[1] += ` (${entry[0].replace(/^\w+:/, "")})`;
     }
     // A choice whose images are gone falls back to the first calculator that has them.
-    if (have && choice !== "real" && !installed.some(([v]) => v === choice) && installed.length) choice = installed[0][0];
-    const options: [string, string][] = [...installed, ["real", "Real calculator"], ["add", "Add a ROM…"]];
+    if (have && choice !== "real" && !emulators.has(choice) && !installed.some(([v]) => v === choice) && installed.length) choice = installed[0][0];
+    const added = [...emulators].map(([value, { def }]) => [value, def.label] as [string, string]);
+    const options: [string, string][] = [...installed, ...added, ["real", "Real calculator"], ["add", "Add a ROM…"]];
     // Nothing installed yet: the menu says so, and the panel offers the images popup.
     if (!options.some(([v]) => v === choice)) options.unshift([choice, "No calculator images yet"]);
     ui.model.replaceChildren(...options.map(([value, label]) =>
@@ -2035,7 +2044,9 @@ export function createCalc(opts: {
       engine?.kind ??
       (choice === "real"
         ? "usb"
-        : choice === "nspire"
+        : choice.startsWith("ext:")
+          ? "extension"
+          : choice === "nspire"
           ? "firebird"
           : choice.startsWith("rom:")
             ? "tilem"
@@ -2048,7 +2059,8 @@ export function createCalc(opts: {
       // The serial link is TIde's own, from the TI Link Protocol Guide.
       serial: ["TIde, after the TI Link Protocol Guide", "https://merthsoft.com/linkguide/", "TIde's license"],
     };
-    const [name, href, license] = credits[kind] ?? credits.cemu;
+    const added = kind === "extension" ? emulatorChoice()?.credit : undefined;
+    const [name, href, license] = added ? [added.name, added.url, added.license] : kind === "extension" ? ["its extension", "", ""] : (credits[kind] ?? credits.cemu);
     const credit = $<HTMLAnchorElement>("calc-credit");
     $("calc-credit-what").textContent = isReal(kind) ? "The link" : "Emulation";
     credit.textContent = name;
@@ -2405,6 +2417,73 @@ export function createCalc(opts: {
     };
   }
 
+  /** An emulator an extension added. */
+  async function startAdded(): Promise<boolean> {
+    const def = emulatorChoice();
+    if (!def) {
+      // Its extension was turned off or removed.
+      choice = "ce";
+      remember(MODEL_PREF, choice);
+      return start();
+    }
+    setCredit();
+    setup("", null);
+    ui.state.textContent = "starting…";
+    setScreenSize(def.width, def.height);
+    drawOff("Loading…");
+    try {
+      const run = await def.start();
+      const codes = new Map<Key, string>();
+      const keypad = def.keys.map((row, r) =>
+        row.map((key, c) => {
+          const made = k(key.label, r, c, key.keyboard);
+          codes.set(made, key.code);
+          return made;
+        }),
+      );
+      const unsupported = async () => {
+        throw new Error(`${def.label} can't do that.`);
+      };
+      engine = {
+        kind: "extension",
+        model: run.model ?? def.label,
+        family: "other",
+        layout: layout(keypad, []),
+        width: def.width,
+        height: def.height,
+        frame(image) {
+          const pixels = run.frame();
+          if (!pixels || pixels.length !== image.data.length) return false;
+          image.data.set(pixels);
+          return true;
+        },
+        key: (key, down) => run.key(codes.get(key) ?? "", down),
+        send: (file) => run.send(file),
+        reset: () => void run.reset(),
+        stop: () => void run.stop(),
+        launch: unsupported,
+        type: unsupported,
+        openApp: unsupported,
+      };
+    } catch (err) {
+      const message = err instanceof Error ? err.message : String(err);
+      log(message, "err");
+      setup(message, null);
+      ui.state.textContent = "";
+      return false;
+    }
+    setCredit();
+    buildKeypad(engine.layout);
+    setScreenSize(engine.width, engine.height);
+    ui.state.textContent = "running";
+    log(`Started ${engine.model}.`, "info");
+    if (!drawing) {
+      drawing = true;
+      requestAnimationFrame(draw);
+    }
+    return true;
+  }
+
   async function start(): Promise<boolean> {
     const have = (known = await files());
     fillMenu(have);
@@ -2421,6 +2500,7 @@ export function createCalc(opts: {
       ui.state.textContent = "";
       return false;
     }
+    if (choice.startsWith("ext:")) return startAdded();
     const rom = choice.startsWith("rom:") ? choice.slice(4) : null;
     const ce = choice.startsWith("ce:") ? choice.slice(3) : null;
     setCredit();
@@ -2574,6 +2654,27 @@ export function createCalc(opts: {
       const image = new ImageData(engine.width, engine.height);
       return engine.frame(image) ? { width: image.width, height: image.height, pixels: image.data } : null;
     },
+    addEmulator(extension, def) {
+      const value = `ext:${extension}/${def.id}`;
+      emulators.set(value, { def });
+      fillMenu(known);
+      return {
+        show: async () => {
+          if (choice !== value) await choose(value);
+          await view.show();
+        },
+        dispose: () => {
+          if (emulators.get(value)?.def !== def) return;
+          emulators.delete(value);
+          if (choice === value) {
+            // Its extension stopped: back to a calculator TIde has.
+            choice = "ce";
+            remember(MODEL_PREF, choice);
+            void stop().then(() => fillMenu(known));
+          } else fillMenu(known);
+        },
+      };
+    },
     async family() {
       // Starts the calculator without showing it, so the tab you're on stays active.
       return (await ready()) ? engine!.family : null;
@@ -2593,8 +2694,12 @@ export function createCalc(opts: {
           files.map((f) => (BUNDLE.test(f.name) ? unbundle(f) : [f])),
         )
       ).flat();
-      const skipped = all.filter((f) => !SENDABLE.test(f.name));
-      const sendable = all.filter((f) => SENDABLE.test(f.name));
+      const accepts = engine.kind === "extension" ? emulatorChoice()?.accepts : undefined;
+      const takes = accepts
+        ? new RegExp(`\\.(?:${accepts.map((a) => a.replace(/[^\w]/g, "")).join("|")})$`, "i")
+        : SENDABLE;
+      const skipped = all.filter((f) => !takes.test(f.name));
+      const sendable = all.filter((f) => takes.test(f.name));
       for (const [i, file] of sendable.entries()) {
         const label = `Sending ${file.name}${sendable.length > 1 ? ` (${i + 1} of ${sendable.length})` : ""}`;
         say(`${label}…`);
@@ -2714,7 +2819,7 @@ export function createCalc(opts: {
     }
   }
   ui.send.addEventListener("click", async () =>
-    sendPaths(await opts.pickFiles()),
+    sendPaths(await opts.pickFiles(engine?.kind === "extension" ? emulatorChoice()?.accepts : undefined)),
   );
   const dropping = (on: boolean) => {
     ui.drop.hidden = !on;

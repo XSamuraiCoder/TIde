@@ -241,7 +241,7 @@ const calc = createCalc({
   onLog: (text, kind) => toConsole(text, kind),
   say: (text) => setMessage(text),
   pickRom: (label, extensions) => fs.pickFile(label, extensions),
-  pickFiles: () => fs.pickFiles("TI files", SEND_TYPES),
+  pickFiles: (types) => fs.pickFiles("TI files", types ?? SEND_TYPES),
   readFile: (path) => fs.readBinary(path),
   serialConnected: (link, portName) => serialView.adopt(link, portName),
   serialDropped: () => serialView.dropped(),
@@ -6206,6 +6206,7 @@ const extensionHost: ExtensionHost = {
     target: getTarget,
     screen: () => calc.screen(),
     show: () => calc.show(),
+    addEmulator: (extension, emulator) => calc.addEmulator(extension, emulator),
     macro: (name, arg) => calc.macro(name, arg ?? ""),
     family: () => calc.family(),
     send: (files) =>
