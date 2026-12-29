@@ -1520,6 +1520,10 @@ body {
     color: var(--key);
 }
 /* The keypad is the same size as the screen; its rows and keys stretch to fill it. */
+/* An extension's own HTML under the calculator (an emulator's panel hook). */
+.calc-ext { padding: 8px 12px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: 12px; }
+.calc-ext[hidden] { display: none; }
+
 .calc-keypad {
     container-type: size;
     display: flex;

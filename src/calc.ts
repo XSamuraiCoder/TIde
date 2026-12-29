@@ -14,7 +14,7 @@ import { fs, type CalcFileList } from "./store";
 import { connect, type Connected, type USBDeviceLike } from "./link";
 import { DbusLink, detectModel, modelFamily, keyCode, rawKey, programsIn, startKeys } from "./dbus";
 import { describeDevice } from "./evo";
-import type { EmulatorHandle, ExtensionEmulator } from "./extensions";
+import type { EmulatorHandle, EmulatorImage, ExtensionEmulator } from "./extensions";
 import { chooseConnection } from "./connections";
 import { openSerialPort } from "./serial";
 
@@ -1098,6 +1098,23 @@ export function createCalc(opts: {
   // Emulators extensions add, by their menu value ("ext:<extension>/<id>").
   const emulators = new Map<string, { def: ExtensionEmulator }>();
   const emulatorChoice = () => emulators.get(choice)?.def;
+  /** What each emulator's images() last said, for the popup's tab. */
+  const addedImages = new Map<string, EmulatorImage[]>();
+  /** The extension's own HTML under the calculator, and what cleans it up. */
+  const extPanel = Object.assign(document.createElement("div"), { className: "calc-ext", hidden: true });
+  ui.screen.after(extPanel);
+  let extPanelClean: (() => void) | void;
+  let mountedFor = "";
+  function mountPanel() {
+    mountedFor = choice;
+    try { extPanelClean?.(); } catch (err) { console.error("An emulator's panel cleanup failed", err); }
+    extPanelClean = undefined;
+    extPanel.replaceChildren();
+    const def = emulatorChoice();
+    extPanel.hidden = !def?.panel;
+    if (!def?.panel) return;
+    try { extPanelClean = def.panel(extPanel); } catch (err) { log(`${def.label}'s panel failed: ${err instanceof Error ? err.message : err}`, "err"); }
+  }
 
   let known: Files | null = null;
   /**
@@ -1272,11 +1289,12 @@ export function createCalc(opts: {
     renderImages();
   }
 
-  type ImagesTab = "ce" | "nspire" | "roms";
+  type ImagesTab = string; // "ce", "nspire", "roms", or an extension emulator's menu value
   /** The popup's tab: one calculator family at a time. */
   let imagesTab: ImagesTab = "ce";
   /** The tab to open on: the calculator chosen, or else the first family missing its images. */
   function tabFor(have: Files | null): ImagesTab {
+    if (emulators.get(choice)?.def.images) return choice;
     if (choice === "nspire") return "nspire";
     if (choice.startsWith("rom:")) return "roms";
     if (choice === "ce" || choice.startsWith("ce:") || !have) return "ce";
@@ -1303,6 +1321,8 @@ export function createCalc(opts: {
       ["ce", "CE calculators", have.ces.length > 0],
       ["nspire", "TI-Nspire CX", ns.boot1 && ns.flash],
       ["roms", "TI-73 to 86", have.roms.length > 0],
+      ...[...emulators].filter(([, { def }]) => def.images).map(([value, { def }]) =>
+        [value, def.label, (addedImages.get(value) ?? []).length > 0 && (addedImages.get(value) ?? []).every(i => i.present)] as [ImagesTab, string, boolean]),
     ];
     imagesTabs.replaceChildren(...tabs.map(([id, label, ready]) =>
       el("button", {
@@ -1311,7 +1331,7 @@ export function createCalc(opts: {
         onclick: () => { imagesTab = id; renderImages(); },
       }, el("span", { className: "images-dot" }), label)));
 
-    const sections: Record<ImagesTab, () => HTMLElement[]> = {
+    const sections: Record<string, () => HTMLElement[]> = {
       ce: () => [
         intro("The TI-84 Plus CE, TI-83 Premium CE and TI-82 Advanced Edition Python run in CEmu, each from a ROM dumped from your own calculator. Keep as many ROMs as you like: TIde automatically detects each calculator's model, OS and boot code."),
         romHelp(),
@@ -1347,6 +1367,24 @@ export function createCalc(opts: {
         footer((() => { const b = action("Add a ROM…", () => void chooseImage("rom", b), "primary"); return b; })()),
       ],
     };
+    const added = emulators.get(imagesTab);
+    if (added?.def.images) {
+      // An extension's emulator: its images as cards, each with the extension's buttons.
+      const value = imagesTab, def = added.def, cards = addedImages.get(value);
+      const redraw = async () => {
+        try { addedImages.set(value, await def.images!()); } catch (err) { addedImages.set(value, []); log(`${def.label}: ${err instanceof Error ? err.message : err}`, "err"); }
+        if (imagesTab === value) renderImages();
+      };
+      if (!cards) void redraw();
+      imagesBody.replaceChildren(
+        intro(`${def.label}, from an extension.`),
+        ...(cards ?? []).map(i => imageCard(i.title, i.detail ?? "", i.present, i.actions.map(a =>
+          action(a.label, () => { void Promise.resolve(a.run()).catch(err => opts.say(err instanceof Error ? err.message : String(err))).then(redraw); }, a.danger ? "danger" : a.primary ? "primary" : "")))),
+        ...(cards && !cards.length ? [el("p", { className: "images-empty" }, "Nothing to set up here.")] : []),
+        footer(action("Start", () => { closeImages(false); void choose(value); }, "primary")),
+      );
+      return;
+    }
     imagesBody.replaceChildren(...sections[imagesTab]());
     // ROMs added before TIde read them: read them now.
     if (imagesTab === "roms") void identifyRoms(have.roms);
@@ -1375,6 +1413,7 @@ export function createCalc(opts: {
   /** Opens the images popup, with `hint` under its title. */
   async function openImages(hint = "Choose or replace an image, then start its calculator.") {
     imagesHint.textContent = hint;
+    addedImages.clear(); // an extension's images are read again each time it opens
     known = await files().catch(() => known);
     if (!imagesOpen) imagesTab = tabFor(known);
     renderImages();
@@ -2427,6 +2466,7 @@ export function createCalc(opts: {
       return start();
     }
     setCredit();
+    if (mountedFor !== choice) mountPanel();
     setup("", null);
     ui.state.textContent = "starting…";
     setScreenSize(def.width, def.height);
@@ -2468,7 +2508,7 @@ export function createCalc(opts: {
     } catch (err) {
       const message = err instanceof Error ? err.message : String(err);
       log(message, "err");
-      setup(message, null);
+      setup(message, def.images ? "images" : null);
       ui.state.textContent = "";
       return false;
     }
@@ -2586,6 +2626,7 @@ export function createCalc(opts: {
     remember(MODEL_PREF, next);
     await stop();
     fillMenu(known);
+    mountPanel();
     if (await ready()) say(`Switched to the ${engine!.model}.`);
     else if (next === "real")
       say("Connect your calculator to send files to it.");
@@ -2670,7 +2711,7 @@ export function createCalc(opts: {
             // Its extension stopped: back to a calculator TIde has.
             choice = "ce";
             remember(MODEL_PREF, choice);
-            void stop().then(() => fillMenu(known));
+            void stop().then(() => { fillMenu(known); mountPanel(); });
           } else fillMenu(known);
         },
       };

@@ -168,8 +168,26 @@ export interface ExtensionEmulator {
   accepts?: string[];
   /** What the line under the calculator names: the emulator's own name, where to find it, its license. */
   credit?: { name: string; url: string; license: string };
+  /**
+   * Fills a section under the calculator with the extension's own HTML (buttons, a file field, notes). It's
+   * called when the panel switches to this emulator, shown whether or not the emulator is running; return a
+   * function to clean up when the panel switches away.
+   */
+  panel?(el: HTMLElement): void | (() => void);
+  /**
+   * The images or files it needs, such as a flash dump. They get their own tab in the Calculator images
+   * popup, and the "Calculator images…" button shows when it can't start.
+   */
+  images?(): EmulatorImage[] | Promise<EmulatorImage[]>;
   /** Starts it. Throws an Error to show why it can't, such as that it needs a file. */
   start(): Promise<RunningEmulator>;
+}
+/** One image in the Calculator images popup: what it is, whether it's there, and the buttons for it. */
+export interface EmulatorImage {
+  title: string;
+  detail?: string;
+  present: boolean;
+  actions: { label: string; primary?: boolean; danger?: boolean; run(): void | Promise<void> }[];
 }
 export interface RunningEmulator {
   /** What the running calculator is called. Defaults to the definition's label. */
@@ -1827,7 +1845,8 @@ interface Tide {
     /**
      * Adds an emulator to the calculator panel's model menu, with the panel's screen, keypad, Send, Reset
      * and console. It's an object with id, label, width, height, keys (rows of { label, code, keyboard? }),
-     * accepts (file extensions), credit ({ name, url, license }) and start(). start() returns
+     * accepts (file extensions), credit ({ name, url, license }), panel(el) for its own HTML under the
+     * calculator, images() for its tab in the Calculator images popup (the ROM menu), and start(). start() returns
      * { frame(), key(code, down), send(file), reset(), stop() }. Returns a handle: show()
      * switches the panel to it, dispose() takes it out.
      */
