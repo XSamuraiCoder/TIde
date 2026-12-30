@@ -1100,6 +1100,20 @@ export function createCalc(opts: {
   const emulatorChoice = () => emulators.get(choice)?.def;
   /** What each emulator's images() last said, for the popup's tab. */
   const addedImages = new Map<string, EmulatorImage[]>();
+  /** The extension emulators whose images were all there the last time they were read. */
+  const stocked = new Set<string>();
+  const imagesReady = (value: string) => stocked.has(value);
+  const noteImages = (value: string, cards: EmulatorImage[]) => {
+    addedImages.set(value, cards);
+    if (cards.length > 0 && cards.every(i => i.present)) stocked.add(value); else stocked.delete(value);
+  };
+  /** Reads an extension emulator's images, and lists it in the menu if they're all there. */
+  async function loadImages(value: string) {
+    const def = emulators.get(value)?.def;
+    if (!def?.images) return;
+    try { noteImages(value, await def.images()); } catch { noteImages(value, []); }
+    fillMenu(known);
+  }
   /** The extension's own HTML under the calculator, and what cleans it up. */
   const extPanel = Object.assign(document.createElement("div"), { className: "calc-ext", hidden: true });
   ui.screen.after(extPanel);
@@ -1141,7 +1155,11 @@ export function createCalc(opts: {
     }
     // A choice whose images are gone falls back to the first calculator that has them.
     if (have && choice !== "real" && !emulators.has(choice) && !installed.some(([v]) => v === choice) && installed.length) choice = installed[0][0];
-    const added = [...emulators].map(([value, { def }]) => [value, def.label] as [string, string]);
+    // An extension emulator that keeps images (a flash dump) is listed once they're in, as the other calculators are;
+    // until then it's only in the Add a ROM… popup.
+    const added = [...emulators]
+      .filter(([value, { def }]) => !def.images || value === choice || imagesReady(value))
+      .map(([value, { def }]) => [value, def.label] as [string, string]);
     const options: [string, string][] = [...installed, ...added, ["real", "Real calculator"], ["add", "Add a ROM…"]];
     // Nothing installed yet: the menu says so, and the panel offers the images popup.
     if (!options.some(([v]) => v === choice)) options.unshift([choice, "No calculator images yet"]);
@@ -1372,7 +1390,8 @@ export function createCalc(opts: {
       // An extension's emulator: its images as cards, each with the extension's buttons.
       const value = imagesTab, def = added.def, cards = addedImages.get(value);
       const redraw = async () => {
-        try { addedImages.set(value, await def.images!()); } catch (err) { addedImages.set(value, []); log(`${def.label}: ${err instanceof Error ? err.message : err}`, "err"); }
+        try { noteImages(value, await def.images!()); } catch (err) { noteImages(value, []); log(`${def.label}: ${err instanceof Error ? err.message : err}`, "err"); }
+        fillMenu(known);
         if (imagesTab === value) renderImages();
       };
       if (!cards) void redraw();
@@ -2768,6 +2787,7 @@ export function createCalc(opts: {
       const value = `ext:${extension}/${def.id}`;
       emulators.set(value, { def });
       fillMenu(known);
+      void loadImages(value);
       return {
         show: async () => {
           if (choice !== value) await choose(value);
@@ -2776,6 +2796,7 @@ export function createCalc(opts: {
         dispose: () => {
           if (emulators.get(value)?.def !== def) return;
           emulators.delete(value);
+          stocked.delete(value);
           if (choice === value) {
             // Its extension stopped: back to a calculator TIde has.
             choice = "ce";
