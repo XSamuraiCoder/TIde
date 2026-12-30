@@ -82,6 +82,25 @@ async function listConnections(): Promise<Row[]> {
   return rows;
 }
 
+const AUTO_PREF = "tide-pref-autoconnect";
+/** Whether TIde connects a calculator by itself when one is plugged in (on unless turned off). */
+export const autoConnectOn = () => { try { return localStorage.getItem(AUTO_PREF) !== "off"; } catch { return true; } };
+export const setAutoConnect = (on: boolean) => { try { localStorage.setItem(AUTO_PREF, on ? "on" : "off"); } catch { /* storage unavailable */ } };
+
+/**
+ * The connection to make without asking: a calculator TIde knows on USB, or the serial port (and
+ * calculator) connected to last time. Other serial ports are never tried by themselves, as TIde
+ * would be sending to devices it was never told about. `id` names the row, to not retry one that failed.
+ */
+export async function findAutoConnection(last: { label: string; model: DbusModel } | null): Promise<{ id: string; connection: Connection } | null> {
+  const rows = await listConnections();
+  const usb = rows.find(r => r.connection.kind === "usb");
+  if (usb) return { id: usb.id, connection: usb.connection as Connection };
+  const serial = last && rows.find(r => r.connection.kind === "serial" && r.connection.label === last.label);
+  if (serial && last) return { id: serial.id, connection: { ...(serial.connection as Extract<Listed, { kind: "serial" }>), model: last.model } };
+  return null;
+}
+
 /**
  * Shows every connection and resolves with the one chosen, or null if cancelled. `prefer` (from
  * tide.json's "link") picks a row to begin with: its kind, and for serial, its port and calculator.
@@ -108,6 +127,8 @@ export function chooseConnection(prefer: { via?: "usb" | "serial"; port?: string
     const allowUsb = el("button", { type: "button", hidden: !browser || !webUsb(), title: "Your browser asks which USB device to let TIde use" }, "Allow a USB device…");
     const allowSerial = el("button", { type: "button", hidden: !browser || !webSerial(), title: "Your browser asks which serial port to let TIde use" }, "Allow a serial port…");
     const find = el("button", { type: "button", hidden: !webSerial(), title: "Try each serial port and ask what's on it" }, "Find my calculator");
+    const auto = el("input", { type: "checkbox", checked: autoConnectOn() });
+    auto.addEventListener("change", () => setAutoConnect(auto.checked));
     const missing = [!webUsb() && "USB (WebUSB)", !webSerial() && "serial ports (Web Serial)"].filter(Boolean);
     const dialog = el("dialog", { className: "update-dialog chooser connections" },
       el("h2", {}, "Connect a calculator"),
@@ -116,6 +137,7 @@ export function chooseConnection(prefer: { via?: "usb" | "serial"; port?: string
         : "Your calculator over USB, a SilverLink cable, or a serial port with a TI-Graph Link. On Windows, USB devices need the WinUSB driver (install it with Zadig, as for TILP)."),
       ...(missing.length ? [el("p", { className: "hint connections-missing" }, `This browser can't reach ${missing.join(" or ")}. Chrome and Edge can, as can the desktop app.`)] : []),
       list,
+      el("label", { className: "hint" }, auto, " Connect by itself when a calculator is plugged in (USB, or the serial port used last)"),
       el("div", { className: "actions" }, refresh, find, allowUsb, allowSerial, el("span", { className: "spacer" }), cancel, connect));
 
     const finish = (row: Row | null) => {

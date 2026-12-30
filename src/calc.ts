@@ -12,10 +12,10 @@ import { confirmBox } from "./ext-ui";
 import { identifyCeRom, identifyRom, type RomInfo } from "./rominfo";
 import { fs, type CalcFileList } from "./store";
 import { connect, type Connected, type USBDeviceLike } from "./link";
-import { DbusLink, detectModel, modelFamily, keyCode, rawKey, programsIn, startKeys } from "./dbus";
+import { DbusLink, type DbusModel, detectModel, modelFamily, keyCode, rawKey, programsIn, startKeys } from "./dbus";
 import { describeDevice } from "./evo";
 import type { EmulatorHandle, EmulatorImage, ExtensionEmulator } from "./extensions";
-import { chooseConnection } from "./connections";
+import { autoConnectOn, chooseConnection, findAutoConnection, type Connection } from "./connections";
 import { openSerialPort } from "./serial";
 
 const $ = <T extends HTMLElement>(id: string) =>
@@ -2014,6 +2014,17 @@ export function createCalc(opts: {
   async function connectReal() {
     const picked = await chooseConnection(prefer, (text) => log(text, "info"));
     if (!picked) return;
+    autoPaused = false;
+    return connectPicked(picked);
+  }
+
+  const LAST_SERIAL_PREF = "tide-pref-calc-last-serial";
+  /** Connecting by itself stops after Disconnect, until a connection is made by hand. */
+  let autoPaused = false;
+  /** The row that last failed to connect by itself, so it isn't tried over and over. */
+  let autoFailed: string | null = null;
+
+  async function connectPicked(picked: Connection) {
     if (picked.kind === "usb") return connectUsb(picked.device);
     if (picked.kind === "evo") {
       try {
@@ -2059,6 +2070,15 @@ export function createCalc(opts: {
       }
       serialLink = l;
       serialName = byteLink.name;
+      remember(LAST_SERIAL_PREF, { label: picked.label, model });
+      byteLink.onLost?.(() => {
+        if (serialLink !== l) return;
+        serialLink = null;
+        if (engine?.kind === "serial") engine = null;
+        opts.serialDropped?.();
+        say("The serial cable was unplugged.");
+        if (choice === "real") void ready();
+      });
       engine = serialEngine(l);
       sentLibs.clear();
       setCredit();
@@ -2646,7 +2666,28 @@ export function createCalc(opts: {
   });
   ui.rom.addEventListener("click", () => void addRom());
   ui.connect.addEventListener("click", () => void connectReal());
+  // Connecting by itself: while the real calculator is chosen and nothing is connected, look every few
+  // seconds for one to connect to (connections.ts's findAutoConnection).
+  let autoBusy = false;
+  async function autoTick() {
+    if (autoBusy || autoPaused || !autoConnectOn() || choice !== "real" || engine || starting || ui.connect.disabled || document.hidden) return;
+    autoBusy = true;
+    try {
+      let last: { label: string; model: DbusModel } | null = null;
+      try { last = JSON.parse(localStorage.getItem(LAST_SERIAL_PREF) ?? "null"); } catch { /* none yet */ }
+      const found = await findAutoConnection(last).catch(() => null);
+      if (!found) { autoFailed = null; return; }
+      if (found.id === autoFailed || engine || choice !== "real") return;
+      say("Found a calculator: connecting…");
+      await connectPicked(found.connection);
+      if (!engine) autoFailed = found.id;
+    } finally {
+      autoBusy = false;
+    }
+  }
+  setInterval(() => void autoTick(), 3000);
   ui.disconnect.addEventListener("click", async () => {
+    autoPaused = true;
     await stop();
     say("Disconnected the calculator.");
     await ready();

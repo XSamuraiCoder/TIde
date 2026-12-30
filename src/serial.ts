@@ -62,6 +62,8 @@ export async function openSerialPort(port: WebSerialPort, baud = GRAY_LINK_BAUD)
   const waiter: { wake: (() => void) | null } = { wake: null };
   let closed = false;
   let started = false;
+  let closing = false;
+  const lostCallbacks: (() => void)[] = [];
   void (async () => {
     try {
       for (;;) {
@@ -78,6 +80,7 @@ export async function openSerialPort(port: WebSerialPort, baud = GRAY_LINK_BAUD)
     } catch { /* the port closed or the cable came out */ }
     closed = true;
     waiter.wake?.();
+    if (!closing) for (const cb of lostCallbacks) cb();
   })();
   const info = port.getInfo();
   return {
@@ -96,7 +99,9 @@ export async function openSerialPort(port: WebSerialPort, baud = GRAY_LINK_BAUD)
       held = held.slice(out.length);
       return out;
     },
+    onLost: cb => { lostCallbacks.push(cb); },
     async close() {
+      closing = true;
       closed = true;
       await reader.cancel().catch(() => {});
       reader.releaseLock();

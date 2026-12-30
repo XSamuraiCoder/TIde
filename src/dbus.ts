@@ -24,6 +24,8 @@ export interface ByteLink {
   /** Up to `max` bytes, waiting at most `timeoutMs` for the first; empty if none came. */
   read(max: number, timeoutMs: number): Promise<Uint8Array>;
   close(): Promise<void>;
+  /** Called once if the link ends by itself (the cable came out), not when close() is called. */
+  onLost?(callback: () => void): void;
 }
 
 /** The calculators this protocol reaches, as named in the panel and in tide.json. */

@@ -20,6 +20,8 @@ class AppSerialPort {
   readable: ReadableStream<Uint8Array> | null = null;
   writable: WritableStream<Uint8Array> | null = null;
   private open_ = false;
+  /** Which opening of the app's port this is: the commands give it back, so a replaced or lost port can't be used through this one. */
+  private opening = 0;
   constructor(readonly info: PortInfo) {}
 
   getInfo() {
@@ -28,16 +30,19 @@ class AppSerialPort {
 
   async open(options: OpenOptions) {
     if (this.open_) throw new DOMException("The port is already open.", "InvalidStateError");
-    await invoke("serial_open", { path: this.info.path, options });
+    this.opening = await invoke<number>("serial_open", { path: this.info.path, options });
     this.open_ = true;
+    const opening = this.opening;
     // Reads: the app waits up to a quarter second at a time, so closing is never held up for long.
     this.readable = new ReadableStream<Uint8Array>({
       pull: async controller => {
         while (this.open_) {
           let bytes: Uint8Array;
           try {
-            bytes = new Uint8Array(await invoke<ArrayBuffer>("serial_read", { max: 4096, timeout: 250 }));
+            bytes = new Uint8Array(await invoke<ArrayBuffer>("serial_read", { opening, max: 4096, timeout: 250 }));
           } catch (err) {
+            // The cable came out, or another port took over: this one is done, and can be opened again.
+            this.lost(opening);
             controller.error(new DOMException(`The serial port stopped: ${err}`, "NetworkError"));
             return;
           }
@@ -47,12 +52,28 @@ class AppSerialPort {
       },
     });
     this.writable = new WritableStream<Uint8Array>({
-      write: async chunk => { await invoke("serial_write", chunk, { headers: {} }); },
+      write: async chunk => {
+        try { await invoke("serial_write", chunk, { headers: { "x-opening": String(opening) } }); } catch (err) {
+          this.lost(opening);
+          throw err;
+        }
+      },
     });
   }
 
+  /** Whether this is open as far as TIde knows (a port whose cable came out isn't). */
+  get tideOpen() { return this.open_; }
+
+  /** The port stopped under us: forget it was open. */
+  private lost(opening: number) {
+    if (opening !== this.opening || !this.open_) return;
+    this.open_ = false;
+    this.readable = null;
+    this.writable = null;
+  }
+
   async setSignals(signals: { dataTerminalReady?: boolean; requestToSend?: boolean }) {
-    await invoke("serial_signals", { dtr: signals.dataTerminalReady ?? null, rts: signals.requestToSend ?? null });
+    await invoke("serial_signals", { opening: this.opening, dtr: signals.dataTerminalReady ?? null, rts: signals.requestToSend ?? null });
   }
 
   async close() {
@@ -60,7 +81,7 @@ class AppSerialPort {
     this.open_ = false;
     this.readable = null;
     this.writable = null;
-    await invoke("serial_close");
+    await invoke("serial_close", { opening: this.opening }).catch(() => {});
   }
 
   async forget() { await this.close(); }
@@ -73,13 +94,23 @@ export function installSerialShim() {
   const granted = new Map<string, AppSerialPort>();
   const portFor = (info: PortInfo) => {
     let port = granted.get(info.path);
-    if (!port) granted.set(info.path, port = new AppSerialPort(info));
+    // A different device on the same name (one unplugged, another plugged in) is a new port.
+    const same = port && port.info.usbVendorId === info.usbVendorId && port.info.usbProductId === info.usbProductId && port.info.serialNumber === info.serialNumber;
+    if (!port || !same) granted.set(info.path, port = new AppSerialPort(info));
     return port;
+  };
+  /** Forgets the ports that are no longer on this computer, so one unplugged doesn't linger. */
+  const prune = (listed: PortInfo[]) => {
+    for (const path of [...granted.keys()]) if (!listed.some(p => p.path === path)) { void granted.get(path)!.close(); granted.delete(path); }
   };
   const serial = {
     async getPorts() { return [...granted.values()]; },
     /** TIde's own, for the connections popup (connections.ts): every serial port, granted as it's listed. */
-    async tideListAll() { return (await invoke<PortInfo[]>("serial_ports")).map(portFor); },
+    async tideListAll() {
+      const listed = await invoke<PortInfo[]>("serial_ports");
+      prune(listed);
+      return listed.map(portFor);
+    },
     /** TIde's port chooser, in place of the browser's. `preselect` is TIde's own: a path to start on. */
     async requestPort(options: { filters?: Filter[]; preselect?: string } = {}) {
       const matches = (p: PortInfo) => !options.filters?.length || options.filters.some(f =>
@@ -91,7 +122,9 @@ export function installSerialShim() {
         empty: "No serial ports found. Plug the cable in, then Refresh.",
         preselect: options.preselect,
         list: async () => {
-          found = (await invoke<PortInfo[]>("serial_ports")).filter(matches);
+          const listed = await invoke<PortInfo[]>("serial_ports");
+          prune(listed);
+          found = listed.filter(matches);
           return found.map(p => ({
             id: p.path,
             label: p.description ? `${p.path}: ${p.description}` : p.path,

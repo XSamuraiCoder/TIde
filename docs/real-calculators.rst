@@ -4,6 +4,12 @@ Real calculators
 **Real calculator** in the calculator panel's model menu, or **File → Connect a calculator…**,
 opens one popup that lists every way TIde can reach a calculator, whatever the cable.
 
+With **Real calculator** chosen, TIde also connects by itself: a calculator plugged in over USB, or
+the serial port you connected to last time. It never tries other serial ports by itself. Disconnect
+stops it until you connect again, and the popup's "Connect by itself" box turns it off. When a cable
+is pulled out, TIde lets go of it, so plugging in the same or another device works without
+restarting.
+
 .. list-table::
    :header-rows: 1
    :widths: 25 40 35
