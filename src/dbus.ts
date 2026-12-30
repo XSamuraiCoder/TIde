@@ -177,6 +177,8 @@ class DamagedPacket extends Error {
 
 /** How long the calculator gets to answer. */
 const ANSWER_MS = 4000;
+/** How long to wait on a calculator that may be defragmenting its archive (a full one can take half a minute or more). */
+const GC_MS = 90000;
 /** Tries at a variable that times out or gets garbled, before giving up on it. */
 const TRIES = 3;
 
@@ -292,12 +294,43 @@ export class DbusLink {
   }
 
   /** Checks the calculator is there and free: RDY, answered with ACK. Only the TI-83 Plus family and the TI-73 answer it. */
-  async check() {
+  check() { return this.doing(() => this.checkNow()); }
+  private async checkNow() {
     if (this.info.calc !== 0x73 && this.info.calc !== 0x74) return;
     await this.send(CMD.RDY);
     const ack = await this.expect([CMD.ACK]);
     // As libticalcs reads it: bit 0 of the length's high byte means it's busy.
     if ((ack.len >> 8) & 1) throw new Error(`The ${this.model} is busy. Go to the home screen (press 2nd, mode) and connect again.`);
+  }
+
+  /** How many operations (a send, a key press, a program start) are running: the link is busy with them. */
+  private working = 0;
+  private async doing<T>(task: () => Promise<T>): Promise<T> {
+    this.working++;
+    try { return await task(); } finally { this.working--; }
+  }
+
+  /**
+   * What the calculator is doing, as far as the link can tell, for the panel to show:
+   * - "ready": it answered, and is free (at its home screen);
+   * - "busy": it answered "busy", which is how the TI-83 Plus family says a program, an app or a
+   *   menu is open, or it's doing something;
+   * - "silent": it didn't answer. It's off, the cable is loose, or it's defragmenting its archive:
+   *   TI-OS doesn't listen to the cable then. TIde can't tell those apart;
+   * - null: not known: only the TI-83 Plus family and the TI-73 answer a ready check, and TIde
+   *   doesn't ask while it's sending something itself.
+   */
+  async status(): Promise<"ready" | "busy" | "silent" | null> {
+    if (this.working || (this.info.calc !== 0x73 && this.info.calc !== 0x74)) return null;
+    this.working++;
+    try {
+      await this.reader.drain(40);
+      await this.send(CMD.RDY);
+      const ack = await this.reader.packet(1500).catch(() => null);
+      if (!ack) return "silent";
+      if (ack.cmd !== CMD.ACK) return null;
+      return (ack.len >> 8) & 1 ? "busy" : "ready";
+    } catch { return "silent"; } finally { this.working--; }
   }
 
   /** Whether the file is for this calculator. */
@@ -317,9 +350,13 @@ export class DbusLink {
     const header = this.header(v);
     const offer = () => this.send(this.info.silent ? CMD.RTS : CMD.VAR, header);
     await offer();
-    await this.expect([CMD.ACK], offer);
+    // An archived variable can make the calculator defragment its archive first, which takes a while
+    // (it shows "Defragmenting…", or asks "Garbage collect?", which waits for Enter on it).
+    const gc = v.archived ? GC_MS : ANSWER_MS;
+    if (v.archived) this.log(`${varName(v)} goes to the archive: if the calculator says "Defragmenting…", TIde waits; if it asks "Garbage collect?", press Enter on it.`);
+    await this.expect([CMD.ACK], offer, gc);
     // Manually, the person at the calculator may have to answer it first (a name that's taken).
-    const answer = await this.expect([CMD.CTS, CMD.SKIP], undefined, this.info.silent ? ANSWER_MS : 120000);
+    const answer = await this.expect([CMD.CTS, CMD.SKIP], undefined, this.info.silent ? gc : 120000);
     await this.send(CMD.ACK);
     if (answer.cmd === CMD.SKIP) {
       const reason = answer.data[0];
@@ -329,7 +366,7 @@ export class DbusLink {
     const data = () => this.send(CMD.DATA, v.data);
     await data();
     // A big variable takes a while at 9600 baud: about a millisecond a byte.
-    await this.expect([CMD.ACK], data, ANSWER_MS + v.data.length * 2);
+    await this.expect([CMD.ACK], data, gc + v.data.length * 2);
     if (this.info.silent) {
       await this.send(CMD.EOT);
       // libticalcs doesn't wait for an answer here; one that comes anyway mustn't be read as the next ACK.
@@ -361,7 +398,8 @@ export class DbusLink {
    * Sends every variable in a file. If one fails, the error says which and how far it got, and
    * sending the same file again goes on from there.
    */
-  async sendFile(name: string, bytes: Uint8Array) {
+  sendFile(name: string, bytes: Uint8Array) { return this.doing(() => this.sendFileNow(name, bytes)); }
+  private async sendFileNow(name: string, bytes: Uint8Array) {
     const { signature, vars } = parseVarFile(bytes, name);
     if (!this.fits(signature)) {
       throw new Error(`${name} is for a different calculator than the ${this.model}. TI-83 Plus and TI-84 Plus files are .8x?, TI-83 files .83?, TI-82 files .82? and TI-73 files .73?.`);
@@ -416,7 +454,8 @@ export class DbusLink {
   }
 
   /** Starts a program, as libticalcs's execute does: home screen, then prgm (Asm( first for assembly), its name and Enter. */
-  async run(name: string) {
+  run(name: string) { return this.doing(() => this.runNow(name)); }
+  private async runNow(name: string) {
     if (!this.remote) throw new Error(`Start it on the calculator: prgm, then ${name.toUpperCase()}. The TI-82 can't be started over the cable.`);
     const target = name.toUpperCase();
     const v = this.sent.get(target);
@@ -434,7 +473,8 @@ export class DbusLink {
   }
 
   /** Opens an app from the apps menu: apps, the name's first letter (which jumps there) and Enter. */
-  async openApp(name: string) {
+  openApp(name: string) { return this.doing(() => this.openAppNow(name)); }
+  private async openAppNow(name: string) {
     if (!this.info.long) throw new Error("app.open works on the TI-83 Plus and TI-84 Plus.");
     await this.home();
     await this.sendKey(KEY.apps);
@@ -444,10 +484,11 @@ export class DbusLink {
   }
 
   /** Types letters and digits, as key.type does. */
-  type(text: string) { return this.typeChars(text); }
+  type(text: string) { return this.doing(() => this.typeChars(text)); }
 
   /** Presses a key by its name on the keypad (enter, clear, prgm, up, 5, A…), as key.press does. */
-  async press(name: string) {
+  press(name: string) { return this.doing(() => this.pressNow(name)); }
+  private async pressNow(name: string) {
     const code = keyCode(name);
     if (code === null) return; // 2nd and alpha only change the next key; on isn't a key to TI-OS
     if (!code) throw new Error(`key.press doesn't know "${name}" on a real calculator. Use a key name such as enter, clear, prgm, up or 5, or a hex key code such as 0x05.`);

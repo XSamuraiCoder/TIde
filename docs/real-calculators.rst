@@ -10,6 +10,13 @@ stops it until you connect again, and the popup's "Connect by itself" box turns 
 is pulled out, TIde lets go of it, so plugging in the same or another device works without
 restarting.
 
+Over a serial cable to a TI-83 Plus, TI-84 Plus or TI-73, TIde asks the calculator every few seconds
+how it is, and the panel says so: **connected**, **a program, app or menu is open on it** (it
+answers "busy"), or **not answering**. A calculator that is off, or defragmenting its archive,
+doesn't answer; TIde can't tell those two apart. When a program goes to the archive, TIde waits up
+to 90 seconds for the defragmenting to finish, and says to press Enter if the calculator asks
+"Garbage collect?". It doesn't ask while it is sending something itself.
+
 .. list-table::
    :header-rows: 1
    :widths: 25 40 35

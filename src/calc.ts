@@ -2686,6 +2686,29 @@ export function createCalc(opts: {
     }
   }
   setInterval(() => void autoTick(), 3000);
+
+  // What a serial-connected calculator is doing (dbus.ts's status), shown beside "connected": a
+  // program or menu open, or not answering (off, or defragmenting its archive). Two silences in a row
+  // before saying so, as one can be a missed packet.
+  let silent = 0;
+  let lastStatus: string | null = null;
+  async function statusTick() {
+    const l = serialLink;
+    if (!l || engine?.kind !== "serial" || document.hidden) return;
+    const now = await l.status();
+    if (serialLink !== l || engine?.kind !== "serial" || now === null) return;
+    silent = now === "silent" ? silent + 1 : 0;
+    const text = now === "ready" ? "connected"
+      : now === "busy" ? "connected: a program, app or menu is open on it"
+      : silent >= 2 ? "not answering: off, or defragmenting its archive"
+      : ui.state.textContent || "connected";
+    if (ui.state.textContent !== text) ui.state.textContent = text;
+    if (text !== lastStatus) {
+      lastStatus = text;
+      if (now !== "ready") log(text.replace(/^connected: /, "The calculator: "), "info");
+    }
+  }
+  setInterval(() => void statusTick(), 5000);
   ui.disconnect.addEventListener("click", async () => {
     autoPaused = true;
     await stop();
