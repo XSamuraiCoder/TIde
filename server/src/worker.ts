@@ -18,11 +18,11 @@ export interface Bucket {
 }
 export interface Env { BUCKET: Bucket; ADMIN: string; VERIFIED?: string; ADMIN_KEY?: string; [name: string]: unknown }
 
-const MAX_ICON = 64 * 1024;
+const MAX_ICON = 64 * 1024, MAX_README = 64 * 1024;
 const PNG = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a];
 const MAX_UPLOAD = 2 * 1024 * 1024, MAX_UNPACKED = 4 * 1024 * 1024, MAX_FILES = 200, MAX_WAITING = 5;
 
-interface Entry { id: string; name: string; version: string; author: string; publisher: string; description: string; file: string; size: number; runsCode: boolean; adds: string[]; icon?: string; platforms?: string[]; tide?: string; depends?: Record<string, string> }
+interface Entry { id: string; name: string; version: string; author: string; publisher: string; description: string; file: string; size: number; runsCode: boolean; adds: string[]; icon?: string; readme?: string; platforms?: string[]; tide?: string; depends?: Record<string, string> }
 
 /** Extensions the web version installs by itself (extensions.ts): approving or removing one takes the main key,
  * ADMIN_KEY, since an update reaches everyone without asking. */
@@ -63,6 +63,15 @@ async function listAll(bucket: Bucket, prefix: string) {
   return objects;
 }
 
+/** A package's README.md (any case), shown on its page before it's installed: text, at most 64 KB. */
+export function readmeOf(files: { path: string; bytes: Uint8Array }[]): Uint8Array | undefined {
+  const file = files.find((f) => f.path.toLowerCase() === "readme.md");
+  if (!file) return undefined;
+  if (file.bytes.length > MAX_README) throw new Refused(400, "README.md is at most 64 KB.");
+  try { new TextDecoder("utf-8", { fatal: true }).decode(file.bytes); } catch { throw new Refused(400, "README.md isn't UTF-8 text."); }
+  return file.bytes;
+}
+
 /** Reads an uploaded package and says what it is, or why it can't be published. */
 export async function describe(bytes: Uint8Array, publisher: string, admin: boolean): Promise<Entry> {
   const files = await unpackTideex(bytes).catch((err: Error) => { throw new Refused(400, err.message); });
@@ -97,7 +106,8 @@ export async function describe(bytes: Uint8Array, publisher: string, admin: bool
   const picture = files.find((f) => f.path === "icon.png");
   if (picture && (picture.bytes.length > MAX_ICON || !PNG.every((b, i) => picture.bytes[i] === b))) throw new Refused(400, "icon.png is a PNG image of at most 64 KB.");
   const icon = picture ? `icons/${m.id}.png` : undefined;
-  return { id: m.id, name: m.name, version: m.version, author: m.author, publisher, description: m.description, file: `${m.id}-${m.version}.TIdeex`, size: bytes.length, runsCode: !!m.main, adds, icon, platforms: m.platforms, tide: m.tide, depends: m.depends };
+  const readme = readmeOf(files) ? `readmes/${m.id}.md` : undefined;
+  return { id: m.id, name: m.name, version: m.version, author: m.author, publisher, description: m.description, file: `${m.id}-${m.version}.TIdeex`, size: bytes.length, runsCode: !!m.main, adds, icon, readme, platforms: m.platforms, tide: m.tide, depends: m.depends };
 }
 
 /** Whether version a is above b: by the numbers, then a finished version over its pre-release, then alpha, beta, rc. */
@@ -196,10 +206,14 @@ async function route(request: Request, env: Env): Promise<Response> {
       // The publisher can send the same version again: only what the admin looked at gets published.
       if (new URL(request.url).searchParams.get("sha256") !== (await sha256(bytes))) throw new Refused(409, "It changed since you looked at it, or no sha256 was given. Review it again.");
       await env.BUCKET.put(`public/${second}`, bytes);
+      const unpacked = await unpackTideex(new Uint8Array(bytes));
       if (entry.icon) {
-        const picture = (await unpackTideex(new Uint8Array(bytes))).find((f) => f.path === "icon.png");
+        const picture = unpacked.find((f) => f.path === "icon.png");
         if (picture) await env.BUCKET.put(`public/${entry.icon}`, picture.bytes);
       }
+      const text = entry.readme ? readmeOf(unpacked) : undefined;
+      if (text) await env.BUCKET.put(`public/${entry.readme}`, text);
+      else await env.BUCKET.delete(`public/readmes/${entry.id}.md`);
       const others = await readIndex(env.BUCKET);
       const old = others.find((e) => e.id === entry.id);
       if (old && old.file !== entry.file) await env.BUCKET.delete(`public/${old.file}`);
@@ -218,6 +232,7 @@ async function route(request: Request, env: Env): Promise<Response> {
     await writeIndex(env.BUCKET, entries.filter((e) => e !== entry));
     await env.BUCKET.delete(`public/${entry.file}`);
     if (entry.icon) await env.BUCKET.delete(`public/${entry.icon}`);
+    if (entry.readme) await env.BUCKET.delete(`public/${entry.readme}`);
     return json({ status: "removed", id: entry.id });
   }
   // Files an extension downloads when it runs (put there with wrangler: see README.md).
@@ -234,6 +249,11 @@ async function route(request: Request, env: Env): Promise<Response> {
     const object = await env.BUCKET.get(`public/icons/${second}`);
     if (!object) throw new Refused(404, "Not found.");
     return new Response(await object.arrayBuffer(), { headers: { ...cors, "content-type": "image/png", "x-content-type-options": "nosniff", "cache-control": "no-cache" } });
+  }
+  if (first === "readmes" && get && /^[a-z0-9][a-z0-9.-]*\.md$/.test(second ?? "")) {
+    const object = await env.BUCKET.get(`public/readmes/${second}`);
+    if (!object) throw new Refused(404, "Not found.");
+    return new Response(await object.arrayBuffer(), { headers: { ...cors, "content-type": "text/plain; charset=utf-8", "x-content-type-options": "nosniff", "content-security-policy": "default-src 'none'", "cache-control": "no-cache" } });
   }
   if (get && /^[a-z0-9][a-z0-9.-]*\.TIdeex$/.test(first) && !second) return download(env, `public/${first}`, first);
   throw new Refused(404, "Not found.");

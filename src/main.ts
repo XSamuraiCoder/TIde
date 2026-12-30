@@ -22,6 +22,7 @@ import { getVersion as appVersion } from "@tauri-apps/api/app";
 import { ANDROID_APP, PHONE_APP, PHONE_QUERY, TIDE_VERSION } from "./platform";
 import { addRecentFolder, forgetRecentFolder, recentFolders, renderWelcome, type WelcomeData } from "./welcome";
 import * as extUi from "./ext-ui";
+import { setInstaller, suggestExtension, suggestForFile, TI89 } from "./suggest";
 import { webFs } from "./webfs";
 import { downloadExtension, fetchIndex } from "./extension-index";
 import { createScm } from "./scm";
@@ -867,6 +868,7 @@ async function openFile(entry: Entry) {
   const found = detect(bytes, fallback);
   if (!found) return openView(unsupportedView(entry, bytes));
   openText(entry, found.text, found.encoding);
+  suggestForFile(entry.name, setMessage);
   if (found.encoding !== ENCODINGS[0])
     setMessage(`Opened ${entry.name} as ${found.encoding.label}`);
 }
@@ -6129,6 +6131,11 @@ const extensionsView = createExtensionsView({
   show: () => showPane("ext"),
   openTab: (tab) => openView(tab),
 });
+setInstaller((e) => extensionsView.installIndexed(e));
+// The TI-89 target without its extension: offer it, when chosen and once TIde has started.
+const offer89 = () => { if (is89() && !buildProvider("89")) void suggestExtension(TI89, setMessage); };
+onSettingsChange(offer89);
+setTimeout(offer89, 6000);
 // Started at once, so the languages' help is there before any file opens.
 const extensionHost: ExtensionHost = {
   version: TIDE_VERSION,

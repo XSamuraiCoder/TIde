@@ -194,3 +194,24 @@ test("depends names what it needs, and is listed", async () => {
   await approve(e, "ada.mine-1.0.0.TIdeex");
   assert.deepEqual((await call(e, "GET", "/index.json")).body.extensions[0].depends, depends);
 });
+
+test("a README.md is kept, served as plain text before anything is installed, and has to be text", async () => {
+  const e = env();
+  const text = (s) => new TextEncoder().encode(s);
+  assert.equal((await call(e, "POST", "/publish", "ada", await pack({}, [{ path: "README.md", bytes: new Uint8Array([0xff, 0xfe, 0x00]) }]))).status, 400);
+  assert.equal((await call(e, "POST", "/publish", "ada", await pack({}, [{ path: "README.md", bytes: new Uint8Array(65 * 1024).fill(97) }]))).status, 400);
+  await call(e, "POST", "/publish", "ada", await pack({}, [{ path: "Readme.md", bytes: text("# Mine\n\nHello <b>there</b>") }]));
+  await approve(e, "ada.mine-1.0.0.TIdeex");
+  assert.equal((await call(e, "GET", "/index.json")).body.extensions[0].readme, "readmes/ada.mine.md");
+  const res = await worker.fetch(new Request("https://r.test/readmes/ada.mine.md"), e);
+  assert.equal(res.status, 200);
+  assert.match(res.headers.get("content-type"), /^text\/plain/);
+  assert.equal(res.headers.get("x-content-type-options"), "nosniff");
+  assert.equal(await res.text(), "# Mine\n\nHello <b>there</b>");
+  // A new version without one takes it away.
+  await call(e, "POST", "/publish", "ada", await pack({ version: "1.0.1" }));
+  await approve(e, "ada.mine-1.0.1.TIdeex");
+  assert.equal((await call(e, "GET", "/index.json")).body.extensions[0].readme, undefined);
+  assert.equal((await call(e, "GET", "/readmes/ada.mine.md")).status, 404);
+  assert.equal((await call(e, "GET", "/readmes/..%2Fowner%2Fada.mine.md")).status, 404);
+});

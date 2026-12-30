@@ -16,7 +16,13 @@ extensions folder**. Saving an extension file reloads extensions.
 Clicking an extension in the view opens its page in a tab, as VS Code does: what it adds, its details
 (identifier, version, publisher, what it needs, where it runs) and its ``README.md`` if it has one, with
 the buttons to install, update, enable, disable or uninstall it. Put a ``README.md`` in the extension's
-folder to give it a page worth reading; it shows headings, paragraphs, lists and code blocks.
+folder to give it a page worth reading; it shows headings, paragraphs, lists, code blocks, and
+``code``, **bold** and link text. A published extension's README shows on its page before it's
+installed: the registry keeps the package's ``README.md`` (up to 64 KB of UTF-8 text).
+
+When you open a file, or pick a calculator, whose support is in an extension you haven't installed (a
+``.casio`` file, a ``.z80`` file, the TI-89), TIde offers "Install this extension to program this", once
+per session, with Install and "Don't ask again".
 
 An extension is a folder. Keep every file it needs inside that folder so exporting it includes the
 whole project:
@@ -227,7 +233,7 @@ with ``"editor": { "theme": "<id>" }``.
 ``id``
    What the theme setting stores: letters, digits, ``.``, ``-`` and ``_``. It can't be one TIde's
    themes already use (``dark``, ``light``, ``dark-modern``, ``light-modern``, ``monokai``,
-   ``high-contrast-dark``, ``high-contrast-light``, ``graphite``, ``lcd``, ``retro``) or another
+   ``high-contrast-dark``, ``high-contrast-light``, ``graphite``) or another
    extension's.
 
 ``name``
@@ -317,8 +323,9 @@ with ``"editor": { "theme": "<id>" }``.
    the theme is in use, and takes it away when another theme is chosen, so it can restyle any part
    of the window: borders, shapes, spacing, fonts, scroll bars. Use TIde's tokens
    (``var(--paper)``, ``var(--key)``…) for colors, so the stylesheet and ``colors`` agree, and
-   ``var(--ui)`` and ``var(--mono)`` for the fonts. TIde's own Retro theme is built this way:
-   ``src/themes/retro.css`` in TIde's source shows what a stylesheet can change.
+   ``var(--ui)`` and ``var(--mono)`` for the fonts. The Retro theme in the Extra Themes
+   extension is built this way: its ``retro.css`` shows what a stylesheet can change. A stylesheet has
+   no folder to load files from, so put fonts and pictures inside it as ``data:`` URLs.
 
    .. code-block:: json
 

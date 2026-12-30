@@ -305,7 +305,10 @@ export class DbusLink {
 
   /** How many operations (a send, a key press, a program start) are running: the link is busy with them. */
   private working = 0;
+  /** A status check in flight: an operation waits for it, so the two never share the cable. */
+  private checking: Promise<unknown> | null = null;
   private async doing<T>(task: () => Promise<T>): Promise<T> {
+    await this.checking;
     this.working++;
     try { return await task(); } finally { this.working--; }
   }
@@ -321,8 +324,13 @@ export class DbusLink {
    *   doesn't ask while it's sending something itself.
    */
   async status(): Promise<"ready" | "busy" | "silent" | null> {
-    if (this.working || (this.info.calc !== 0x73 && this.info.calc !== 0x74)) return null;
-    this.working++;
+    if (this.working || this.checking || (this.info.calc !== 0x73 && this.info.calc !== 0x74)) return null;
+    const run = this.ask();
+    this.checking = run.catch(() => {});
+    try { return await run; } finally { this.checking = null; }
+  }
+
+  private async ask(): Promise<"ready" | "busy" | "silent" | null> {
     try {
       await this.reader.drain(40);
       await this.send(CMD.RDY);
@@ -330,7 +338,7 @@ export class DbusLink {
       if (!ack) return "silent";
       if (ack.cmd !== CMD.ACK) return null;
       return (ack.len >> 8) & 1 ? "busy" : "ready";
-    } catch { return "silent"; } finally { this.working--; }
+    } catch { return "silent"; }
   }
 
   /** Whether the file is for this calculator. */

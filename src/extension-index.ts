@@ -23,6 +23,8 @@ export interface IndexedExtension {
   size: number;
   /** Its icon, next to index.json (an SVG). */
   icon?: string;
+  /** Its README, next to index.json: shown on its page before it's installed. */
+  readme?: string;
   runsCode: boolean;
   adds: string[];
   /** Where it runs; everywhere when left out. */
@@ -57,4 +59,13 @@ export async function downloadExtension(e: IndexedExtension): Promise<Uint8Array
   const r = await fetch(`${EXTENSIONS_SITE}${encodeURIComponent(e.file)}`);
   if (!r.ok) throw new Error(`Downloading ${e.name} failed (${r.status}).`);
   return new Uint8Array(await r.arrayBuffer());
+}
+
+/** An indexed extension's README text, or null if it has none (or can't be fetched). */
+export async function fetchReadme(e: IndexedExtension): Promise<string | null> {
+  if (!e.readme) return null;
+  try {
+    const r = await fetch(`${EXTENSIONS_SITE}${e.readme.split("/").map(encodeURIComponent).join("/")}`);
+    return r.ok ? await r.text() : null;
+  } catch { return null; }
 }

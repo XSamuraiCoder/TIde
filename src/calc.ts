@@ -1376,12 +1376,17 @@ export function createCalc(opts: {
         if (imagesTab === value) renderImages();
       };
       if (!cards) void redraw();
+      // As the other tabs: what the images are, what a ROM is, a card for each, and Start on the last once all are in.
+      const ready = !!cards?.length && cards.every(i => i.present);
       imagesBody.replaceChildren(
-        intro(`${def.label}, from an extension.`),
-        ...(cards ?? []).map(i => imageCard(i.title, i.detail ?? "", i.present, i.actions.map(a =>
-          action(a.label, () => { void Promise.resolve(a.run()).catch(err => opts.say(err instanceof Error ? err.message : String(err))).then(redraw); }, a.danger ? "danger" : a.primary ? "primary" : "")))),
+        intro(`${def.label}, from an extension. It runs from images dumped from your own calculator.`),
+        romHelp(),
+        ...(cards ?? []).map((i, at) => imageCard(i.title, i.detail ?? "", i.present, [
+          ...i.actions.map(a =>
+            action(a.label, () => { void Promise.resolve(a.run()).catch(err => opts.say(err instanceof Error ? err.message : String(err))).then(redraw); }, a.danger ? "danger" : a.primary ? "primary" : "")),
+          ...(ready && at === cards!.length - 1 ? [start(value)] : []),
+        ])),
         ...(cards && !cards.length ? [el("p", { className: "images-empty" }, "Nothing to set up here.")] : []),
-        footer(action("Start", () => { closeImages(false); void choose(value); }, "primary")),
       );
       return;
     }

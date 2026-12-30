@@ -9,7 +9,7 @@ import { tmpdir } from "node:os";
 import { join, relative, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { packTideex } from "../src/tideex.ts";
-import { describe, newer } from "./src/worker.ts";
+import { describe, newer, readmeOf } from "./src/worker.ts";
 
 const here = fileURLToPath(new URL(".", import.meta.url));
 const registry = process.argv[3] ?? "https://tide-extensions.xsamuraicoder.workers.dev";
@@ -38,6 +38,8 @@ for (const folder of readdirSync(root).sort()) {
   put(`public/${entry.file}`, bytes);
   const picture = files.find((f) => entry.icon && f.path === "icon.png");
   if (picture) put(`public/${entry.icon}`, picture.bytes);
+  const readme = readmeOf(files);
+  if (readme) put(`public/${entry.readme}`, readme);
   if (old) listed.splice(listed.indexOf(old), 1);
   listed.push(entry);
   changed++;

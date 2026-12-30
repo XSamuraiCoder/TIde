@@ -4,7 +4,7 @@ import { confirmBox, input } from "./ext-ui";
 import { createExtension, extensions, missingDependencies, installPublished, extensionsFolder, installPackage, onExtensionsChange, packageExtension, readPackage, reloadExtensions, reloadIfChanged,
   isVerified, runsHere, setExtensionEnabled, tideTooOld, uninstallExtension, type Extension, type ExtensionTab } from "./extensions";
 import { showMenu } from "./menu";
-import { downloadExtension, fetchIndex, uploadExtension, EXTENSIONS_SITE, type IndexedExtension } from "./extension-index";
+import { downloadExtension, fetchIndex, fetchReadme, uploadExtension, EXTENSIONS_SITE, type IndexedExtension } from "./extension-index";
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 const fileName = (path: string) => path.split(/[\\/]/).pop() ?? path;
@@ -194,16 +194,30 @@ export function createExtensionsView(opts: {
 
   // ── An extension's page, in a tab of its own, as in VS Code ──
   /** README text as plain elements: headings, paragraphs, lists and code blocks. No HTML from the text is used. */
+  /** `code`, **bold** and [link text](address) as nodes: the text of a link, never a link. */
+  function inline(text: string): (Node | string)[] {
+    const out: (Node | string)[] = [];
+    const rule = /`([^`]+)`|\*\*([^*]+)\*\*|\[([^\]]+)\]\([^)]*\)/g;
+    let at = 0;
+    for (let m = rule.exec(text); m; m = rule.exec(text)) {
+      if (m.index > at) out.push(text.slice(at, m.index));
+      out.push(m[1] !== undefined ? el("code", {}, m[1]) : m[2] !== undefined ? el("strong", {}, m[2]) : m[3]);
+      at = m.index + m[0].length;
+    }
+    if (at < text.length) out.push(text.slice(at));
+    return out;
+  }
+
   function readme(text: string): HTMLElement[] {
     const out: HTMLElement[] = [];
     let list: HTMLElement | null = null, code: string[] | null = null, para: string[] = [];
-    const flush = () => { if (para.length) out.push(el("p", {}, para.join(" "))); para = []; };
+    const flush = () => { if (para.length) out.push(el("p", {}, ...inline(para.join(" ")))); para = []; };
     for (const line of text.replace(/\r\n?/g, "\n").split("\n")) {
       if (code) { if (/^```/.test(line)) { out.push(el("pre", {}, code.join("\n"))); code = null; } else code.push(line); continue; }
       if (/^```/.test(line)) { flush(); list = null; code = []; continue; }
       const head = /^(#{1,4})\s+(.*)$/.exec(line), item = /^\s*[-*]\s+(.*)$/.exec(line);
-      if (head) { flush(); list = null; out.push(el((["h2", "h3", "h4", "h5"] as const)[Math.min(head[1].length, 4) - 1], {}, head[2])); }
-      else if (item) { flush(); if (!list) { list = el("ul", {}); out.push(list); } list.append(el("li", {}, item[1])); }
+      if (head) { flush(); list = null; out.push(el((["h2", "h3", "h4", "h5"] as const)[Math.min(head[1].length, 4) - 1], {}, ...inline(head[2]))); }
+      else if (item) { flush(); if (!list) { list = el("ul", {}); out.push(list); } list.append(el("li", {}, ...inline(item[1]))); }
       else if (!line.trim()) { flush(); list = null; }
       else { list = null; para.push(line.trim()); }
     }
@@ -267,6 +281,10 @@ export function createExtensionsView(opts: {
         const text = await opts.readBinary(`${dir}${sep}${file}`).then(b => new TextDecoder().decode(b), () => null);
         if (text !== null) { body = readme(text); break; }
       }
+    } else if (published) {
+      // Not installed: the README the registry kept from its package.
+      const text = await fetchReadme(published);
+      if (text !== null) body = readme(text);
     }
     const header = el("header", { className: "ext-page-head" },
       iconFor(id, name),
@@ -281,7 +299,7 @@ export function createExtensionsView(opts: {
     page.replaceChildren(header,
       el("div", { className: "ext-page-cols" },
         el("main", {}, ...(adds.length ? [el("h3", {}, "Adds"), el("ul", {}, ...adds.map(a => el("li", {}, a)))] : []),
-          ...(body.length ? [el("h3", {}, "README"), ...body] : ext ? [el("p", { className: "ext-empty" }, "This extension has no README.")] : [el("p", { className: "ext-empty" }, "Install it to see its README.")])),
+          ...(body.length ? [el("h3", {}, "README"), ...body] : ext ? [el("p", { className: "ext-empty" }, "This extension has no README.")] : [el("p", { className: "ext-empty" }, "This extension has no README.")])),
         el("aside", {}, el("h3", {}, "Details"), el("dl", {}, ...facts.flatMap(([k, val]) => [el("dt", {}, k), el("dd", {}, val)])))));
   }
 
@@ -497,5 +515,11 @@ export function createExtensionsView(opts: {
     ]);
   });
   render();
-  return { render, folder: extensionsFolder, install };
+  /** Installs a published extension (and what it needs), after asking. False when they decline. */
+  async function installIndexed(e: IndexedExtension): Promise<boolean> {
+    if (!(await needs(e))) return false;
+    await install({ name: e.file, bytes: await downloadExtension(e) }, e.verified);
+    return true;
+  }
+  return { render, folder: extensionsFolder, install, installIndexed };
 }

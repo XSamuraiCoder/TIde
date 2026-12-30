@@ -13,19 +13,6 @@
 // - The theme in use is kept for index.html, which paints it before anything else loads.
 import * as monaco from "monaco-editor/editor/editor.api.js";
 import { onSettingsChange, settings } from "./settings";
-import retroCss from "./themes/retro.css?raw";
-// Retro's bundled fonts, for computers without Tahoma or Courier New (Linux, mostly): only their
-// @font-face rules load here; the files are fetched only once Retro's text uses them.
-import "@fontsource/arimo/400.css";
-import "@fontsource/arimo/700.css";
-import "@fontsource/courier-prime/400.css";
-// MS Sans Serif, the Windows 95 window font: Wine's bitmap clone drawn as square pixels (themes/fonts),
-// sharp at 13px, the size Retro's window text uses. Like the faces above, fetched only once used.
-import retroSans from "./themes/fonts/ms-sans-serif.woff2?url";
-import retroSansBold from "./themes/fonts/ms-sans-serif-bold.woff2?url";
-for (const [url, weight] of [[retroSans, "400"], [retroSansBold, "700"]]) {
-  document.fonts.add(new FontFace("TIde Retro Sans", `url(${url}) format("woff2")`, { weight }));
-}
 
 export type ThemeBase = "dark" | "light";
 
@@ -114,7 +101,7 @@ const BASE_SYNTAX: Record<ThemeBase, Omit<Required<ThemeSyntax>, "type" | "varia
 
 // ── The themes that come with TIde ──
 // TIde's own two; themes modeled on Visual Studio Code's built-in ones, so its colors feel familiar
-// to anyone coming from it; and two of TIde's own looks, Graphite and LCD. The window's colors are
+// to anyone coming from it; and TIde's own Graphite (more looks are in the Extra Themes extension). The window's colors are
 // fitted to TIde's tokens; the syntax colors are each theme's own.
 
 /** VS Code's Dark Modern syntax colors. */
@@ -199,67 +186,6 @@ const BUILT_IN: Theme[] = [
       rule: "#3a3d44", key: "#6cb6ff", "key-wash": "#2a3a4f", scroll: "#474b53", "wave-top": "#6cb6ff", "wave-mid": "#3b4252", "wave-bot": "#2b2f36", "wave-end": "#4a5262",
     },
     syntax: { text: "#e4e6ea", comment: "#8a919c", string: "#a8d5a2", number: "#f0c674", operator: "#9fb7d0", keyword: "#81a2be", io: "#c5a5d8", function: "#8abeb7", delimiter: "#9aa0a8" },
-  },
-  {
-    // A calculator's screen: dark green-black on the grey-green of an unlit LCD.
-    id: "lcd", name: "LCD", base: "light",
-    colors: {
-      navy: "#aab59c", panel: "#b9c4aa", paper: "#c8d3b8", body: "#b3bfa4", lcd: "#c0cbb0", ink: "#1c2617", muted: "#4d5b43",
-      rule: "#a1ad93", key: "#243f25", "key-wash": "#b0c19d", warn: "#6b4f0f", danger: "#8a1f1f", ok: "#1f5a1f", scroll: "#98a48a",
-      "wave-top": "#5a7350", "wave-mid": "#3d5434", "wave-bot": "#2a3b24", "wave-end": "#4f6745",
-    },
-    syntax: { text: "#1c2617", comment: "#5b6a51", string: "#2b4a1d", number: "#4f3d12", operator: "#2a3a22", keyword: "#0f1f0a", io: "#3b2f4f", function: "#1f4020", delimiter: "#4d5b43" },
-  },
-  {
-    // TIde as a classic Windows program, the kind the original tiDE (2010-11, on CodePlex; the retro
-    // branch) was: grey 3D bevels everywhere, sunken white fields, navy title bars and selections, and
-    // MS Sans Serif and Courier (bundled; themes/retro.css restyles every part of the window). The code has
-    // tiDE's own colors, from its .xshd files: blue keywords, green comments, red strings and the rest
-    // black, none of them bold or italic. The terminal has the Windows console's colors.
-    id: "retro", name: "Retro", base: "light",
-    colors: {
-      navy: "#c0c0c0", panel: "#c0c0c0", paper: "#ffffff", body: "#c0c0c0", lcd: "#ffffff", ink: "#000000", muted: "#404040",
-      rule: "#808080", key: "#000080", "key-wash": "#a6caf0", warn: "#806000", danger: "#c00000", ok: "#008000", scroll: "#c0c0c0",
-      "wave-top": "#000080", "wave-mid": "#000080", "wave-bot": "#000080", "wave-end": "#1084d0",
-      "ansi-0": "#000000", "ansi-1": "#800000", "ansi-2": "#008000", "ansi-3": "#808000", "ansi-4": "#000080", "ansi-5": "#800080", "ansi-6": "#008080",
-      "ansi-8": "#808080", "ansi-9": "#c00000", "ansi-10": "#007000", "ansi-11": "#806000", "ansi-12": "#0000ff", "ansi-13": "#a000a0", "ansi-14": "#007070",
-    },
-    syntax: {
-      text: "#000000", comment: "#008000", string: "#ff0000", number: "#000000", operator: "#000000", keyword: "#0000ff",
-      io: "#0000ff", function: "#0000ff", type: "#000000", variable: "#000000", delimiter: "#000000",
-    },
-    fontStyle: { keyword: "normal", comment: "normal" },
-    fonts: {
-      // The bundled pixel MS Sans Serif everywhere, Arimo for what it lacks. Code gets the bundled
-      // Courier Prime first: Linux stands in Liberation Mono for "Courier New", which doesn't look
-      // like Courier at all.
-      ui: `"TIde Retro Sans", Arimo, sans-serif`,
-      code: `"Courier Prime", "Courier New", Courier, monospace`,
-    },
-    editor: {
-      "editor.selectionBackground": "#a6caf0",
-      "editor.inactiveSelectionBackground": "#d4d0c8",
-      "editor.lineHighlightBackground": "#00000000",
-      "editor.lineHighlightBorder": "#00000000",
-      "editorCursor.foreground": "#000000",
-      "editorLineNumber.foreground": "#808080",
-      "editorLineNumber.activeForeground": "#000000",
-      "editorGutter.background": "#ffffff",
-      "editorIndentGuide.background1": "#e0e0e0",
-      "editorWidget.background": "#c0c0c0",
-      "editorWidget.border": "#000000",
-      "editorSuggestWidget.background": "#ffffff",
-      "editorSuggestWidget.border": "#000000",
-      "editorSuggestWidget.selectedBackground": "#000080",
-      "editorSuggestWidget.selectedForeground": "#ffffff",
-      "editorSuggestWidget.highlightForeground": "#0000ff",
-      "editorHoverWidget.background": "#ffffe1",
-      "editorHoverWidget.border": "#000000",
-      "scrollbarSlider.background": "#c0c0c0",
-      "scrollbarSlider.hoverBackground": "#c0c0c0",
-      "scrollbarSlider.activeBackground": "#a0a0a0",
-    },
-    css: retroCss,
   },
 ];
 
