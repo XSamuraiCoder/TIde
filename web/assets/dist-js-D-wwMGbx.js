@@ -1,0 +1,1 @@
+import{o as e}from"./index-Cke5v6hs.js";import{listen as t}from"./event-BtLa2Y25.js";async function n(){return await e(`plugin:deep-link|get_current`)}async function r(e){return await t(`deep-link://new-url`,t=>{e(t.payload)})}export{n as getCurrent,r as onOpenUrl};

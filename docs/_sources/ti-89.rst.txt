@@ -1,0 +1,38 @@
+TI-89 (beta)
+============
+
+TIde writes TI-BASIC for the TI-89 and TI-89 Titanium. This is a beta: the files it builds follow
+TI's documented format, but haven't been tried on a calculator yet.
+
+It's an extension: install **TI-89 (beta)** from the Extensions view. It adds the highlighting,
+completions, hover help, checks and the Build button's ``.89p`` and ``.89f`` files. Without it, the
+TI-89 target is still there, but has nothing to write or build with.
+
+Choose **TI-89 (beta)** under **Settings → Calculator**, or put ``"calculator": "89"`` in a
+project's :doc:`tide.json <tide-json>`.
+
+Writing a program
+-----------------
+
+Write the statements, or a whole ``Prgm … EndPrgm`` block. For a program or function that takes
+arguments, put the list on the first line::
+
+    (x)
+    Func
+    Return x^2
+    EndFunc
+
+A program without arguments doesn't need the list. Comments start with ``©``. For the symbols a
+keyboard lacks, type ``->`` for ``→``, ``<=`` for ``≤``, ``>=`` for ``≥`` and ``!=`` for ``≠``.
+
+**Build .89p** writes a ``.89p``, or a ``.89f`` for a function, in the calculator's ``main`` folder.
+The program is stored as text, and the calculator tokenizes it the first time it runs, so that is
+when it reports syntax errors TIde doesn't check for.
+
+Not in the beta
+---------------
+
+* Running: TIde has no TI-89 emulator, and can't send to a TI-89 over a cable. Send the file with
+  TI Connect or TILP.
+* C and 68000 assembly.
+* A complete command list: the editor and docs cover the common commands, and others still work.
