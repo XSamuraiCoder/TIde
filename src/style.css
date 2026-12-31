@@ -2244,9 +2244,29 @@ body {
     border-radius: 2px;
 }
 #ext-list {
-    overflow: auto;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
     flex: 1;
     min-height: 0;
+}
+/* An open section shares the list's height with the other open one; a closed one is only its header. */
+.ext-group {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 0;
+    min-height: 0;
+}
+.ext-group.closed {
+    flex: 0 0 auto;
+}
+.ext-group > .ext-section {
+    flex: none;
+}
+.ext-body {
+    flex: 1;
+    min-height: 0;
+    overflow: auto;
 }
 #ext-list > .hint {
     padding: 4px 14px;

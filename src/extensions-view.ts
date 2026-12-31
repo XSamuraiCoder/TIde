@@ -465,7 +465,14 @@ export function createExtensionsView(opts: {
     const head = el("button", { type: "button", className: "ext-section", ariaExpanded: String(!closed) },
       el("span", { className: "chev" }, closed ? "▸" : "▾"), title, el("span", { className: "count" }, String(count)));
     head.addEventListener("click", () => { if (collapsed.has(key)) collapsed.delete(key); else collapsed.add(key); render(); });
-    return [head, ...(closed ? [] : body)];
+    // Each section is a flex child: an open one takes its share of the list and scrolls on its own, and when
+    // the other is closed it takes the rest.
+    const scrolled = list.querySelector<HTMLElement>(`.ext-group[data-key="${key}"] .ext-body`)?.scrollTop ?? 0;
+    const content = closed ? [] : [el("div", { className: "ext-body" }, ...body)];
+    const group = el("div", { className: `ext-group${closed ? " closed" : ""}` }, head, ...content);
+    group.dataset.key = key;
+    if (content.length && scrolled) requestAnimationFrame(() => { content[0].scrollTop = scrolled; });
+    return [group];
   }
 
   function render() {
