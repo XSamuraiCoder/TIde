@@ -699,6 +699,8 @@ export function createCalc(opts: {
   pickRom: (label: string, extensions: string[]) => Promise<string | null>;
   /** Chooses files to send: those with these extensions, or every TI file. */
   pickFiles: (types?: string[]) => Promise<string[]>;
+  /** Whether an extension is installed: the images popup lists a calculator family's tab only if its extension is, or its images are already stored. */
+  hasExtension?: (id: string) => boolean;
   readFile: (path: string) => Promise<Uint8Array>;
   layout: () => void;
   /** A serial cable connected, for the Serial tab to show and send over. */
@@ -1335,10 +1337,14 @@ export function createCalc(opts: {
       el("p", {}, "A ROM (Read-Only Memory) is a digital image of the software stored inside your calculator. It contains the operating system and other low-level code that tells the calculator how to work. In order to get TIde to emulate your calculator, you'll need to provide the appropriate ROM image. The process differs for each calculator model. TIde does not provide ROMs due to copyright restrictions, so you must obtain these from your own calculator. "));
     const footer = (...kids: HTMLElement[]) => el("div", { className: "images-section-actions" }, ...kids);
 
+    // The CE's tab is always there; another family's once its extension is installed (or its images are stored already).
+    const has = (id: string) => opts.hasExtension?.(id) ?? true;
+    const showNspire = has("tide.nspire") || ns.boot1 || ns.flash, showRoms = has("tide.plus-languages") || have.roms.length > 0;
+    if ((imagesTab === "nspire" && !showNspire) || (imagesTab === "roms" && !showRoms)) imagesTab = "ce";
     const tabs: [ImagesTab, string, boolean][] = [
       ["ce", "CE calculators", have.ces.length > 0],
-      ["nspire", "TI-Nspire CX", ns.boot1 && ns.flash],
-      ["roms", "TI-73 to 86", have.roms.length > 0],
+      ...(showNspire ? [["nspire", "TI-Nspire CX", ns.boot1 && ns.flash] as [ImagesTab, string, boolean]] : []),
+      ...(showRoms ? [["roms", "TI-73 to 86", have.roms.length > 0] as [ImagesTab, string, boolean]] : []),
       ...[...emulators].filter(([, { def }]) => def.images).map(([value, { def }]) =>
         [value, def.label, (addedImages.get(value) ?? []).length > 0 && (addedImages.get(value) ?? []).every(i => i.present)] as [ImagesTab, string, boolean]),
     ];

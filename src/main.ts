@@ -89,6 +89,7 @@ import {
   emit,
   extensionCommands,
   buildProvider,
+  extensions,
   extensionOpener,
   extensionsFolder,
   loadExtensions,
@@ -243,6 +244,7 @@ const calc = createCalc({
   pickRom: (label, extensions) => fs.pickFile(label, extensions),
   pickFiles: (types) => fs.pickFiles("TI files", types ?? SEND_TYPES),
   readFile: (path) => fs.readBinary(path),
+  hasExtension: (id) => extensions().some(x => x.id === id),
   serialConnected: (link, portName) => serialView.adopt(link, portName),
   serialDropped: () => serialView.dropped(),
   layout: () => {
