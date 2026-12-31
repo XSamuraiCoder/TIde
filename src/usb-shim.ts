@@ -50,6 +50,8 @@ class AppUsbDevice {
   readonly vendorId: number; readonly productId: number;
   readonly productName?: string; readonly manufacturerName?: string; readonly serialNumber?: string;
   private raw: Descriptors | null = null;
+  /** Counts open() calls, so a read left from before a reconnect ends instead of taking the new one's data. */
+  private opening = 0;
   constructor(readonly info: Info) {
     this.vendorId = info.vendorId; this.productId = info.productId;
     this.productName = info.productName ?? undefined; this.manufacturerName = info.manufacturerName ?? undefined; this.serialNumber = info.serialNumber ?? undefined;
@@ -59,6 +61,7 @@ class AppUsbDevice {
     this.configurations = this.raw.configurations.map(parseConfiguration);
     this.configuration = this.configurations.find(c => c.configurationValue === this.raw!.active) ?? this.configurations[0] ?? null;
     this.opened = true;
+    this.opening++;
   }
   async close() { this.opened = false; await invoke("link_close"); }
   async selectConfiguration(value: number) {
@@ -85,10 +88,11 @@ class AppUsbDevice {
   }
   /** One wait at a time; the shared time limit is withReadTimeouts'. */
   async transferIn(endpointNumber: number, length: number) {
+    const opening = this.opening;
     for (;;) {
       const result = new Uint8Array(await invoke<ArrayBuffer>("link_transfer_in", { endpoint: endpointNumber, length, timeout: 500 }));
       if (result[0] === 1) return ok(result.slice(1));
-      if (!this.opened) return { status: "ok", data: new DataView(new ArrayBuffer(0)) };
+      if (!this.opened || opening !== this.opening) return { status: "ok", data: new DataView(new ArrayBuffer(0)) };
     }
   }
   async transferOut(endpointNumber: number, data: BufferSource) {
@@ -118,6 +122,9 @@ export function installUsbShim() {
     }
     return infos.map(info => { let d = known.get(info.id); if (!d) known.set(info.id, d = new AppUsbDevice(info)); return d; });
   };
+  // The app gets no unplug events, so while something listens for one (a calculator is connected),
+  // look: listing is what notices a device has gone.
+  setInterval(() => { if (listeners.get("disconnect")?.size) void list().catch(() => {}); }, 500);
   const usb = {
     async getDevices() { await list(); return [...granted]; },
     /**
@@ -155,10 +162,16 @@ export function installUsbShim() {
   Object.defineProperty(navigator, "usb", { value: usb, configurable: true });
 }
 
-/** Gives a device's reads a time limit (see the top of the file). */
+/** The reads still waiting on each device that has a time limit, by endpoint. */
+const limited = new WeakMap<object, Map<number, Promise<unknown>>>();
+
+/** Gives a device's reads a time limit (see the top of the file). Again, for a reconnect, forgets the old reads. */
 export function withReadTimeouts<T extends { transferIn(endpoint: number, length: number): Promise<unknown> }>(device: T): T {
+  const before = limited.get(device);
+  if (before) { before.clear(); return device; }
   const read = device.transferIn.bind(device);
   const waiting = new Map<number, Promise<unknown>>();
+  limited.set(device, waiting);
   device.transferIn = async (endpoint: number, length: number) => {
     const pending = waiting.get(endpoint) ?? read(endpoint, length);
     waiting.set(endpoint, pending);

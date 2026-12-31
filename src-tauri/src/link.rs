@@ -214,6 +214,12 @@ fn endpoint_out(number: u8) -> Result<Arc<Mutex<nusb::Endpoint<Bulk, Out>>>, Str
     })
 }
 
+/// Collects an endpoint's cancelled transfers. nusb panics (which ends the app) if it's waited on with
+/// none queued, so this stops at the last one.
+fn drain<D: nusb::transfer::EndpointDirection>(ep: &mut nusb::Endpoint<Bulk, D>, each: Duration) {
+    while ep.pending() > 0 && ep.wait_next_complete(each).is_some() {}
+}
+
 /// A bulk OUT transfer of the request's body, on the endpoint in the `x-tide-endpoint` header.
 #[tauri::command(async)]
 pub fn link_transfer_out(request: tauri::ipc::Request<'_>) -> Result<usize, String> {
@@ -226,7 +232,7 @@ pub fn link_transfer_out(request: tauri::ipc::Request<'_>) -> Result<usize, Stri
         Some(done) => done.status.map(|()| bytes.len()).map_err(|e| e.to_string()),
         None => {
             ep.cancel_all();
-            while ep.wait_next_complete(Duration::from_millis(200)).is_some() {}
+            drain(&mut ep, Duration::from_millis(200));
             Err("timeout".into())
         }
     }
@@ -262,7 +268,7 @@ pub fn link_clear_halt(endpoint: u8, inward: bool) -> Result<(), String> {
         let ep = endpoint_in(endpoint)?;
         let mut ep = ep.lock().unwrap();
         ep.cancel_all();
-        while ep.wait_next_complete(Duration::from_millis(100)).is_some() {}
+        drain(&mut ep, Duration::from_millis(100));
         ep.clear_halt().wait().map_err(|e| e.to_string())
     } else {
         let ep = endpoint_out(endpoint)?;

@@ -2042,15 +2042,26 @@ export function createCalc(opts: {
 
   /** From a click on Connect: the connections popup, then whichever was picked. */
   async function connectReal() {
-    const picked = await chooseConnection(prefer, (text) => log(text, "info"));
-    if (!picked) return;
-    autoPaused = false;
-    return connectPicked(picked);
+    if (connecting) { say("Already connecting to a calculator."); return; }
+    connecting = true;
+    try {
+      const picked = await chooseConnection(prefer, (text) => log(text, "info"));
+      if (!picked) return;
+      autoPaused = false;
+      await connectPicked(picked);
+    } finally {
+      connecting = false;
+    }
   }
 
   const LAST_SERIAL_PREF = "tide-pref-calc-last-serial";
   /** Connecting by itself stops after Disconnect, until a connection is made by hand. */
   let autoPaused = false;
+  /**
+   * Set while the connections popup is open or a connection is being made, by hand or by itself: two
+   * at once would both drive the one calculator library, which freezes it.
+   */
+  let connecting = false;
   /** The row that last failed to connect by itself, so it isn't tried over and over. */
   let autoFailed: string | null = null;
 
@@ -2696,26 +2707,31 @@ export function createCalc(opts: {
   });
   ui.rom.addEventListener("click", () => void addRom());
   ui.connect.addEventListener("click", () => void connectReal());
-  // Connecting by itself: while the real calculator is chosen and nothing is connected, look every few
-  // seconds for one to connect to (connections.ts's findAutoConnection).
+  // Connecting by itself: while the real calculator is chosen and nothing is connected, look every second
+  // for one to connect to (connections.ts's findAutoConnection).
   let autoBusy = false;
   async function autoTick() {
-    if (autoBusy || autoPaused || !autoConnectOn() || choice !== "real" || engine || starting || ui.connect.disabled || document.hidden) return;
+    if (autoBusy || connecting || autoPaused || !autoConnectOn() || choice !== "real" || engine || starting || ui.connect.disabled || document.hidden) return;
     autoBusy = true;
     try {
       let last: { label: string; model: DbusModel } | null = null;
       try { last = JSON.parse(localStorage.getItem(LAST_SERIAL_PREF) ?? "null"); } catch { /* none yet */ }
       const found = await findAutoConnection(last).catch(() => null);
       if (!found) { autoFailed = null; return; }
-      if (found.id === autoFailed || engine || choice !== "real") return;
+      if (found.id === autoFailed || connecting || engine || choice !== "real") return;
       say("Found a calculator: connecting…");
-      await connectPicked(found.connection);
+      connecting = true;
+      try {
+        await connectPicked(found.connection);
+      } finally {
+        connecting = false;
+      }
       if (!engine) autoFailed = found.id;
     } finally {
       autoBusy = false;
     }
   }
-  setInterval(() => void autoTick(), 3000);
+  setInterval(() => void autoTick(), 1000);
 
   // What a serial-connected calculator is doing (dbus.ts's status), shown beside "connected": a
   // program or menu open, or not answering (off, or defragmenting its archive). Two silences in a row
