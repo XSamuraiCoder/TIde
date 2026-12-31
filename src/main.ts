@@ -89,7 +89,6 @@ import {
   emit,
   extensionCommands,
   buildProvider,
-  extensions,
   extensionOpener,
   extensionsFolder,
   loadExtensions,
@@ -244,17 +243,6 @@ const calc = createCalc({
   pickRom: (label, extensions) => fs.pickFile(label, extensions),
   pickFiles: (types) => fs.pickFiles("TI files", types ?? SEND_TYPES),
   readFile: (path) => fs.readBinary(path),
-  offered: () => [{
-    id: "tide.casio",
-    label: "Casio fx-CG50",
-    about: "The Casio fx-CG50 (and Prizm) emulator comes from the Casio extension, which also adds Casio BASIC. It runs from a flash dump of your own calculator.",
-    installed: () => extensions().some(x => x.id === "tide.casio"),
-    install: async () => {
-      const found = (await fetchIndex()).find(e => e.id === "tide.casio");
-      if (!found) throw new Error("The Casio extension isn't in the marketplace right now.");
-      if (await extensionsView.installIndexed(found)) setMessage(`Installed ${found.name}.`);
-    },
-  }],
   serialConnected: (link, portName) => serialView.adopt(link, portName),
   serialDropped: () => serialView.dropped(),
   layout: () => {
