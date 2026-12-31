@@ -699,6 +699,8 @@ export function createCalc(opts: {
   pickRom: (label: string, extensions: string[]) => Promise<string | null>;
   /** Chooses files to send: those with these extensions, or every TI file. */
   pickFiles: (types?: string[]) => Promise<string[]>;
+  /** Calculators an extension adds, for the images popup to list and offer before the extension is installed. */
+  offered?: () => { id: string; label: string; about: string; installed: () => boolean; install: () => Promise<void> }[];
   readFile: (path: string) => Promise<Uint8Array>;
   layout: () => void;
   /** A serial cable connected, for the Serial tab to show and send over. */
@@ -1100,6 +1102,8 @@ export function createCalc(opts: {
   const emulatorChoice = () => emulators.get(choice)?.def;
   /** What each emulator's images() last said, for the popup's tab. */
   const addedImages = new Map<string, EmulatorImage[]>();
+  /** The calculators offered but not installed: those whose extension isn't running. */
+  const offered = () => (opts.offered?.() ?? []).filter(o => !o.installed() && ![...emulators.keys()].some(v => v.startsWith(`ext:${o.id}/`)));
   /** The extension emulators whose images were all there the last time they were read. */
   const stocked = new Set<string>();
   const imagesReady = (value: string) => stocked.has(value);
@@ -1341,6 +1345,8 @@ export function createCalc(opts: {
       ["roms", "TI-73 to 86", have.roms.length > 0],
       ...[...emulators].filter(([, { def }]) => def.images).map(([value, { def }]) =>
         [value, def.label, (addedImages.get(value) ?? []).length > 0 && (addedImages.get(value) ?? []).every(i => i.present)] as [ImagesTab, string, boolean]),
+      // A calculator whose extension isn't installed yet: its tab offers to install it.
+      ...offered().map(o => [`offer:${o.id}`, o.label, false] as [ImagesTab, string, boolean]),
     ];
     imagesTabs.replaceChildren(...tabs.map(([id, label, ready]) =>
       el("button", {
@@ -1385,6 +1391,19 @@ export function createCalc(opts: {
         footer((() => { const b = action("Add a ROM…", () => void chooseImage("rom", b), "primary"); return b; })()),
       ],
     };
+    const offer = offered().find(o => `offer:${o.id}` === imagesTab);
+    if (offer) {
+      const button = action("Install the extension", () => {
+        button.disabled = true;
+        void offer.install().catch(err => opts.say(err instanceof Error ? err.message : String(err))).then(() => { button.disabled = false; renderImages(); });
+      }, "primary");
+      imagesBody.replaceChildren(
+        intro(offer.about),
+        romHelp(),
+        imageCard(offer.label, "Needs its extension, then a flash dump from your own calculator", false, [button]),
+      );
+      return;
+    }
     const added = emulators.get(imagesTab);
     if (added?.def.images) {
       // An extension's emulator: its images as cards, each with the extension's buttons.
@@ -2786,6 +2805,7 @@ export function createCalc(opts: {
     addEmulator(extension, def) {
       const value = `ext:${extension}/${def.id}`;
       emulators.set(value, { def });
+      if (imagesTab === `offer:${extension}`) { imagesTab = value; if (imagesOpen) renderImages(); }
       fillMenu(known);
       void loadImages(value);
       return {
